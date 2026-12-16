@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Translation &amp; Web Studio — Web Development &amp; Translation Services</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Translation &amp; Web Studio — Fast Websites &amp; Accurate Translations</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/main.js"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html">Translation Services &amp; Web Studio</a>
-      <nav aria-label="Primary navigation" class="nav-links">
-        <a href="#web-services">Web Services</a>
-        <a href="#translation-services">Translation</a>
-        <a href="#contact">Contact</a>
-        <a class="lang-switch" href="es.html" lang="es" hreflang="es">ES</a>
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">Translation &amp; Web Studio</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="web-development.html">Web Services</a>
+        <a class="nav-link" href="translation.html">Translation</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <a class="lang-pill" href="index.html" lang="es" title="Spanish version">ES</a>
       </nav>
     </div>
   </header>
@@ -22,103 +23,113 @@
   <main>
     <section class="hero">
       <div class="container">
+        <span class="eyebrow">Web Engineering &amp; Bilingual Localization</span>
         <h1>Fast Websites &amp; Accurate Translations</h1>
-        <p class="hero-subtitle">
-          Custom-coded websites built for speed and clarity, paired with reliable human translation and localization.
+        <p class="lead">
+          Custom-coded websites built for speed and clarity, paired with reliable human translation and localization across English and Spanish.
         </p>
-        <a class="btn btn-primary" href="#contact">Request a Quote</a>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="web-development.html">Explore Web Services</a>
+          <a class="btn btn-secondary" href="translation.html">Explore Translation</a>
+        </div>
       </div>
     </section>
 
-    <section id="web-services" class="section">
+    <section class="section">
       <div class="container">
-        <h2>Web Development Services</h2>
-        <p class="section-intro">
-          Clean, semantic, responsive websites tailored to small businesses and professionals without bloated templates.
-        </p>
-        <dl class="feature-list">
-          <div class="feature-item">
-            <dt>Custom Business Websites</dt>
-            <dd>Mobile-friendly landing pages and multi-section sites built with accessible HTML and modern CSS.</dd>
-          </div>
-          <div class="feature-item">
-            <dt>Redesigns &amp; Speed Improvements</dt>
-            <dd>Refresh outdated layouts, fix structural issues, and keep pages lightweight and easy to maintain.</dd>
-          </div>
-          <div class="feature-item">
-            <dt>Multilingual Site Setup</dt>
-            <dd>Structure pages cleanly across languages so international visitors can navigate effortlessly.</dd>
-          </div>
-        </dl>
+        <div class="split-grid">
+          <article class="card split-card split-card-web">
+            <div>
+              <span class="eyebrow">Web Development</span>
+              <h3>Need a Website?</h3>
+              <p>
+                Clean, semantic, responsive websites tailored to small businesses and professionals without bloated templates or slow page builders.
+              </p>
+              <ul class="deliverables">
+                <li>Custom business websites &amp; landing pages</li>
+                <li>Redesigns, speed optimization &amp; SEO basics</li>
+                <li>Multilingual-ready architecture</li>
+              </ul>
+            </div>
+            <div>
+              <a class="btn btn-primary" href="web-development.html">Go to Web Services →</a>
+            </div>
+          </article>
+
+          <article class="card split-card split-card-translation">
+            <div>
+              <span class="eyebrow eyebrow-teal">English ↔amp; Spanish</span>
+              <h3>Need Translation?</h3>
+              <p>
+                Context-aware human translation and localization that preserve tone, terminology, and intent for businesses and digital products.
+              </p>
+              <ul class="deliverables">
+                <li>Business proposals, guides &amp; client comms</li>
+                <li>Website &amp; UI localization with layout care</li>
+                <li>Proofreading &amp; post-editing</li>
+              </ul>
+            </div>
+            <div>
+              <a class="btn btn-teal" href="translation.html">Go to Translation →</a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="translation-services" class="section section-alt">
+    <section class="section">
       <div class="container">
-        <h2>Translation &amp; Localization</h2>
-        <p class="section-intro">
-          Context-aware translations that preserve tone, terminology, and intent across English and Spanish.
-        </p>
-        <dl class="feature-list">
-          <div class="feature-item">
-            <dt>Business &amp; Client Communications</dt>
-            <dd>Proposals, service guides, emails, and presentations written naturally for your target audience.</dd>
-          </div>
-          <div class="feature-item">
-            <dt>Website &amp; Product Localization</dt>
-            <dd>Translate menus, interfaces, and marketing copy while respecting character limits and layout flow.</dd>
-          </div>
-          <div class="feature-item">
-            <dt>Proofreading &amp; Editing</dt>
-            <dd>Polish existing drafts or machine-assisted translations so they read smoothly and accurately.</dd>
-          </div>
-        </dl>
+        <div class="section-header">
+          <h2>Why Work With One Studio?</h2>
+          <p>
+            Launching a bilingual business or international product usually means juggling a web developer and a translator who never talk to each other.
+          </p>
+        </div>
+        <div class="cards-3">
+          <article class="card">
+            <h3>Bilingual From Day One</h3>
+            <p>
+              Design layouts and navigation around real translated text lengths so buttons, menus, and headings never break or overflow.
+            </p>
+          </article>
+          <article class="card">
+            <h3>One Point of Accountability</h3>
+            <p>
+              Streamlined communication, consistent brand terminology across code and copy, and a single timeline from draft to launch.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Built for Long-Term Clarity</h3>
+            <p>
+              Lightweight code and natural, idiomatic prose that earn trust with local and international customers alike.
+            </p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="contact" class="section">
+    <section class="section">
       <div class="container">
-        <h2>Start a Project</h2>
-        <p class="section-intro">
-          Share what you need—a new website, a translation, or both—and I will follow up with next steps.
-        </p>
-
-        <!-- Replace YOUR_FORM_ID with a free form endpoint (e.g., Formspree or Web3Forms) -->
-        <form class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-          <div class="form-row">
-            <label for="name">Your Name</label>
-            <input id="name" name="name" type="text" required />
+        <div class="banner-box">
+          <div>
+            <h3>Ready to start a website, translation, or both?</h3>
+            <p>Share your goals and timeline and get a clear scope and estimate.</p>
           </div>
-
-          <div class="form-row">
-            <label for="email">Email Address</label>
-            <input id="email" name="email" type="email" required />
-          </div>
-
-          <div class="form-row">
-            <label for="service">Service Needed</label>
-            <select id="service" name="service">
-              <option value="web-development">Web Development</option>
-              <option value="translation">Translation Services</option>
-              <option value="both">Web Development + Translation</option>
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label for="message">Project Details &amp; Timeline</label>
-            <textarea id="message" name="message" rows="5" required></textarea>
-          </div>
-
-          <button class="btn btn-primary" type="submit">Send Inquiry</button>
-        </form>
+          <a class="btn btn-primary" href="contact.html">Start a Project</a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; 2026 Translation &amp; Web Studio. All rights reserved.</p>
-      <p>Direct email: <a href="mailto:hello@yourdomain.com">hello@yourdomain.com</a></p>
+      <div>© 2026 Translation &amp; Web Studio. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="web-development.html">Web Services</a>
+        <a href="translation.html">Translation</a>
+        <a href="contact.html">Contact</a>
+        <a href="mailto:hello@yourdomain.com">hello@yourdomain.com</a>
+      </div>
     </div>
   </footer>
 </body>

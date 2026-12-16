@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start a Project — Translation &amp; Web Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">Translation &amp; Web Studio</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="web-development.html">Web Services</a>
+        <a class="nav-link" href="translation.html">Translation</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <a class="lang-pill" href="contact.html" lang="es" title="Spanish version">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-subpage">
+      <div class="container">
+        <span class="eyebrow">Contact</span>
+        <h1>Start a Project</h1>
+        <p class="lead">
+          Share what you need—a new website, a translation, or both—and I will follow up with next steps.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="form-card">
+          <form id="project-inquiry-form" class="form-grid">
+            <div class="form-row">
+              <div>
+                <label for="client-name">Your Name</label>
+                <input id="client-name" name="name" type="text" placeholder="Jane Doe" required />
+              </div>
+              <div>
+                <label for="client-email">Email Address</label>
+                <input id="client-email" name="email" type="email" placeholder="jane@company.com" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="service-needed">Service Needed</label>
+              <select id="service-needed" name="service">
+                <option value="Web Development">Web Development</option>
+                <option value="Translation Services">Translation Services</option>
+                <option value="Web Development + Translation">Web Development + Translation</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="project-details">Project Details &amp; Timeline</label>
+              <textarea
+                id="project-details"
+                name="details"
+                rows="5"
+                placeholder="Tell me about your goals, word count or page count, language pair, and target launch date..."
+                required
+              ></textarea>
+            </div>
+
+            <div>
+              <button class="btn btn-primary" type="submit">Send Inquiry</button>
+            </div>
+          </form>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 Translation &amp; Web Studio. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="web-development.html">Web Services</a>
+        <a href="translation.html">Translation</a>
+        <a href="mailto:hello@yourdomain.com">hello@yourdomain.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
