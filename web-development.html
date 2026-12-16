@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Web Development Services — Translation &amp; Web Studio</title>
-  <link rel="stylesheet" href="css/styles.css" />
-  <script defer src="js/main.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script defer src="/js/main.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-inner">
-      <a class="brand" href="index.html">Translation &amp; Web Studio</a>
+      <a class="brand" href="/index.html">Translation &amp; Web Studio</a>
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a class="nav-link" href="web-development.html">Web Services</a>
-        <a class="nav-link" href="translation.html">Translation</a>
-        <a class="nav-link" href="contact.html">Contact</a>
-        <a class="lang-pill" href="web-development.html" lang="es" title="Spanish version">ES</a>
+        <a class="nav-link active" href="/web-development.html">Web Services</a>
+        <a class="nav-link" href="/translation.html">Translation</a>
+        <a class="nav-link nav-cta" href="/contact.html">Contact</a>
+        <a class="lang-pill" href="/web-development.html" lang="es" title="Spanish version">ES</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero-subpage">
+    <section class="hero">
       <div class="container">
         <span class="eyebrow">Web Development</span>
         <h1>Fast, Semantic Websites Without Template Bloat</h1>
@@ -29,8 +29,8 @@
           Hand-crafted, responsive websites engineered for quick load times, clear user journeys, and straightforward maintenance.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="contact.html?service=web">Request a Website Quote</a>
-          <a class="btn btn-secondary" href="contact.html?service=both">Need Website + Translation?</a>
+          <a class="btn btn-primary" href="/contact.html">Request a Website Quote</a>
+          <a class="btn btn-secondary" href="/translation.html">Need Website + Translation?</a>
         </div>
       </div>
     </section>
@@ -70,29 +70,35 @@
           <h2>How It Works</h2>
           <p>A predictable three-step process from initial scope to live deployment.</p>
         </div>
-        <div class="cards-3">
-          <article class="card">
-            <span class="step-num">1</span>
-            <h3>Discovery</h3>
-            <p>
-              We define your goals, target audience, required pages, content needs, and launch timeline so expectations are clear upfront.
-            </p>
-          </article>
-          <article class="card">
-            <span class="step-num">2</span>
-            <h3>Design &amp; Build</h3>
-            <p>
-              I structure the layout and write clean, accessible front-end code while sharing progress previews for your feedback.
-            </p>
-          </article>
-          <article class="card">
-            <span class="step-num">3</span>
-            <h3>Launch &amp; Support</h3>
-            <p>
-              After cross-device and speed checks, your site goes live smoothly with post-launch support options available.
-            </p>
-          </article>
-        </div>
+        <ol class="process-list">
+          <li class="card process-step">
+            <span class="step-number">1</span>
+            <div>
+              <h3>Discovery</h3>
+              <p>
+                We define your goals, target audience, required pages, content needs, and launch timeline so expectations are clear upfront.
+              </p>
+            </div>
+          </li>
+          <li class="card process-step">
+            <span class="step-number">2</span>
+            <div>
+              <h3>Design &amp; Build</h3>
+              <p>
+                I structure the layout and write clean, accessible front-end code while sharing progress previews for your feedback.
+              </p>
+            </div>
+          </li>
+          <li class="card process-step">
+            <span class="step-number">3</span>
+            <div>
+              <h3>Launch &amp; Support</h3>
+              <p>
+                Your site is tested across screen sizes, deployed to production, and handed off cleanly with optional ongoing updates.
+              </p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -100,12 +106,10 @@
       <div class="container">
         <div class="banner-box">
           <div>
-            <h2>What Every Build Includes</h2>
-            <p>
-              95+ Lighthouse performance target, mobile-first responsive layout, semantic accessibility structure, clean technical SEO basics (titles, descriptions, headings), and fast static hosting readiness.
-            </p>
+            <h3>Planning a new site or redesign?</h3>
+            <p>Tell me what you need and get a clear scope, timeline, and estimate.</p>
           </div>
-          <a class="btn btn-primary" href="contact.html?service=web">Request a Website Quote</a>
+          <a class="btn btn-primary" href="/contact.html">Start a Project</a>
         </div>
       </div>
     </section>
@@ -113,11 +117,11 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>© 2026 Translation &amp; Web Studio. All rights reserved.</div>
+      <div>&copy; 2026 Translation &amp; Web Studio. All rights reserved.</div>
       <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="translation.html">Translation</a>
-        <a href="contact.html">Contact</a>
+        <a href="/web-development.html">Web Services</a>
+        <a href="/translation.html">Translation</a>
+        <a href="/contact.html">Contact</a>
         <a href="mailto:hello@yourdomain.com">hello@yourdomain.com</a>
       </div>
     </div>
