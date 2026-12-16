@@ -4,88 +4,338 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Start a Project — Translation &amp; Web Studio</title>
-  <link rel="stylesheet" href="css/styles.css" />
-  <script defer src="js/main.js"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #0b101b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #243044;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(100% - 2rem, 1040px);
+      margin: 0 auto;
+    }
+
+    /* Top Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.92);
+      position: sticky;
+      top: 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3rem 0 1.5rem;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.15;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    /* Form Card */
+    .form-wrap {
+      padding: 1.5rem 0 3.5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      max-width: 760px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-top: 1rem;
+    }
+
+    .row .field {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    input,
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      padding: 0.78rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: var(--surface-2);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    .btn {
+      margin-top: 1.25rem;
+      display: inline-block;
+      padding: 0.78rem 1.4rem;
+      border-radius: 10px;
+      border: 0;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    #form-status {
+      margin-top: 0.9rem;
+      color: #5eead4;
+      font-size: 0.92rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: #060911;
+      color: var(--muted);
+      padding: 1.75rem 0;
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand" href="index.html">Translation &amp; Web Studio</a>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/">Translation &amp; Web Studio</a>
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a class="nav-link" href="web-development.html">Web Services</a>
-        <a class="nav-link" href="translation.html">Translation</a>
-        <a class="nav-link" href="contact.html">Contact</a>
-        <a class="lang-pill" href="contact.html" lang="es" title="Spanish version">ES</a>
+        <a href="/web-development">Web Services</a>
+        <a href="/translation">Translation</a>
+        <a class="active" href="/contact">Contact</a>
+        <a href="/contact">ES</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero-subpage">
+    <section class="hero">
       <div class="container">
-        <span class="eyebrow">Contact</span>
+        <span class="pill">Contact</span>
         <h1>Start a Project</h1>
         <p class="lead">
-          Share what you need—a new website, a translation, or both—and I will follow up with next steps.
+          Share what you need—a new website, an English ↔amp; Spanish document translation, or both—and I will follow up with next steps.
         </p>
       </div>
     </section>
 
-    <section class="section">
+    <section class="form-wrap">
       <div class="container">
-        <div class="form-card">
-          <form id="project-inquiry-form" class="form-grid">
-            <div class="form-row">
-              <div>
+        <div class="card">
+          <form id="project-inquiry-form">
+            <div class="row">
+              <div class="field">
                 <label for="client-name">Your Name</label>
                 <input id="client-name" name="name" type="text" placeholder="Jane Doe" required />
               </div>
-              <div>
+              <div class="field">
                 <label for="client-email">Email Address</label>
                 <input id="client-email" name="email" type="email" placeholder="jane@company.com" required />
               </div>
             </div>
 
-            <div>
+            <div class="field">
               <label for="service-needed">Service Needed</label>
               <select id="service-needed" name="service">
-                <option value="Web Development">Web Development</option>
-                <option value="Translation Services">Translation Services</option>
-                <option value="Web Development + Translation">Web Development + Translation</option>
+                <option value="web">Web Development</option>
+                <option value="translation">Document Translation (English ↔amp; Spanish)</option>
+                <option value="both">Web Development + Document Translation</option>
               </select>
             </div>
 
-            <div>
+            <div class="field">
               <label for="project-details">Project Details &amp; Timeline</label>
               <textarea
                 id="project-details"
                 name="details"
-                rows="5"
-                placeholder="Tell me about your goals, word count or page count, language pair, and target launch date..."
+                placeholder="Tell me about your goals, document format or page count, language direction, and target launch date..."
                 required
               ></textarea>
             </div>
 
-            <div>
-              <button class="btn btn-primary" type="submit">Send Inquiry</button>
-            </div>
+            <button class="btn" type="submit">Send Inquiry</button>
+            <p id="form-status" role="status" aria-live="polite"></p>
           </form>
-          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer>
     <div class="container footer-inner">
       <div>© 2026 Translation &amp; Web Studio. All rights reserved.</div>
       <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="web-development.html">Web Services</a>
-        <a href="translation.html">Translation</a>
+        <a href="/">Home</a>
+        <a href="/web-development">Web Services</a>
+        <a href="/translation">Translation</a>
         <a href="mailto:hello@yourdomain.com">hello@yourdomain.com</a>
       </div>
     </div>
   </footer>
+
+  <script>
+    const select = document.getElementById("service-needed");
+    const params = new URLSearchParams(window.location.search);
+    const service = (params.get("service") || "").toLowerCase();
+
+    if (service === "translation") {
+      select.value = "translation";
+    } else if (service === "both") {
+      select.value = "both";
+    } else if (service === "web") {
+      select.value = "web";
+    }
+
+    const form = document.getElementById("project-inquiry-form");
+    const status = document.getElementById("form-status");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("client-name").value.trim() || "there";
+      const label = select.options[select.selectedIndex].text;
+      status.textContent = `Thanks, ${name}! Your inquiry for ${label} is ready—connect a form handler or Worker to receive it live.`;
+    });
+  </script>
 </body>
 </html>
