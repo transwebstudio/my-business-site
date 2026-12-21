@@ -1,56 +1,66 @@
-function initStudioSite() {
-  // 1. Highlight current page in top navigation (supports clean URLs, .html, and /es/*)
-  const normalizePath = (p) => {
-    const cleaned = (p || "")
+(() => {
+  const STUDIO_CONFIG = {
+    navSelector: "header nav a, .nav-link",
+    formId: "project-inquiry-form",
+    statusId: "form-status",
+    nameInputId: "client-name",
+    serviceSelectId: "service-needed",
+  };
+
+  function normalizePath(pathname) {
+    const cleaned = (pathname || "")
       .split("?")[0]
       .split("#")[0]
       .replace(/\/+$/, "")
       .replace(/\/index\.html$/, "")
       .replace(/\.html$/, "");
+
     return cleaned === "" ? "/" : cleaned;
-  };
+  }
 
-  const currentNorm = normalizePath(window.location.pathname);
-  const navLinks = document.querySelectorAll("header nav a, .nav-link");
+  function highlightActiveNav() {
+    const currentNorm = normalizePath(window.location.pathname);
+    const links = document.querySelectorAll(STUDIO_CONFIG.navSelector);
 
-  navLinks.forEach((link) => {
-    link.classList.remove("active");
-    link.removeAttribute("aria-current");
+    links.forEach((link) => {
+      link.classList.remove("active");
+      link.removeAttribute("aria-current");
 
-    const href = (link.getAttribute("href") || "").trim();
-    if (
-      !href ||
-      href.startsWith("#") ||
-      href.startsWith("http://") ||
-      href.startsWith("https://") ||
-      href.startsWith("mailto:") ||
-      href.startsWith("tel:")
-    ) {
-      return;
-    }
-
-    try {
-      const targetUrl = new URL(href, window.location.origin);
-      const targetNorm = normalizePath(targetUrl.pathname);
-      const isMatch =
-        targetNorm === currentNorm ||
-        (currentNorm === "/" && targetNorm === "/index") ||
-        (currentNorm === "/index" && targetNorm === "/");
-
-      if (isMatch) {
-        link.classList.add("active");
-        link.setAttribute("aria-current", "page");
+      const href = (link.getAttribute("href") || "").trim();
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:") ||
+        /^https?:\/\//i.test(href)
+      ) {
+        return;
       }
-    } catch {
-      // Ignore malformed relative links
-    }
-  });
 
-  // 2. Pre-select service on /contact via ?service=web, ?service=translation, or ?service=both
-  const serviceSelect = document.getElementById("service-needed");
-  if (serviceSelect) {
+      try {
+        const targetUrl = new URL(href, window.location.origin);
+        const targetNorm = normalizePath(targetUrl.pathname);
+        const isRootMatch =
+          (currentNorm === "/" || currentNorm === "/index") &&
+          (targetNorm === "/" || targetNorm === "/index");
+
+        if (isRootMatch || targetNorm === currentNorm) {
+          link.classList.add("active");
+          link.setAttribute("aria-current", "page");
+        }
+      } catch {
+        // Ignore malformed relative links
+      }
+    });
+  }
+
+  function preselectServiceFromQuery() {
+    const selectEl = document.getElementById(STUDIO_CONFIG.serviceSelectId);
+    if (!selectEl) return;
+
     const params = new URLSearchParams(window.location.search);
-    const serviceParam = (params.get("service") || "").trim().toLowerCase();
+    const rawParam = (params.get("service") || "").trim().toLowerCase();
+    if (!rawParam) return;
 
     const aliases = {
       web: ["web", "web development", "web services"],
@@ -60,48 +70,80 @@ function initStudioSite() {
       both: ["both", "web development + translation", "web + translation"],
     };
 
-    const candidates = aliases[serviceParam] || (serviceParam ? [serviceParam] : []);
+    const candidates = aliases[rawParam] || [rawParam];
+    const matchedOption = Array.from(selectEl.options).find((option) => {
+      const value = (option.value || "").trim().toLowerCase();
+      const label = (option.textContent || "").trim().toLowerCase();
+      return candidates.includes(value) || candidates.some((c) => label.includes(c));
+    });
 
-    if (candidates.length > 0) {
-      const matchedOption = Array.from(serviceSelect.options).find((opt) => {
-        const val = (opt.value || "").trim().toLowerCase();
-        const label = (opt.textContent || "").trim().toLowerCase();
-        return candidates.includes(val) || candidates.some((c) => label.includes(c));
-      });
-
-      if (matchedOption) {
-        serviceSelect.value = matchedOption.value;
-      }
+    if (matchedOption) {
+      selectEl.value = matchedOption.value;
     }
   }
 
-  // 3. Form confirmation feedback
-  const inquiryForm = document.getElementById("project-inquiry-form");
-  const formStatus = document.getElementById("form-status");
-  if (inquiryForm && formStatus && !inquiryForm.dataset.bound) {
-    inquiryForm.dataset.bound = "true";
-    formStatus.setAttribute("aria-live", "polite");
+  function bindInquiryForm() {
+    const form = document.getElementById(STUDIO_CONFIG.formId);
+    const statusEl = document.getElementById(STUDIO_CONFIG.statusId);
+    if (!form || !statusEl || form.dataset.bound === "true") return;
 
-    inquiryForm.addEventListener("submit", (event) => {
+    form.dataset.bound = "true";
+    statusEl.setAttribute("aria-live", "polite");
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
-      const nameInput = document.getElementById("client-name");
-      const name = nameInput?.value.trim() || "there";
+      const nameEl = document.getElementById(STUDIO_CONFIG.nameInputId);
+      const selectEl = document.getElementById(STUDIO_CONFIG.serviceSelectId);
+      const submitBtn = form.querySelector('button[type="submit"]');
 
-      const selectEl = document.getElementById("service-needed");
-      const selectedOption =
+      const name = nameEl?.value.trim() || "there";
+      const serviceLabel =
         selectEl && selectEl.selectedIndex >= 0
-          ? selectEl.options[selectEl.selectedIndex]
-          : null;
-      const selectedLabel = selectedOption?.textContent?.trim() || "your project";
+          ? selectEl.options[selectEl.selectedIndex]?.textContent?.trim()
+          : "your project";
 
-      formStatus.textContent = `Thanks, ${name}! Your inquiry for ${selectedLabel} is ready to send—connect your form endpoint (such as Formspree or a Cloudflare Worker) to receive submissions live.`;
+      const endpoint = (form.dataset.endpoint || "").trim();
+
+      if (!endpoint) {
+        statusEl.textContent = `Thanks, ${name}! Your inquiry for ${serviceLabel} is ready—add a data-endpoint URL on the form to send live submissions.`;
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      statusEl.textContent = "Sending your inquiry...";
+
+      try {
+        const response = await fetch(endpoint, {
+          method: form.method || "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status})`);
+        }
+
+        statusEl.textContent = `Thanks, ${name}! Your inquiry for ${serviceLabel} has been sent.`;
+        form.reset();
+      } catch {
+        statusEl.textContent =
+          "Could not send your inquiry right now. Please try again or email directly.";
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
-}
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initStudioSite);
-} else {
-  initStudioSite();
-}
+  function initStudioSite() {
+    highlightActiveNav();
+    preselectServiceFromQuery();
+    bindInquiryForm();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initStudioSite);
+  } else {
+    initStudioSite();
+  }
+})();
