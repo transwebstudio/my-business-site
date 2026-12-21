@@ -5,12 +5,12 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        index: resolve(__dirname, 'index.html'),
+        main: resolve(__dirname, 'index.html'),
         apps: resolve(__dirname, 'apps.html'),
-        contact: resolve(__dirname, 'contact.html'),
+        webDevelopment: resolve(__dirname, 'web-development.html'),
         translation: resolve(__dirname, 'translation.html'),
-        webDevelopment: resolve(__dirname, 'web-development.html')
-      }
-    }
-  }
+        contact: resolve(__dirname, 'contact.html'),
+      },
+    },
+  },
 });
