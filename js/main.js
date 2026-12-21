@@ -1,22 +1,48 @@
 function initStudioSite() {
-  // 1. Highlight current page in top navigation (supports clean URLs & .html)
-  const normalizePath = (p) =>
-    (p || "")
+  // 1. Highlight current page in top navigation (supports clean URLs, .html, and /es/*)
+  const normalizePath = (p) => {
+    const cleaned = (p || "")
       .split("?")[0]
       .split("#")[0]
       .replace(/\/+$/, "")
-      .replace(/\.html$/, "") || "/index";
+      .replace(/\/index\.html$/, "")
+      .replace(/\.html$/, "");
+    return cleaned === "" ? "/" : cleaned;
+  };
 
   const currentNorm = normalizePath(window.location.pathname);
+  const navLinks = document.querySelectorAll("header nav a, .nav-link");
 
-  document.querySelectorAll(".nav-link").forEach((link) => {
-    const href = link.getAttribute("href");
-    if (!href || href.startsWith("#") || href.startsWith("http")) return;
+  navLinks.forEach((link) => {
+    link.classList.remove("active");
+    link.removeAttribute("aria-current");
 
-    const targetUrl = new URL(href, window.location.origin);
-    if (normalizePath(targetUrl.pathname) === currentNorm) {
-      link.classList.add("active");
-      link.setAttribute("aria-current", "page");
+    const href = (link.getAttribute("href") || "").trim();
+    if (
+      !href ||
+      href.startsWith("#") ||
+      href.startsWith("http://") ||
+      href.startsWith("https://") ||
+      href.startsWith("mailto:") ||
+      href.startsWith("tel:")
+    ) {
+      return;
+    }
+
+    try {
+      const targetUrl = new URL(href, window.location.origin);
+      const targetNorm = normalizePath(targetUrl.pathname);
+      const isMatch =
+        targetNorm === currentNorm ||
+        (currentNorm === "/" && targetNorm === "/index") ||
+        (currentNorm === "/index" && targetNorm === "/");
+
+      if (isMatch) {
+        link.classList.add("active");
+        link.setAttribute("aria-current", "page");
+      }
+    } catch {
+      // Ignore malformed relative links
     }
   });
 
@@ -29,8 +55,9 @@ function initStudioSite() {
     const aliases = {
       web: ["web", "web development", "web services"],
       "web-development": ["web", "web development", "web services"],
+      apps: ["app", "apps", "app development", "app services"],
       translation: ["translation", "translation services", "document translation"],
-      both: ["both", "web development + translation", "web + translation"]
+      both: ["both", "web development + translation", "web + translation"],
     };
 
     const candidates = aliases[serviceParam] || (serviceParam ? [serviceParam] : []);
@@ -53,11 +80,21 @@ function initStudioSite() {
   const formStatus = document.getElementById("form-status");
   if (inquiryForm && formStatus && !inquiryForm.dataset.bound) {
     inquiryForm.dataset.bound = "true";
+    formStatus.setAttribute("aria-live", "polite");
+
     inquiryForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      const name = document.getElementById("client-name")?.value.trim() || "there";
-      const selectedLabel =
-        serviceSelect?.options[serviceSelect.selectedIndex]?.textContent?.trim() || "your project";
+
+      const nameInput = document.getElementById("client-name");
+      const name = nameInput?.value.trim() || "there";
+
+      const selectEl = document.getElementById("service-needed");
+      const selectedOption =
+        selectEl && selectEl.selectedIndex >= 0
+          ? selectEl.options[selectEl.selectedIndex]
+          : null;
+      const selectedLabel = selectedOption?.textContent?.trim() || "your project";
+
       formStatus.textContent = `Thanks, ${name}! Your inquiry for ${selectedLabel} is ready to send—connect your form endpoint (such as Formspree or a Cloudflare Worker) to receive submissions live.`;
     });
   }
