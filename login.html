@@ -6,6 +6,7 @@
   <title>Client Portal &amp; Login — Translation &amp; Web Studio</title>
   <link rel="stylesheet" href="/css/css.css" />
   <script defer src="/js/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -62,6 +63,11 @@
               <button class="btn btn-primary" type="submit" id="auth-submit" style="width: 100%;">
                 Log In to Portal
               </button>
+
+              <button class="btn btn-secondary" type="button" id="sign-out-btn" style="width: 100%; margin-top: 10px; display: none;">
+                Sign Out
+              </button>
+
               <p id="auth-status" role="status" aria-live="polite" style="margin-top: 14px; font-size: 0.92rem; color: var(--accent);"></p>
             </form>
           </div>
@@ -113,10 +119,21 @@
               </div>
 
               <button class="btn btn-primary" type="submit" style="width: 100%;">
-                Continue to Payment
+                Upload &amp; Continue to Payment
               </button>
               <p id="order-status" role="status" aria-live="polite" style="margin-top: 14px; font-size: 0.92rem; color: var(--accent);"></p>
             </form>
+          </div>
+        </div>
+
+        <!-- My Orders -->
+        <div class="card" style="margin-top: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+            <h2 style="font-size: 1.25rem; margin: 0;">My Orders</h2>
+            <button type="button" class="btn btn-secondary" id="refresh-orders-btn">Refresh Orders</button>
+          </div>
+          <div id="orders-list" style="color: var(--muted); font-size: 0.94rem;">
+            Sign in to view your submitted translation orders.
           </div>
         </div>
       </div>
@@ -139,10 +156,15 @@
 
   <script>
     (() => {
+      const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
       const tabLogin = document.getElementById("tab-login");
       const tabRegister = document.getElementById("tab-register");
       const nameGroup = document.getElementById("name-group");
       const authSubmit = document.getElementById("auth-submit");
+      const signOutBtn = document.getElementById("sign-out-btn");
       const authForm = document.getElementById("auth-form");
       const authStatus = document.getElementById("auth-status");
 
@@ -150,6 +172,9 @@
       const orderTotal = document.getElementById("order-total");
       const orderForm = document.getElementById("translation-order-form");
       const orderStatus = document.getElementById("order-status");
+
+      const ordersList = document.getElementById("orders-list");
+      const refreshOrdersBtn = document.getElementById("refresh-orders-btn");
 
       let mode = "login";
 
@@ -170,14 +195,85 @@
       tabLogin?.addEventListener("click", () => setMode("login"));
       tabRegister?.addEventListener("click", () => setMode("register"));
 
-      authForm?.addEventListener("submit", (e) => {
+      async function loadOrders() {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const user = sessionData?.session?.user;
+
+        if (!user) {
+          signOutBtn.style.display = "none";
+          ordersList.textContent = "Sign in to view your submitted translation orders.";
+          return;
+        }
+
+        signOutBtn.style.display = "block";
+        authStatus.textContent = `Signed in as ${user.email}`;
+
+        const { data, error } = await supabaseClient
+          .from("translation_orders")
+          .select("id, direction, pages, doc_type, amount_cents, status, created_at")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          ordersList.textContent = `Could not load orders: ${error.message}`;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          ordersList.textContent = "No translation orders yet.";
+          return;
+        }
+
+        ordersList.innerHTML = data
+          .map((order) => {
+            const amount = ((order.amount_cents || 0) / 100).toFixed(2);
+            const date = new Date(order.created_at).toLocaleDateString();
+            return `
+              <div class="card" style="padding: 14px; margin-bottom: 10px;">
+                <strong>${order.direction.toUpperCase()}</strong> &middot; ${order.pages} page(s) &middot; <strong>$${amount}</strong> &middot; Status: <span style="color: var(--accent);">${order.status}</span>
+                <div style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">Type: ${order.doc_type} &middot; Created: ${date}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      authForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const fullName = document.getElementById("auth-name")?.value.trim();
         const email = document.getElementById("auth-email")?.value.trim();
+        const password = document.getElementById("auth-password")?.value || "";
+
+        authStatus.textContent = mode === "register" ? "Creating account..." : "Signing in...";
+
+        const result =
+          mode === "register"
+            ? await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: { data: { full_name: fullName } },
+              })
+            : await supabaseClient.auth.signInWithPassword({ email, password });
+
+        if (result.error) {
+          authStatus.textContent = result.error.message;
+          return;
+        }
+
         authStatus.textContent =
           mode === "register"
-            ? `Account form ready for ${email}. Connect Supabase Auth in JS to register users.`
-            : `Login form ready for ${email}. Connect Supabase Auth in JS to sign in.`;
+            ? "Account created! Check your email to confirm if confirmation is enabled."
+            : `Signed in as ${result.data.user?.email || email}.`;
+
+        await loadOrders();
       });
+
+      signOutBtn?.addEventListener("click", async () => {
+        await supabaseClient.auth.signOut();
+        authStatus.textContent = "Signed out.";
+        await loadOrders();
+      });
+
+      refreshOrdersBtn?.addEventListener("click", loadOrders);
 
       function updateTotal() {
         const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
@@ -187,13 +283,64 @@
       pagesInput?.addEventListener("input", updateTotal);
       updateTotal();
 
-      orderForm?.addEventListener("submit", (e) => {
+      orderForm?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
+
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const user = sessionData?.session?.user;
+        if (!user) {
+          orderStatus.textContent = "Please log in or create an account first before uploading.";
+          return;
+        }
+
         const file = document.getElementById("doc-file")?.files?.[0];
-        const fileName = file ? file.name : "your document";
-        orderStatus.textContent = `Ready: ${pages} page(s) for "${fileName}" ($${(pages * 20).toFixed(2)}). Connect Stripe Checkout & private storage to process payment.`;
+        if (!file) return;
+
+        const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
+        const direction = document.getElementById("doc-direction")?.value || "es-en";
+        const docType = document.getElementById("doc-type")?.value || "general";
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const filePath = `${user.id}/${Date.now()}-${safeName}`;
+
+        orderStatus.textContent = "Uploading document securely...";
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from("translation-docs")
+          .upload(filePath, file, { upsert: false });
+
+        if (uploadError) {
+          orderStatus.textContent = `Upload failed: ${uploadError.message}`;
+          return;
+        }
+
+        const { error: insertError } = await supabaseClient
+          .from("translation_orders")
+          .insert({
+            user_id: user.id,
+            direction,
+            pages,
+            doc_type: docType,
+            amount_cents: pages * 2000,
+            source_file_path: filePath,
+            status: "pending_payment",
+          });
+
+        if (insertError) {
+          orderStatus.textContent = `Could not save order: ${insertError.message}`;
+          return;
+        }
+
+        orderStatus.textContent = `Uploaded ${file.name} (${pages} page(s), $${(pages * 20).toFixed(2)}). Next: connect Stripe Checkout to collect payment.`;
+        orderForm.reset();
+        updateTotal();
+        await loadOrders();
       });
+
+      supabaseClient.auth.onAuthStateChange(() => {
+        loadOrders();
+      });
+
+      loadOrders();
     })();
   </script>
 </body>
