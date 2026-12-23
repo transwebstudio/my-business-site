@@ -5,6 +5,7 @@
     statusId: "form-status",
     nameInputId: "client-name",
     serviceSelectId: "service-needed",
+    contactEmail: "transwebstudio@gmail.com",
   };
 
   function normalizePath(pathname) {
@@ -106,7 +107,7 @@
       const endpoint = (form.dataset.endpoint || "").trim();
 
       if (!endpoint) {
-        statusEl.textContent = `Thanks, ${name}! Your inquiry for ${serviceLabel} is ready—add a data-endpoint URL on the form to send live submissions.`;
+        statusEl.textContent = `Thanks, ${name}! Your inquiry for ${serviceLabel} is ready—add a data-endpoint URL on the form to send live submissions, or email ${STUDIO_CONFIG.contactEmail}.`;
         return;
       }
 
@@ -127,8 +128,7 @@
         statusEl.textContent = `Thanks, ${name}! Your inquiry for ${serviceLabel} has been sent.`;
         form.reset();
       } catch {
-        statusEl.textContent =
-          "Could not send your inquiry right now. Please try again or email directly.";
+        statusEl.textContent = `Could not send your inquiry right now. Please try again or email ${STUDIO_CONFIG.contactEmail}.`;
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
