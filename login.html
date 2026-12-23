@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Portal &amp; Login — Translation &amp; Web Studio</title>
+  <link rel="stylesheet" href="/css/css.css" />
+  <script defer src="/js/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/index.html">Translation &amp; Web Studio</a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a class="nav-link" href="/web-development.html">Web Services</a>
+        <a class="nav-link" href="/apps.html">App Services</a>
+        <a class="nav-link" href="/translation.html">Translation</a>
+        <a class="nav-link" href="/contact.html">Contact</a>
+        <a class="nav-link active" href="/login.html" aria-current="page">Client Portal</a>
+        <a class="lang-pill" href="/login.html" lang="es" title="Spanish version">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Client Portal</span>
+        <h1>Sign In, Upload Documents &amp; Pay</h1>
+        <p class="lead">
+          Manage your English &amp; Spanish document translations at <strong>$20 per page</strong> (5–24 hour processing). Log in or create an account to submit files and checkout.
+        </p>
+      </div>
+    </section>
+
+    <section class="form-wrap">
+      <div class="container">
+        <div class="cards-3 card-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+          <!-- Auth Card -->
+          <div class="form-card">
+            <div class="cta-group" style="margin-bottom: 20px;" role="tablist" aria-label="Authentication mode">
+              <button type="button" class="btn btn-primary" id="tab-login" aria-selected="true">Log In</button>
+              <button type="button" class="btn btn-secondary" id="tab-register" aria-selected="false">Create Account</button>
+            </div>
+
+            <form id="auth-form" method="POST">
+              <div class="form-group" id="name-group" style="display: none;">
+                <label for="auth-name">Full Name</label>
+                <input id="auth-name" name="name" type="text" placeholder="Your full name" />
+              </div>
+
+              <div class="form-group">
+                <label for="auth-email">Email Address</label>
+                <input id="auth-email" name="email" type="email" placeholder="you@example.com" required />
+              </div>
+
+              <div class="form-group">
+                <label for="auth-password">Password</label>
+                <input id="auth-password" name="password" type="password" placeholder="••••••••" minlength="8" required />
+              </div>
+
+              <button class="btn btn-primary" type="submit" id="auth-submit" style="width: 100%;">
+                Log In to Portal
+              </button>
+              <p id="auth-status" role="status" aria-live="polite" style="margin-top: 14px; font-size: 0.92rem; color: var(--accent);"></p>
+            </form>
+          </div>
+
+          <!-- Translation Order & Payment Card -->
+          <div class="form-card">
+            <h2 style="font-size: 1.35rem; margin-bottom: 8px;">New Translation Order</h2>
+            <p style="color: var(--muted); font-size: 0.94rem; margin-bottom: 18px;">
+              Current offer: <strong>$20 per page</strong> &middot; Turnaround: <strong>5 to 24 hours</strong>.
+            </p>
+
+            <form id="translation-order-form" method="POST">
+              <div class="row">
+                <div class="form-group">
+                  <label for="doc-direction">Language Direction</label>
+                  <select id="doc-direction" name="direction">
+                    <option value="es-en">Spanish &rarr; English</option>
+                    <option value="en-es">English &rarr; Spanish</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="doc-pages">Number of Pages</label>
+                  <input id="doc-pages" name="pages" type="number" min="1" max="500" value="1" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="doc-type">Document Category</label>
+                <select id="doc-type" name="docType">
+                  <option value="civil">Civil &amp; Vital Records (Birth, Marriage, Divorce, Death, Name Change)</option>
+                  <option value="identity">Identity &amp; Travel (Passport, Driver&apos;s License, ID, Visa)</option>
+                  <option value="evidence">Supporting Evidence (Police Clearance, Background Check, Baptismal)</option>
+                  <option value="uscis">USCIS-Compliant / Immigration Documents</option>
+                  <option value="business">Business, Manuals &amp; General Documents</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="doc-file">Upload Document (PDF, JPG, PNG, DOCX)</label>
+                <input id="doc-file" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required />
+              </div>
+
+              <div class="card" style="padding: 16px; margin-bottom: 18px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="color: var(--muted);">Estimated Total ($20 &times; pages)</span>
+                  <strong id="order-total" style="font-size: 1.25rem; color: var(--accent);">$20.00</strong>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" type="submit" style="width: 100%;">
+                Continue to Payment
+              </button>
+              <p id="order-status" role="status" aria-live="polite" style="margin-top: 14px; font-size: 0.92rem; color: var(--accent);"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; 2026 Translation &amp; Web Studio. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="/index.html">Home</a>
+        <a href="/web-development.html">Web Services</a>
+        <a href="/apps.html">App Services</a>
+        <a href="/translation.html">Translation</a>
+        <a href="/contact.html">Contact</a>
+        <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const tabLogin = document.getElementById("tab-login");
+      const tabRegister = document.getElementById("tab-register");
+      const nameGroup = document.getElementById("name-group");
+      const authSubmit = document.getElementById("auth-submit");
+      const authForm = document.getElementById("auth-form");
+      const authStatus = document.getElementById("auth-status");
+
+      const pagesInput = document.getElementById("doc-pages");
+      const orderTotal = document.getElementById("order-total");
+      const orderForm = document.getElementById("translation-order-form");
+      const orderStatus = document.getElementById("order-status");
+
+      let mode = "login";
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const isRegister = mode === "register";
+
+        tabLogin.className = isRegister ? "btn btn-secondary" : "btn btn-primary";
+        tabRegister.className = isRegister ? "btn btn-primary" : "btn btn-secondary";
+        tabLogin.setAttribute("aria-selected", String(!isRegister));
+        tabRegister.setAttribute("aria-selected", String(isRegister));
+
+        nameGroup.style.display = isRegister ? "block" : "none";
+        authSubmit.textContent = isRegister ? "Create Account" : "Log In to Portal";
+        authStatus.textContent = "";
+      }
+
+      tabLogin?.addEventListener("click", () => setMode("login"));
+      tabRegister?.addEventListener("click", () => setMode("register"));
+
+      authForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("auth-email")?.value.trim();
+        authStatus.textContent =
+          mode === "register"
+            ? `Account form ready for ${email}. Connect Supabase Auth in JS to register users.`
+            : `Login form ready for ${email}. Connect Supabase Auth in JS to sign in.`;
+      });
+
+      function updateTotal() {
+        const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
+        orderTotal.textContent = `$${(pages * 20).toFixed(2)}`;
+      }
+
+      pagesInput?.addEventListener("input", updateTotal);
+      updateTotal();
+
+      orderForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
+        const file = document.getElementById("doc-file")?.files?.[0];
+        const fileName = file ? file.name : "your document";
+        orderStatus.textContent = `Ready: ${pages} page(s) for "${fileName}" ($${(pages * 20).toFixed(2)}). Connect Stripe Checkout & private storage to process payment.`;
+      });
+    })();
+  </script>
+</body>
+</html>
