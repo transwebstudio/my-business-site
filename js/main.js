@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
-const STORAGE_BUCKET = "client-uploads";
+const STORAGE_BUCKET = "translation-docs";
 const MAX_BYTES = 25 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -15,6 +15,7 @@ const sb = window.supabase?.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
+const authSection = document.querySelector("#auth-section");
 const tabLogin = document.querySelector("#tab-login");
 const tabSignup = document.querySelector("#tab-signup");
 const loginPanel = document.querySelector("#login-panel");
@@ -55,6 +56,7 @@ function switchAuthTab(mode) {
 
 function setLoggedInUI(user) {
   const signedIn = Boolean(user);
+  if (authSection) authSection.hidden = signedIn;
   if (uploadPanel) uploadPanel.hidden = !signedIn;
   if (loggedInUserEl) {
     loggedInUserEl.textContent = signedIn
@@ -121,6 +123,7 @@ logoutBtn?.addEventListener("click", async () => {
   if (fileList) fileList.innerHTML = "";
   setUploadMessage("");
   setLoggedInUI(null);
+  switchAuthTab("login");
   setAuthMessage("Signed out.");
 });
 

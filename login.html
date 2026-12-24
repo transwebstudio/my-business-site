@@ -32,88 +32,90 @@
       <section class="section">
         <div class="container portal-wrap">
           <div class="card">
-            <div class="auth-tabs" role="tablist" aria-label="Account Options">
-              <button class="btn btn-primary" type="button" id="tab-login" aria-selected="true">
-                Log In
-              </button>
-              <button class="btn btn-secondary" type="button" id="tab-signup" aria-selected="false">
-                Create Account
-              </button>
-            </div>
+            <div id="auth-section">
+              <div class="auth-tabs" role="tablist" aria-label="Account Options">
+                <button class="btn btn-primary" type="button" id="tab-login" aria-selected="true">
+                  Log In
+                </button>
+                <button class="btn btn-secondary" type="button" id="tab-signup" aria-selected="false">
+                  Create Account
+                </button>
+              </div>
 
-            <p id="auth-status" class="muted" role="status" aria-live="polite"></p>
+              <p id="auth-status" class="muted" role="status" aria-live="polite"></p>
 
-            <div id="login-panel">
-              <h1>Client Account Login</h1>
-              <p class="muted">Sign in to access your secure document upload area.</p>
+              <div id="login-panel">
+                <h1>Client Account Login</h1>
+                <p class="muted">Sign in to access your secure document upload area.</p>
 
-              <form class="stack" action="/login" method="POST">
-                <label for="login-email">
-                  Email
-                  <input
-                    id="login-email"
-                    name="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    required
-                  />
-                </label>
+                <form class="stack" action="/login" method="POST">
+                  <label for="login-email">
+                    Email
+                    <input
+                      id="login-email"
+                      name="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      required
+                    />
+                  </label>
 
-                <label for="login-password">
-                  Password
-                  <input
-                    id="login-password"
-                    name="password"
-                    type="password"
-                    placeholder="••••••••"
-                    required
-                  />
-                </label>
+                  <label for="login-password">
+                    Password
+                    <input
+                      id="login-password"
+                      name="password"
+                      type="password"
+                      placeholder="••••••••"
+                      required
+                    />
+                  </label>
 
-                <button class="btn btn-primary" type="submit">Log In</button>
-              </form>
-            </div>
+                  <button class="btn btn-primary" type="submit">Log In</button>
+                </form>
+              </div>
 
-            <div id="signup-panel" hidden>
-              <h1>Create Client Account</h1>
-              <p class="muted">Create an account to upload documents securely.</p>
+              <div id="signup-panel" hidden>
+                <h1>Create Client Account</h1>
+                <p class="muted">Create an account to upload documents securely.</p>
 
-              <form class="stack" action="/signup" method="POST">
-                <label for="signup-name">
-                  Full Name
-                  <input
-                    id="signup-name"
-                    name="name"
-                    type="text"
-                    placeholder="Your Name"
-                    required
-                  />
-                </label>
+                <form class="stack" action="/signup" method="POST">
+                  <label for="signup-name">
+                    Full Name
+                    <input
+                      id="signup-name"
+                      name="name"
+                      type="text"
+                      placeholder="Your Name"
+                      required
+                    />
+                  </label>
 
-                <label for="signup-email">
-                  Email
-                  <input
-                    id="signup-email"
-                    name="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    required
-                  />
-                </label>
+                  <label for="signup-email">
+                    Email
+                    <input
+                      id="signup-email"
+                      name="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      required
+                    />
+                  </label>
 
-                <label for="signup-password">
-                  Password
-                  <input
-                    id="signup-password"
-                    name="password"
-                    type="password"
-                    placeholder="Create a password"
-                    required
-                  />
-                </label>
+                  <label for="signup-password">
+                    Password
+                    <input
+                      id="signup-password"
+                      name="password"
+                      type="password"
+                      placeholder="Create a password"
+                      required
+                    />
+                  </label>
 
-                <button class="btn btn-primary" type="submit">Create Account</button>
-              </form>
+                  <button class="btn btn-primary" type="submit">Create Account</button>
+                </form>
+              </div>
             </div>
 
             <div id="upload-panel" hidden style="margin-top: 1.5rem;">
