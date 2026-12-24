@@ -119,48 +119,82 @@
               </div>
             </div>
 
-            <div id="upload-panel" hidden style="margin-top: 1.5rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div id="upload-panel" hidden>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
                 <div>
-                  <h2 style="margin: 0;">Client Portal &amp; Document Upload</h2>
+                  <h2 style="margin: 0;">Client Portal</h2>
                   <p id="logged-in-user" class="muted" style="margin: 0.25rem 0 0;"></p>
                 </div>
                 <button class="btn btn-secondary" type="button" id="logout-btn">Log Out</button>
               </div>
 
-              <form id="profile-form" class="stack" style="margin-top: 1rem;">
-                <label for="profile-name">
-                  Display Name
-                  <input
-                    id="profile-name"
-                    name="profileName"
-                    type="text"
-                    placeholder="Your Name"
-                  />
-                </label>
-                <button class="btn btn-secondary" type="submit">Save Name</button>
-                <p id="profile-status" class="muted" role="status" aria-live="polite" style="margin: 0;"></p>
-              </form>
+              <div class="auth-tabs" role="tablist" aria-label="Portal Sections" style="margin-top: 1.15rem; flex-wrap: wrap;">
+                <button class="btn btn-primary" type="button" id="portal-tab-upload" aria-selected="true">
+                  Upload a New Document
+                </button>
+                <button class="btn btn-secondary" type="button" id="portal-tab-history" aria-selected="false">
+                  Previously Uploaded
+                </button>
+                <button class="btn btn-secondary" type="button" id="portal-tab-status" aria-selected="false">
+                  Status of Document
+                </button>
+              </div>
 
-              <form id="upload-form" class="stack" style="margin-top: 1.25rem;">
-                <label for="file-input">
-                  Select Files (PDF, JPG, PNG, DOC, DOCX — max 25 MB each)
-                  <input
-                    id="file-input"
-                    name="files"
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                    multiple
-                    required
-                  />
-                </label>
+              <div id="portal-view-upload">
+                <form id="upload-form" class="stack">
+                  <label for="file-input">
+                    Select Files (PDF, JPG, PNG, DOC, DOCX — max 25 MB each)
+                    <input
+                      id="file-input"
+                      name="files"
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                      multiple
+                      required
+                    />
+                  </label>
 
-                <ul id="file-list" class="muted" style="margin: 0; padding-left: 1.25rem;"></ul>
+                  <ul id="file-list" class="muted" style="margin: 0; padding-left: 1.25rem;"></ul>
 
-                <button class="btn btn-primary" type="submit">Upload Documents</button>
-              </form>
+                  <button class="btn btn-primary" type="submit">Upload Documents</button>
+                </form>
 
-              <p id="upload-status" class="muted" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
+                <p id="upload-status" class="muted" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
+
+                <details style="margin-top: 1rem;">
+                  <summary class="muted" style="cursor: pointer;">Account Settings (Display Name)</summary>
+                  <form id="profile-form" class="stack" style="margin-top: 0.75rem;">
+                    <label for="profile-name">
+                      Display Name
+                      <input
+                        id="profile-name"
+                        name="profileName"
+                        type="text"
+                        placeholder="Your Name"
+                      />
+                    </label>
+                    <button class="btn btn-secondary" type="submit">Save Name</button>
+                    <p id="profile-status" class="muted" role="status" aria-live="polite" style="margin: 0;"></p>
+                  </form>
+                </details>
+              </div>
+
+              <div id="portal-view-history" hidden>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                  <p class="muted" style="margin: 0;">Files stored in your private bucket folder.</p>
+                  <button class="btn btn-secondary" type="button" id="refresh-files-btn">Refresh</button>
+                </div>
+                <ul id="uploaded-files-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
+                <p id="history-status" class="muted" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
+              </div>
+
+              <div id="portal-view-status" hidden>
+                <p class="muted" style="margin: 0 0 0.75rem;">
+                  Current translation &amp; review progress for your uploaded documents.
+                </p>
+                <ul id="status-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
+                <p id="status-empty" class="muted" style="margin: 0.5rem 0 0;"></p>
+              </div>
             </div>
           </div>
         </div>

@@ -27,6 +27,18 @@ const signupPanel = document.querySelector("#signup-panel");
 const uploadPanel = document.querySelector("#upload-panel");
 const loggedInUserEl = document.querySelector("#logged-in-user");
 
+const portalTabUpload = document.querySelector("#portal-tab-upload");
+const portalTabHistory = document.querySelector("#portal-tab-history");
+const portalTabStatus = document.querySelector("#portal-tab-status");
+const portalViewUpload = document.querySelector("#portal-view-upload");
+const portalViewHistory = document.querySelector("#portal-view-history");
+const portalViewStatus = document.querySelector("#portal-view-status");
+const refreshFilesBtn = document.querySelector("#refresh-files-btn");
+const uploadedFilesList = document.querySelector("#uploaded-files-list");
+const historyStatus = document.querySelector("#history-status");
+const statusList = document.querySelector("#status-list");
+const statusEmpty = document.querySelector("#status-empty");
+
 const loginForm = document.querySelector("#login-form");
 const signupForm = document.querySelector("#signup-form");
 const profileForm = document.querySelector("#profile-form");
@@ -38,6 +50,8 @@ const fileInput = document.querySelector("#file-input");
 const fileList = document.querySelector("#file-list");
 const authStatus = document.querySelector("#auth-status");
 const uploadStatus = document.querySelector("#upload-status");
+
+let currentUser = null;
 
 function setAuthMessage(msg) {
   if (authStatus) authStatus.textContent = msg;
@@ -65,7 +79,82 @@ function switchAuthTab(mode) {
   tabSignup?.classList.toggle("btn-secondary", !isSignup);
 }
 
+function switchPortalTab(tab) {
+  const isUpload = tab === "upload";
+  const isHistory = tab === "history";
+  const isStatus = tab === "status";
+
+  if (portalViewUpload) portalViewUpload.hidden = !isUpload;
+  if (portalViewHistory) portalViewHistory.hidden = !isHistory;
+  if (portalViewStatus) portalViewStatus.hidden = !isStatus;
+
+  const map = [
+    [portalTabUpload, isUpload],
+    [portalTabHistory, isHistory],
+    [portalTabStatus, isStatus],
+  ];
+  for (const [btn, active] of map) {
+    btn?.setAttribute("aria-selected", String(active));
+    btn?.classList.toggle("btn-primary", active);
+    btn?.classList.toggle("btn-secondary", !active);
+  }
+
+  if ((isHistory || isStatus) && currentUser) {
+    loadUserDocuments(currentUser.id);
+  }
+}
+
+async function loadUserDocuments(userId) {
+  if (!sb || !userId) return;
+  if (historyStatus) historyStatus.textContent = "Loading files...";
+  if (statusEmpty) statusEmpty.textContent = "";
+
+  const { data, error } = await sb.storage
+    .from(STORAGE_BUCKET)
+    .list(userId, { limit: 50, sortBy: { column: "created_at", order: "desc" } });
+
+  if (error) {
+    if (historyStatus) historyStatus.textContent = `Could not load files: ${error.message}`;
+    return;
+  }
+
+  const files = (data || []).filter((item) => item.name && item.name !== ".emptyFolderPlaceholder");
+
+  if (uploadedFilesList) {
+    uploadedFilesList.innerHTML = "";
+    for (const item of files) {
+      const li = document.createElement("li");
+      li.style.cssText =
+        "border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: var(--bg-elev);";
+      const dateStr = item.created_at
+        ? new Date(item.created_at).toLocaleDateString()
+        : "Recent";
+      li.innerHTML = `<strong>${item.name}</strong><div class="muted" style="font-size: 0.85rem;">Uploaded ${dateStr}</div>`;
+      uploadedFilesList.appendChild(li);
+    }
+  }
+
+  if (statusList) {
+    statusList.innerHTML = "";
+    for (const item of files) {
+      const li = document.createElement("li");
+      li.style.cssText =
+        "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: var(--bg-elev);";
+      li.innerHTML = `<span>${item.name}</span><span class="lang-pill">Received — In Queue</span>`;
+      statusList.appendChild(li);
+    }
+  }
+
+  if (historyStatus) {
+    historyStatus.textContent = files.length ? "" : "No uploaded documents yet.";
+  }
+  if (statusEmpty) {
+    statusEmpty.textContent = files.length ? "" : "Upload a document to track its translation status.";
+  }
+}
+
 function setLoggedInUI(user) {
+  currentUser = user || null;
   const signedIn = Boolean(user);
   if (authSection) authSection.hidden = signedIn;
   if (uploadPanel) uploadPanel.hidden = !signedIn;
@@ -94,6 +183,9 @@ function setLoggedInUI(user) {
       ? `Signed in as ${user.email || "client"}${displayName ? ` (${displayName})` : ""}`
       : "";
   }
+  if (signedIn) {
+    switchPortalTab("upload");
+  }
 }
 
 async function handleLogout() {
@@ -119,6 +211,13 @@ function sanitizeFileName(name) {
 
 tabLogin?.addEventListener("click", () => switchAuthTab("login"));
 tabSignup?.addEventListener("click", () => switchAuthTab("signup"));
+
+portalTabUpload?.addEventListener("click", () => switchPortalTab("upload"));
+portalTabHistory?.addEventListener("click", () => switchPortalTab("history"));
+portalTabStatus?.addEventListener("click", () => switchPortalTab("status"));
+refreshFilesBtn?.addEventListener("click", () => {
+  if (currentUser) loadUserDocuments(currentUser.id);
+});
 
 loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
