@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Client Login, Upload &amp; Pay — Translation &amp; Web Studio</title>
+    <title>Client Account &amp; Secure Upload — Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Sign in to upload English and Spanish documents for translation and pay after uploading."
+      content="Log in or create a client account to upload documents securely."
     />
     <link rel="stylesheet" href="/css/css.css" />
     <script defer src="/js/main.js"></script>
@@ -26,40 +26,55 @@
 
     <main class="section">
       <div class="container portal-wrap">
-        <section id="login-step" class="card">
-          <h1>Client Account Login</h1>
-          <p class="muted">Sign in to upload your documents first, then complete payment.</p>
+        <section id="auth-card" class="card">
+          <div class="auth-tabs" role="tablist" aria-label="Account actions">
+            <button type="button" id="tab-login" class="btn btn-primary" role="tab" aria-selected="true">
+              Log In
+            </button>
+            <button type="button" id="tab-register" class="btn btn-secondary" role="tab" aria-selected="false">
+              Create Account
+            </button>
+          </div>
+
           <form id="login-form" class="stack">
+            <h1>Client Account Login</h1>
+            <p class="muted">Sign in to access your secure document upload area.</p>
             <label for="login-email">
               Email
-              <input
-                type="email"
-                id="login-email"
-                name="email"
-                autocomplete="email"
-                required
-                placeholder="you@example.com"
-              />
+              <input type="email" id="login-email" autocomplete="email" required placeholder="you@example.com" />
             </label>
             <label for="login-password">
               Password
-              <input
-                type="password"
-                id="login-password"
-                name="password"
-                autocomplete="current-password"
-                required
-                placeholder="••••••••"
-              />
+              <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••" />
             </label>
-            <button type="submit" class="btn btn-primary">Log In &amp; Continue to Upload</button>
+            <button type="submit" class="btn btn-primary">Log In</button>
           </form>
+
+          <form id="register-form" class="stack" hidden>
+            <h1>Create Client Account</h1>
+            <p class="muted">Register once to upload files to your private account.</p>
+            <label for="reg-name">
+              Full Name
+              <input type="text" id="reg-name" autocomplete="name" required placeholder="Your full name" />
+            </label>
+            <label for="reg-email">
+              Email
+              <input type="email" id="reg-email" autocomplete="email" required placeholder="you@example.com" />
+            </label>
+            <label for="reg-password">
+              Password (8+ characters)
+              <input type="password" id="reg-password" autocomplete="new-password" minlength="8" required placeholder="Create a password" />
+            </label>
+            <button type="submit" class="btn btn-primary">Create Account &amp; Continue</button>
+          </form>
+
+          <p id="auth-status" class="muted" role="status"></p>
         </section>
 
-        <section id="upload-pay-step" class="card" hidden>
+        <section id="upload-card" class="card" hidden>
           <div class="portal-top">
             <div>
-              <h1>Upload Documents</h1>
+              <h1>Secure Document Upload</h1>
               <p class="muted">Signed in as <strong id="active-user"></strong></p>
             </div>
             <button type="button" id="logout-btn" class="btn btn-secondary">Log Out</button>
@@ -67,38 +82,20 @@
 
           <form id="upload-form" class="stack">
             <label for="doc-files">
-              Select documents (PDF, JPG, PNG, DOCX)
+              Documents (PDF, JPG, PNG, DOCX — max 25 MB each)
               <input
                 type="file"
                 id="doc-files"
-                name="documents"
                 multiple
                 accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                 required
               />
             </label>
-            <label for="page-count">
-              Estimated page count ($20 / page)
-              <input
-                type="number"
-                id="page-count"
-                name="pages"
-                min="1"
-                value="1"
-                required
-              />
-            </label>
             <ul id="file-list" class="file-list"></ul>
-            <button type="submit" class="btn btn-primary">Save Uploaded Documents</button>
+            <button type="submit" class="btn btn-primary">Upload Securely</button>
           </form>
 
-          <div id="payment-box" class="payment-box" hidden>
-            <h2>Step 2: Pay After Upload</h2>
-            <p>Documents attached: <strong id="uploaded-count">0</strong></p>
-            <p>Estimated total: <strong id="quote-total">$20.00</strong></p>
-            <button type="button" id="pay-btn" class="btn btn-primary">Proceed to Payment</button>
-            <p id="pay-status" class="muted" role="status"></p>
-          </div>
+          <p id="upload-status" class="muted" role="status"></p>
         </section>
       </div>
     </main>
