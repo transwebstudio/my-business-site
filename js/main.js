@@ -1,189 +1,194 @@
-(() => {
-  const authCard = document.getElementById("auth-card");
-  const uploadCard = document.getElementById("upload-card");
-  const tabLogin = document.getElementById("tab-login");
-  const tabRegister = document.getElementById("tab-register");
-  const loginForm = document.getElementById("login-form");
-  const registerForm = document.getElementById("register-form");
-  const authStatus = document.getElementById("auth-status");
-  const activeUser = document.getElementById("active-user");
-  const logoutBtn = document.getElementById("logout-btn");
-  const uploadForm = document.getElementById("upload-form");
-  const fileInput = document.getElementById("doc-files");
-  const fileList = document.getElementById("file-list");
-  const uploadStatus = document.getElementById("upload-status");
+const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
+const STORAGE_BUCKET = "client-uploads";
+const MAX_BYTES = 25 * 1024 * 1024;
+const ALLOWED_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
 
-  if (!authCard || !uploadCard || !loginForm || !registerForm) return;
+const sb = window.supabase?.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-  const MAX_BYTES = 25 * 1024 * 1024;
-  const ALLOWED_TYPES = new Set([
-    "application/pdf",
-    "image/jpeg",
-    "image/png",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/msword",
-  ]);
+const tabLogin = document.querySelector("#tab-login");
+const tabSignup = document.querySelector("#tab-signup");
+const loginPanel = document.querySelector("#login-panel");
+const signupPanel = document.querySelector("#signup-panel");
+const uploadPanel = document.querySelector("#upload-panel");
+const loggedInUserEl = document.querySelector("#logged-in-user");
 
-  const setTab = (mode) => {
-    const isRegister = mode === "register";
-    loginForm.hidden = isRegister;
-    registerForm.hidden = !isRegister;
-    if (tabLogin) {
-      tabLogin.setAttribute("aria-selected", String(!isRegister));
-      tabLogin.className = isRegister ? "btn btn-secondary" : "btn btn-primary";
-    }
-    if (tabRegister) {
-      tabRegister.setAttribute("aria-selected", String(isRegister));
-      tabRegister.className = isRegister ? "btn btn-primary" : "btn btn-secondary";
-    }
-    if (authStatus) authStatus.textContent = "";
-  };
+const loginForm = document.querySelector("#login-panel form");
+const signupForm = document.querySelector("#signup-panel form");
+const logoutBtn = document.querySelector("#logout-btn");
+const uploadForm = document.querySelector("#upload-form");
+const fileInput = document.querySelector("#file-input");
+const fileList = document.querySelector("#file-list");
+const authStatus = document.querySelector("#auth-status");
+const uploadStatus = document.querySelector("#upload-status");
 
-  const setLoggedInUI = (email) => {
-    const signedIn = Boolean(email);
-    authCard.hidden = signedIn;
-    uploadCard.hidden = !signedIn;
-    if (activeUser) activeUser.textContent = signedIn ? email : "";
-  };
+function setAuthMessage(msg) {
+  if (authStatus) authStatus.textContent = msg;
+}
 
-  const checkSession = async () => {
-    try {
-      const res = await fetch("/api/auth/session", { credentials: "include" });
-      if (!res.ok) {
-        setLoggedInUI("");
-        return;
-      }
-      const data = await res.json();
-      setLoggedInUI(data?.user?.email || "");
-    } catch {
-      setLoggedInUI("");
-    }
-  };
+function setUploadMessage(msg) {
+  if (uploadStatus) uploadStatus.textContent = msg;
+}
 
-  tabLogin?.addEventListener("click", () => setTab("login"));
-  tabRegister?.addEventListener("click", () => setTab("register"));
+function switchAuthTab(mode) {
+  const isSignup = mode === "signup";
+  if (loginPanel) loginPanel.hidden = isSignup;
+  if (signupPanel) signupPanel.hidden = !isSignup;
 
-  loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = document.getElementById("login-email")?.value?.trim();
-    const password = document.getElementById("login-password")?.value || "";
-    if (authStatus) authStatus.textContent = "Signing in...";
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (authStatus) authStatus.textContent = data.error || "Invalid email or password.";
-        return;
-      }
-      setLoggedInUI(data?.user?.email || email);
-    } catch {
-      if (authStatus) authStatus.textContent = "Auth backend is not connected yet.";
-    }
+  tabLogin?.setAttribute("aria-selected", String(!isSignup));
+  tabSignup?.setAttribute("aria-selected", String(isSignup));
+
+  tabLogin?.classList.toggle("btn-primary", !isSignup);
+  tabLogin?.classList.toggle("btn-secondary", isSignup);
+  tabSignup?.classList.toggle("btn-primary", isSignup);
+  tabSignup?.classList.toggle("btn-secondary", !isSignup);
+}
+
+function setLoggedInUI(user) {
+  const signedIn = Boolean(user);
+  if (uploadPanel) uploadPanel.hidden = !signedIn;
+  if (loggedInUserEl) {
+    loggedInUserEl.textContent = signedIn
+      ? `Signed in as ${user.email || "client"}`
+      : "";
+  }
+}
+
+function isAllowedFile(file) {
+  return (
+    ALLOWED_TYPES.has(file.type) ||
+    /\.(pdf|jpe?g|png|docx?)$/i.test(file.name)
+  );
+}
+
+function sanitizeFileName(name) {
+  return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+}
+
+tabLogin?.addEventListener("click", () => switchAuthTab("login"));
+tabSignup?.addEventListener("click", () => switchAuthTab("signup"));
+
+loginForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) return setAuthMessage("Supabase SDK failed to load.");
+
+  const email = document.querySelector("#login-email")?.value?.trim() || "";
+  const password = document.querySelector("#login-password")?.value || "";
+
+  setAuthMessage("Signing in...");
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) return setAuthMessage(error.message);
+
+  setLoggedInUI(data.user);
+  setAuthMessage(`Signed in as ${data.user?.email || email}.`);
+});
+
+signupForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) return setAuthMessage("Supabase SDK failed to load.");
+
+  const name = document.querySelector("#signup-name")?.value?.trim() || "";
+  const email = document.querySelector("#signup-email")?.value?.trim() || "";
+  const password = document.querySelector("#signup-password")?.value || "";
+
+  setAuthMessage("Creating account...");
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: name } },
   });
+  if (error) return setAuthMessage(error.message);
 
-  registerForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const name = document.getElementById("reg-name")?.value?.trim();
-    const email = document.getElementById("reg-email")?.value?.trim();
-    const password = document.getElementById("reg-password")?.value || "";
-    if (authStatus) authStatus.textContent = "Creating account...";
-    try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ name, email, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (authStatus) authStatus.textContent = data.error || "Could not create account.";
-        return;
-      }
-      setLoggedInUI(data?.user?.email || email);
-    } catch {
-      if (authStatus) authStatus.textContent = "Auth backend is not connected yet.";
+  if (data.session) {
+    setLoggedInUI(data.user);
+    setAuthMessage(`Account created for ${data.user?.email || email}.`);
+  } else {
+    setAuthMessage("Check your email to confirm your account before logging in.");
+  }
+});
+
+logoutBtn?.addEventListener("click", async () => {
+  if (sb) await sb.auth.signOut().catch(() => {});
+  if (fileList) fileList.innerHTML = "";
+  setUploadMessage("");
+  setLoggedInUI(null);
+  setAuthMessage("Signed out.");
+});
+
+fileInput?.addEventListener("change", () => {
+  if (!fileList) return;
+  fileList.innerHTML = "";
+
+  for (const file of Array.from(fileInput.files || [])) {
+    const li = document.createElement("li");
+    const sizeOk = file.size <= MAX_BYTES;
+    const typeOk = isAllowedFile(file);
+    const kb = Math.max(1, Math.round(file.size / 1024));
+    const flag = !sizeOk
+      ? " — too large"
+      : !typeOk
+      ? " — unsupported type"
+      : "";
+    li.textContent = `${file.name} (${kb} KB)${flag}`;
+    fileList.appendChild(li);
+  }
+});
+
+uploadForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) return setUploadMessage("Supabase SDK failed to load.");
+
+  const {
+    data: { user },
+  } = await sb.auth.getUser();
+  if (!user) return setUploadMessage("Please log in before uploading.");
+
+  const files = Array.from(fileInput?.files || []);
+  if (!files.length) return setUploadMessage("Select at least one file.");
+
+  for (const file of files) {
+    if (file.size > MAX_BYTES) {
+      return setUploadMessage(`${file.name} exceeds the 25 MB limit.`);
     }
-  });
-
-  logoutBtn?.addEventListener("click", async () => {
-    await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
-    if (fileList) fileList.innerHTML = "";
-    if (uploadStatus) uploadStatus.textContent = "";
-    setLoggedInUI("");
-  });
-
-  fileInput?.addEventListener("change", () => {
-    if (!fileList) return;
-    fileList.innerHTML = "";
-    for (const file of Array.from(fileInput.files || [])) {
-      const li = document.createElement("li");
-      const sizeOk = file.size <= MAX_BYTES;
-      const typeOk = ALLOWED_TYPES.has(file.type) || /\.(pdf|jpe?g|png|docx?)$/i.test(file.name);
-      li.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)${
-        !sizeOk ? " — too large" : !typeOk ? " — unsupported type" : ""
-      }`;
-      fileList.appendChild(li);
+    if (!isAllowedFile(file)) {
+      return setUploadMessage(`${file.name} is an unsupported file type.`);
     }
+  }
+
+  setUploadMessage("Uploading files...");
+  for (const file of files) {
+    const objectPath = `${user.id}/${Date.now()}-${sanitizeFileName(file.name)}`;
+    const { error } = await sb.storage
+      .from(STORAGE_BUCKET)
+      .upload(objectPath, file, { upsert: false });
+
+    if (error) return setUploadMessage(`Upload failed: ${error.message}`);
+  }
+
+  setUploadMessage(`Uploaded ${files.length} file(s) securely.`);
+});
+
+async function initSession() {
+  if (!sb) return;
+  const {
+    data: { session },
+  } = await sb.auth.getSession();
+  if (session?.user) {
+    setLoggedInUI(session.user);
+  }
+
+  sb.auth.onAuthStateChange((_event, nextSession) => {
+    setLoggedInUI(nextSession?.user || null);
   });
+}
 
-  uploadForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const files = Array.from(fileInput?.files || []);
-    if (!files.length) return;
-
-    for (const file of files) {
-      if (file.size > MAX_BYTES) {
-        if (uploadStatus) uploadStatus.textContent = `${file.name} exceeds the 25 MB limit.`;
-        return;
-      }
-    }
-
-    if (uploadStatus) uploadStatus.textContent = "Requesting secure upload links...";
-    try {
-      for (const file of files) {
-        const presignRes = await fetch("/api/uploads/presign", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            filename: file.name,
-            contentType: file.type || "application/octet-stream",
-            size: file.size,
-          }),
-        });
-        if (!presignRes.ok) {
-          if (uploadStatus) {
-            uploadStatus.textContent = "Could not authorize upload. Check your login session.";
-          }
-          return;
-        }
-        const { uploadUrl, headers = {} } = await presignRes.json();
-        const putRes = await fetch(uploadUrl, {
-          method: "PUT",
-          headers,
-          body: file,
-        });
-        if (!putRes.ok) {
-          if (uploadStatus) uploadStatus.textContent = `Upload failed for ${file.name}.`;
-          return;
-        }
-      }
-      if (uploadStatus) {
-        uploadStatus.textContent = `Uploaded ${files.length} document(s) securely.`;
-      }
-      uploadForm.reset();
-      if (fileList) fileList.innerHTML = "";
-    } catch {
-      if (uploadStatus) uploadStatus.textContent = "Upload backend is not connected yet.";
-    }
-  });
-
-  setTab("login");
-  setLoggedInUI("");
-  checkSession();
-})();
+initSession();

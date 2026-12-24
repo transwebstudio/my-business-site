@@ -9,6 +9,7 @@
       content="Sign in or create an account to access your secure document upload area."
     />
     <link rel="stylesheet" href="/css/css.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="/js/main.js"></script>
   </head>
   <body>
@@ -39,6 +40,8 @@
                 Create Account
               </button>
             </div>
+
+            <p id="auth-status" class="muted" role="status" aria-live="polite"></p>
 
             <div id="login-panel">
               <h1>Client Account Login</h1>
@@ -111,6 +114,36 @@
 
                 <button class="btn btn-primary" type="submit">Create Account</button>
               </form>
+            </div>
+
+            <div id="upload-panel" hidden style="margin-top: 1.5rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                <div>
+                  <h2 style="margin: 0;">Secure Document Upload</h2>
+                  <p id="logged-in-user" class="muted" style="margin: 0.25rem 0 0;"></p>
+                </div>
+                <button class="btn btn-secondary" type="button" id="logout-btn">Log Out</button>
+              </div>
+
+              <form id="upload-form" class="stack" style="margin-top: 1rem;">
+                <label for="file-input">
+                  Select Files (PDF, JPG, PNG, DOC, DOCX — max 25 MB each)
+                  <input
+                    id="file-input"
+                    name="files"
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                    multiple
+                    required
+                  />
+                </label>
+
+                <ul id="file-list" class="muted" style="margin: 0; padding-left: 1.25rem;"></ul>
+
+                <button class="btn btn-primary" type="submit">Upload Documents</button>
+              </form>
+
+              <p id="upload-status" class="muted" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
             </div>
           </div>
         </div>
