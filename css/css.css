@@ -97,12 +97,24 @@ a {
   color: var(--accent-2);
 }
 
-/* Hero & Spacing Fix */
+/* Hero & Centered Blocks */
 .hero {
   padding: 4.5rem 0 3rem;
   background:
     linear-gradient(180deg, rgba(8, 13, 22, 0.65), rgba(8, 13, 22, 0.96)),
     url("/images-hero-flags-map.png") center / cover no-repeat;
+}
+
+.hero-center {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+}
+
+.hero-center-inner {
+  text-align: center;
+  max-width: 720px;
+  margin-inline: auto;
 }
 
 .hero h1 {
@@ -115,7 +127,7 @@ a {
 .hero .btn-primary {
   position: relative;
   z-index: 2;
-  margin-top: 1rem;
+  margin-top: 1.15rem;
   display: inline-flex;
 }
 
@@ -128,6 +140,12 @@ a {
 
 .section {
   padding: 2.5rem 0;
+}
+
+.section-center-inner {
+  text-align: center;
+  max-width: 720px;
+  margin-inline: auto;
 }
 
 .muted {
