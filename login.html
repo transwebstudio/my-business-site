@@ -6,7 +6,7 @@
     <title>Client Account &amp; Secure Upload — Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Log in or create a client account to upload documents securely."
+      content="Sign in or create an account to access your secure document upload area."
     />
     <link rel="stylesheet" href="/css/css.css" />
     <script defer src="/js/main.js"></script>
@@ -14,101 +14,118 @@
   <body>
     <header class="site-header">
       <div class="container nav-inner">
-        <a class="brand" href="/index.html">Translation &amp; Web Studio</a>
+        <a class="brand" href="/index.html">
+          <span class="brand-title">TRANSLATION &amp; WEB STUDIO</span>
+          <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
+        </a>
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="/login.html?next=upload">Translation</a>
+          <a class="nav-link" href="/translation.html">Translation</a>
           <a class="nav-link" href="/login.html" aria-current="page">Client Portal</a>
-          <a class="nav-link nav-cta" href="/contact.html">Contact</a>
-          <a class="lang-pill" href="/index.html" lang="es" title="Spanish version">ES</a>
+          <a class="nav-link" href="/contact.html">Contact</a>
+          <a class="lang-pill" href="/login.html" lang="es" title="Spanish version">ES</a>
         </nav>
       </div>
     </header>
 
-    <main class="section">
-      <div class="container portal-wrap">
-        <section id="auth-card" class="card">
-          <div class="auth-tabs" role="tablist" aria-label="Account actions">
-            <button type="button" id="tab-login" class="btn btn-primary" role="tab" aria-selected="true">
-              Log In
-            </button>
-            <button type="button" id="tab-register" class="btn btn-secondary" role="tab" aria-selected="false">
-              Create Account
-            </button>
-          </div>
-
-          <form id="login-form" class="stack">
-            <h1>Client Account Login</h1>
-            <p class="muted">Sign in to access your secure document upload area.</p>
-            <label for="login-email">
-              Email
-              <input type="email" id="login-email" autocomplete="email" required placeholder="you@example.com" />
-            </label>
-            <label for="login-password">
-              Password
-              <input type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••" />
-            </label>
-            <button type="submit" class="btn btn-primary">Log In</button>
-          </form>
-
-          <form id="register-form" class="stack" hidden>
-            <h1>Create Client Account</h1>
-            <p class="muted">Register once to upload files to your private account.</p>
-            <label for="reg-name">
-              Full Name
-              <input type="text" id="reg-name" autocomplete="name" required placeholder="Your full name" />
-            </label>
-            <label for="reg-email">
-              Email
-              <input type="email" id="reg-email" autocomplete="email" required placeholder="you@example.com" />
-            </label>
-            <label for="reg-password">
-              Password (8+ characters)
-              <input type="password" id="reg-password" autocomplete="new-password" minlength="8" required placeholder="Create a password" />
-            </label>
-            <button type="submit" class="btn btn-primary">Create Account &amp; Continue</button>
-          </form>
-
-          <p id="auth-status" class="muted" role="status"></p>
-        </section>
-
-        <section id="upload-card" class="card" hidden>
-          <div class="portal-top">
-            <div>
-              <h1>Secure Document Upload</h1>
-              <p class="muted">Signed in as <strong id="active-user"></strong></p>
+    <main class="page-bg-flags">
+      <section class="section">
+        <div class="container portal-wrap">
+          <div class="card">
+            <div class="auth-tabs" role="tablist" aria-label="Account Options">
+              <button class="btn btn-primary" type="button" id="tab-login" aria-selected="true">
+                Log In
+              </button>
+              <button class="btn btn-secondary" type="button" id="tab-signup" aria-selected="false">
+                Create Account
+              </button>
             </div>
-            <button type="button" id="logout-btn" class="btn btn-secondary">Log Out</button>
+
+            <div id="login-panel">
+              <h1>Client Account Login</h1>
+              <p class="muted">Sign in to access your secure document upload area.</p>
+
+              <form class="stack" action="/login" method="POST">
+                <label for="login-email">
+                  Email
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    required
+                  />
+                </label>
+
+                <label for="login-password">
+                  Password
+                  <input
+                    id="login-password"
+                    name="password"
+                    type="password"
+                    placeholder="••••••••"
+                    required
+                  />
+                </label>
+
+                <button class="btn btn-primary" type="submit">Log In</button>
+              </form>
+            </div>
+
+            <div id="signup-panel" hidden>
+              <h1>Create Client Account</h1>
+              <p class="muted">Create an account to upload documents securely.</p>
+
+              <form class="stack" action="/signup" method="POST">
+                <label for="signup-name">
+                  Full Name
+                  <input
+                    id="signup-name"
+                    name="name"
+                    type="text"
+                    placeholder="Your Name"
+                    required
+                  />
+                </label>
+
+                <label for="signup-email">
+                  Email
+                  <input
+                    id="signup-email"
+                    name="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    required
+                  />
+                </label>
+
+                <label for="signup-password">
+                  Password
+                  <input
+                    id="signup-password"
+                    name="password"
+                    type="password"
+                    placeholder="Create a password"
+                    required
+                  />
+                </label>
+
+                <button class="btn btn-primary" type="submit">Create Account</button>
+              </form>
+            </div>
           </div>
-
-          <form id="upload-form" class="stack">
-            <label for="doc-files">
-              Documents (PDF, JPG, PNG, DOCX — max 25 MB each)
-              <input
-                type="file"
-                id="doc-files"
-                multiple
-                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                required
-              />
-            </label>
-            <ul id="file-list" class="file-list"></ul>
-            <button type="submit" class="btn btn-primary">Upload Securely</button>
-          </form>
-
-          <p id="upload-status" class="muted" role="status"></p>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <span>© 2026 Translation &amp; Web Studio. All rights reserved.</span>
-        <div class="footer-links">
-          <a href="/login.html?next=upload">Translation</a>
-          <a href="/login.html">Client Portal</a>
-          <a href="/contact.html">Contact</a>
+      <div class="container footer-center">
+        <span>
+          &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
+          <a href="/translation.html">Translation</a> &bull;
+          <a href="/login.html">Client Portal</a> &bull;
+          <a href="/contact.html">Contact</a> &bull;
           <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
-        </div>
+        </span>
       </div>
     </footer>
   </body>
