@@ -54,39 +54,72 @@ a {
   justify-content: space-between;
   gap: 1rem;
   min-height: 68px;
+  flex-wrap: nowrap;
 }
 
 .brand {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
 }
 
 .brand-title {
   font-weight: 800;
   letter-spacing: 0.06em;
   font-size: 0.95rem;
+  white-space: nowrap;
 }
 
 .brand-sub {
   font-size: 0.78rem;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  flex-wrap: wrap;
+  gap: 0.95rem;
+  flex-wrap: nowrap;
 }
 
 .nav-link {
   font-size: 0.92rem;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .nav-link:hover,
 .nav-link[aria-current="page"] {
   color: var(--text);
+}
+
+button.nav-link {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#nav-logout-btn.nav-link,
+#nav-logout-btn.nav-logout {
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#nav-logout-btn:hover {
+  border-color: var(--accent-2);
+}
+
+#nav-portal-link {
+  white-space: nowrap;
 }
 
 .lang-pill {
@@ -95,6 +128,7 @@ a {
   padding: 0.2rem 0.6rem;
   font-size: 0.78rem;
   color: var(--accent-2);
+  white-space: nowrap;
 }
 
 /* Hero & Centered Blocks */
@@ -267,28 +301,3 @@ textarea {
 select option {
   background: var(--bg-elev);
   color: var(--text);
-}
-
-/* Footer */
-.site-footer {
-  border-top: 1px solid var(--border);
-  padding: 1.5rem 0;
-  margin-top: 2rem;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-.footer-center {
-  text-align: center;
-}
-
-.footer-center a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (max-width: 900px) {
-  .cards-3 {
-    grid-template-columns: 1fr;
-  }
-}
