@@ -131,12 +131,19 @@ button.nav-link {
   white-space: nowrap;
 }
 
-/* Hero & Centered Blocks */
+/* Hero, Flag Backgrounds & Centered Blocks */
 .hero {
   padding: 4.5rem 0 3rem;
   background:
     linear-gradient(180deg, rgba(8, 13, 22, 0.65), rgba(8, 13, 22, 0.96)),
     url("/images-hero-flags-map.png") center / cover no-repeat;
+}
+
+.page-bg-flags {
+  min-height: calc(100vh - 68px - 90px);
+  background:
+    linear-gradient(180deg, rgba(8, 13, 22, 0.74), rgba(8, 13, 22, 0.96)),
+    url("/images-hero-flags-map.png") center / cover no-repeat fixed;
 }
 
 .hero-center {
@@ -301,3 +308,35 @@ textarea {
 select option {
   background: var(--bg-elev);
   color: var(--text);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 0;
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.footer-center {
+  text-align: center;
+}
+
+.footer-center a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .cards-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav-inner,
+  .nav-links {
+    flex-wrap: wrap;
+  }
+}
