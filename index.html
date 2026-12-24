@@ -6,7 +6,7 @@
     <title>Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Websites, apps, and English &amp; Spanish document translation in one studio."
+      content="Everything in one studio: responsive websites, mobile apps, and English-Spanish document translation."
     />
     <link rel="stylesheet" href="/css/css.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -20,85 +20,88 @@
           <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="/login.html?next=upload">Translation</a>
+          <a class="nav-link" href="/translation.html">Translation</a>
           <a class="nav-link" href="/login.html" id="nav-portal-link">Client Portal</a>
+          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
           <a class="nav-link" href="/contact.html">Contact</a>
           <a class="lang-pill" href="/index.html" lang="es" title="Spanish version">ES</a>
         </nav>
       </div>
     </header>
 
-    <main>
-      <section class="hero hero-center">
-        <div class="container hero-center-inner">
-          <h1>Everything in one studio</h1>
-          <p class="muted">
-            Share your goals, page count, or timeline and get a clear scope and quote.
-          </p>
-          <a class="btn btn-primary" href="/contact.html">Start a Project</a>
-        </div>
-      </section>
-
-      <section class="section cards-overlap">
-        <div class="container">
-          <div class="cards-3">
-            <article class="card">
-              <div>
-                <h2>Web Development</h2>
-                <p class="card-lead"><em>Do you need a professional website?</em></p>
-                <p>
-                  Clean, responsive websites for businesses and professionals with English and
-                  Spanish multi-language options to attract more customers.
-                </p>
-                <ul>
-                  <li>Lead generation websites</li>
-                  <li>E-commerce websites</li>
-                  <li>Service booking websites</li>
-                  <li>Portfolio websites</li>
-                </ul>
-              </div>
-              <a class="card-link" href="/contact.html?service=web">Quote for web services &rarr;</a>
-            </article>
-
-            <article class="card">
-              <div>
-                <h2>English &amp; Spanish Document Translation</h2>
-                <p><strong>Best price:</strong> Current offer $26.99 per page.</p>
-                <p><strong>Processing time:</strong> 5 to 24 hours.</p>
-                <p>We translate English and Spanish documents, including:</p>
-                <ul>
-                  <li>Civil &amp; vital records</li>
-                  <li>Identity &amp; travel documents</li>
-                  <li>Supporting evidence</li>
-                  <li>USCIS-compliant translations</li>
-                </ul>
-              </div>
-              <a class="card-link" href="/login.html?next=upload">Client Portal &amp; Upload &rarr;</a>
-            </article>
-
-            <article class="card">
-              <div>
-                <h2>App Services</h2>
-                <p class="card-lead">Take your business to the next level.</p>
-                <p>
-                  A dedicated mobile app is the best way to do it&mdash;making it easy for
-                  customers to buy directly from you and build a loyal clientele.
-                </p>
-                <ul>
-                  <li>Service &amp; booking apps</li>
-                  <li>E-commerce &amp; ordering apps</li>
-                  <li>On-demand apps</li>
-                  <li>Health &amp; fitness apps</li>
-                  <li>Utility &amp; AI companion apps</li>
-                </ul>
-              </div>
-              <a class="card-link" href="/contact.html?service=app">Quote for app services &rarr;</a>
-            </article>
+    <main class="hero-main">
+      <section class="hero">
+        <div class="container hero-center">
+          <div class="hero-center-inner">
+            <h1>Everything in one studio</h1>
+            <p class="muted">
+              Share your goals, page count, or timeline and get a clear scope and quote.
+            </p>
+            <a class="btn btn-primary" href="/contact.html">Start a Project</a>
           </div>
         </div>
       </section>
 
-      <section class="section section-center">
+      <section class="section cards-overlap">
+        <div class="container cards-3">
+          <article class="card">
+            <div>
+              <h2>Web Development</h2>
+              <p class="muted">
+                <em>Do you need a professional website?</em> Clean, responsive websites for businesses
+                and professionals with English and Spanish multi-language options to attract more
+                customers.
+              </p>
+              <ul>
+                <li>Lead generation websites</li>
+                <li>E-commerce websites</li>
+                <li>Service booking websites</li>
+                <li>Portfolio websites</li>
+              </ul>
+            </div>
+            <a class="card-link" href="/web-development.html">Quote for web services &rarr;</a>
+          </article>
+
+          <article class="card">
+            <div>
+              <h2>English &amp; Spanish Document Translation</h2>
+              <p class="muted">
+                <em>Best price:</em> Current offer $26.99 per page.<br />
+                <em>Processing time:</em> 5 to 24 hours.
+              </p>
+              <p class="muted">We translate English and Spanish documents, including:</p>
+              <ul>
+                <li>Civil &amp; vital records</li>
+                <li>Identity &amp; travel documents</li>
+                <li>Supporting evidence</li>
+                <li>USCIS-compliant translations</li>
+              </ul>
+            </div>
+            <a class="card-link" href="/translation.html">Translation details &amp; upload &rarr;</a>
+          </article>
+
+          <article class="card">
+            <div>
+              <h2>App Services</h2>
+              <p class="muted">
+                Take your business to the next level. A dedicated mobile app is the best way to do
+                it—making it easy for customers to buy directly from you and build a loyal
+                clientele.
+              </p>
+              <ul>
+                <li>Service &amp; booking apps</li>
+                <li>E-commerce &amp; ordering apps</li>
+                <li>On-demand apps</li>
+                <li>Health &amp; fitness apps</li>
+                <li>Utility &amp; AI companion apps</li>
+              </ul>
+            </div>
+            <a class="card-link" href="/apps.html">Quote for app services &rarr;</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
         <div class="container section-center-inner">
           <h2>Are you ready to launch your first website or app?</h2>
           <p class="muted">
@@ -114,27 +117,12 @@
         <span>
           &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
           <a href="/index.html">Home</a> &bull;
-          <a href="/login.html?next=upload">Translation</a> &bull;
+          <a href="/translation.html">Translation</a> &bull;
           <a href="/login.html">Client Portal</a> &bull;
           <a href="/contact.html">Contact</a> &bull;
           <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
         </span>
       </div>
     </footer>
-
-    <script>
-      (async () => {
-        const sb = window.supabase?.createClient(
-          "https://zgqclfbcswqsdavgizyk.supabase.co",
-          "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR"
-        );
-        if (!sb) return;
-        const { data: { session } } = await sb.auth.getSession();
-        const portalLink = document.querySelector("#nav-portal-link");
-        if (session?.user && portalLink) {
-          portalLink.textContent = "Portal (Signed In)";
-        }
-      })();
-    </script>
   </body>
 </html>
