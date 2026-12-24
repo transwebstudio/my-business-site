@@ -16,6 +16,8 @@ const sb = window.supabase?.createClient(
 );
 
 const authSection = document.querySelector("#auth-section");
+const navPortalLink = document.querySelector("#nav-portal-link");
+const navLogoutBtn = document.querySelector("#nav-logout-btn");
 const tabLogin = document.querySelector("#tab-login");
 const tabSignup = document.querySelector("#tab-signup");
 const loginPanel = document.querySelector("#login-panel");
@@ -58,11 +60,24 @@ function setLoggedInUI(user) {
   const signedIn = Boolean(user);
   if (authSection) authSection.hidden = signedIn;
   if (uploadPanel) uploadPanel.hidden = !signedIn;
+  if (navLogoutBtn) navLogoutBtn.hidden = !signedIn;
+  if (navPortalLink) {
+    navPortalLink.textContent = signedIn ? "Client Portal (Signed In)" : "Client Portal";
+  }
   if (loggedInUserEl) {
     loggedInUserEl.textContent = signedIn
       ? `Signed in as ${user.email || "client"}`
       : "";
   }
+}
+
+async function handleLogout() {
+  if (sb) await sb.auth.signOut().catch(() => {});
+  if (fileList) fileList.innerHTML = "";
+  setUploadMessage("");
+  setLoggedInUI(null);
+  switchAuthTab("login");
+  setAuthMessage("Signed out.");
 }
 
 function isAllowedFile(file) {
@@ -118,14 +133,8 @@ signupForm?.addEventListener("submit", async (e) => {
   }
 });
 
-logoutBtn?.addEventListener("click", async () => {
-  if (sb) await sb.auth.signOut().catch(() => {});
-  if (fileList) fileList.innerHTML = "";
-  setUploadMessage("");
-  setLoggedInUI(null);
-  switchAuthTab("login");
-  setAuthMessage("Signed out.");
-});
+logoutBtn?.addEventListener("click", handleLogout);
+navLogoutBtn?.addEventListener("click", handleLogout);
 
 fileInput?.addEventListener("change", () => {
   if (!fileList) return;
@@ -185,9 +194,7 @@ async function initSession() {
   const {
     data: { session },
   } = await sb.auth.getSession();
-  if (session?.user) {
-    setLoggedInUI(session.user);
-  }
+  setLoggedInUI(session?.user || null);
 
   sb.auth.onAuthStateChange((_event, nextSession) => {
     setLoggedInUI(nextSession?.user || null);
