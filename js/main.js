@@ -76,6 +76,7 @@ function setLoggedInUI(user) {
   }
   if (translationLoginLink) {
     translationLoginLink.hidden = signedIn;
+    translationLoginLink.style.display = signedIn ? "none" : "";
   }
   if (loggedInUserEl) {
     loggedInUserEl.textContent = signedIn
