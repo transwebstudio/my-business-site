@@ -1,91 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Start a Project — Translation &amp; Web Studio</title>
-  <link rel="stylesheet" href="/css/css.css" />
-  <script defer src="/js/main.js"></script>
-</head>
-<body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand" href="/index.html">Translation &amp; Web Studio</a>
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a class="nav-link" href="/web-development.html">Web Services</a>
-        <a class="nav-link" href="/apps.html">App Services</a>
-        <a class="nav-link" href="/translation.html">Translation</a>
-        <a class="nav-link active" href="/contact.html" aria-current="page">Contact</a>
-        <a class="lang-pill" href="/contact.html" lang="es" title="Spanish version">ES</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container">
-        <span class="eyebrow">Contact</span>
-        <h1>Start a Project</h1>
-        <p class="lead">
-          Share what you need—a new website, a custom app, an English &amp; Spanish document translation, or a combination—and I will follow up with next steps.
-        </p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Start a Project — Translation &amp; Web Studio</title>
+    <meta
+      name="description"
+      content="Share what you need—a new website, a custom app, or English & Spanish document translation."
+    />
+    <link rel="stylesheet" href="/css/css.css" />
+    <script defer src="/js/main.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="/index.html">
+          <span class="brand-title">TRANSLATION &amp; WEB STUDIO</span>
+          <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
+        </a>
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a class="nav-link" href="/login.html?next=upload">Translation</a>
+          <a class="nav-link" href="/login.html">Client Portal</a>
+          <a class="nav-link" href="/contact.html" aria-current="page">Contact</a>
+          <a class="lang-pill" href="/contact.html" lang="es" title="Spanish version">ES</a>
+        </nav>
       </div>
-    </section>
+    </header>
 
-    <section class="form-wrap">
-      <div class="container">
-        <div class="form-card">
-          <form id="project-inquiry-form" method="POST">
-            <div class="row">
-              <div class="form-group">
-                <label for="client-name">Your Name</label>
-                <input id="client-name" name="name" type="text" placeholder="Jane Doe" required />
-              </div>
-              <div class="form-group">
-                <label for="client-email">Email Address</label>
-                <input id="client-email" name="email" type="email" placeholder="jane@company.com" required />
-              </div>
+    <main>
+      <section class="section">
+        <div class="container portal-wrap">
+          <div class="card">
+            <div>
+              <p class="muted" style="margin-bottom: 0.25rem;">Contact</p>
+              <h1>Start a Project</h1>
+              <p>
+                Share what you need&mdash;a new website, a custom app, an English &amp; Spanish
+                document translation, or a combination&mdash;and I will follow up with next steps.
+              </p>
             </div>
 
-            <div class="form-group">
-              <label for="service-needed">Service Needed</label>
-              <select id="service-needed" name="service">
-                <option value="web">Web Development</option>
-                <option value="apps">App Services</option>
-                <option value="translation">Document Translation (English &amp; Spanish)</option>
-                <option value="both">Web Development + Document Translation</option>
-              </select>
-            </div>
+            <form class="stack" action="/contact" method="POST">
+              <label for="contact-name">
+                Your Name *
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  placeholder="Jane Doe"
+                  required
+                />
+              </label>
 
-            <div class="form-group">
-              <label for="project-details">Project Details &amp; Timeline</label>
-              <textarea
-                id="project-details"
-                name="details"
-                placeholder="Tell me about your goals, document format or page count, language direction, and target launch date..."
-                required
-              ></textarea>
-            </div>
+              <label for="contact-email">
+                Email Address *
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  placeholder="jane@company.com"
+                  required
+                />
+              </label>
 
-            <button class="btn btn-primary" type="submit">Send Inquiry</button>
-            <p id="form-status" role="status" aria-live="polite"></p>
-          </form>
+              <label for="contact-service">
+                Service Needed
+                <select
+                  id="contact-service"
+                  name="service"
+                  style="
+                    width: 100%;
+                    padding: 0.75rem 0.9rem;
+                    border-radius: 10px;
+                    border: 1px solid var(--card-border);
+                    background: var(--surface);
+                    color: var(--text);
+                    font-size: 0.95rem;
+                  "
+                >
+                  <option value="Web Development">Web Development</option>
+                  <option value="App Services">App Services</option>
+                  <option value="Document Translation (English &amp; Spanish)">
+                    Document Translation (English &amp; Spanish)
+                  </option>
+                  <option value="Web Development + Document Translation">
+                    Web Development + Document Translation
+                  </option>
+                </select>
+              </label>
+
+              <label for="contact-details">
+                Project Details &amp; Timeline *
+                <textarea
+                  id="contact-details"
+                  name="details"
+                  rows="5"
+                  placeholder="Tell me about your goals, document format or page count, language direction, and target launch date..."
+                  required
+                  style="
+                    width: 100%;
+                    padding: 0.75rem 0.9rem;
+                    border-radius: 10px;
+                    border: 1px solid var(--card-border);
+                    background: var(--surface);
+                    color: var(--text);
+                    font-size: 0.95rem;
+                    font-family: inherit;
+                    resize: vertical;
+                  "
+                ></textarea>
+              </label>
+
+              <button class="btn btn-primary" type="submit">Send Inquiry</button>
+            </form>
+          </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>&copy; 2026 Translation &amp; Web Studio. All rights reserved.</div>
-      <div class="footer-links">
-        <a href="/index.html">Home</a>
-        <a href="/web-development.html">Web Services</a>
-        <a href="/apps.html">App Services</a>
-        <a href="/translation.html">Translation</a>
-        <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
+    <footer class="site-footer">
+      <div class="container footer-center">
+        <span>
+          &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
+          <a href="/index.html">Home</a> &bull;
+          <a href="/login.html?next=upload">Translation</a> &bull;
+          <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
+        </span>
       </div>
-    </div>
-  </footer>
-</body>
+    </footer>
+  </body>
 </html>
