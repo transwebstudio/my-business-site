@@ -52,6 +52,7 @@ const authStatus = document.querySelector("#auth-status");
 const uploadStatus = document.querySelector("#upload-status");
 
 let currentUser = null;
+let activePortalTab = null;
 
 function setAuthMessage(msg) {
   if (authStatus) authStatus.textContent = msg;
@@ -79,14 +80,26 @@ function switchAuthTab(mode) {
   tabSignup?.classList.toggle("btn-secondary", !isSignup);
 }
 
-function switchPortalTab(tab) {
-  const isUpload = tab === "upload";
-  const isHistory = tab === "history";
-  const isStatus = tab === "status";
+function togglePortalTab(tab, forceOpen = false) {
+  const nextTab = !forceOpen && activePortalTab === tab ? null : tab;
+  activePortalTab = nextTab;
 
-  if (portalViewUpload) portalViewUpload.hidden = !isUpload;
-  if (portalViewHistory) portalViewHistory.hidden = !isHistory;
-  if (portalViewStatus) portalViewStatus.hidden = !isStatus;
+  const isUpload = nextTab === "upload";
+  const isHistory = nextTab === "history";
+  const isStatus = nextTab === "status";
+
+  if (portalViewUpload) {
+    portalViewUpload.hidden = !isUpload;
+    portalViewUpload.classList.toggle("portal-dropdown", isUpload);
+  }
+  if (portalViewHistory) {
+    portalViewHistory.hidden = !isHistory;
+    portalViewHistory.classList.toggle("portal-dropdown", isHistory);
+  }
+  if (portalViewStatus) {
+    portalViewStatus.hidden = !isStatus;
+    portalViewStatus.classList.toggle("portal-dropdown", isStatus);
+  }
 
   const map = [
     [portalTabUpload, isUpload],
@@ -95,6 +108,7 @@ function switchPortalTab(tab) {
   ];
   for (const [btn, active] of map) {
     btn?.setAttribute("aria-selected", String(active));
+    btn?.setAttribute("aria-expanded", String(active));
     btn?.classList.toggle("btn-primary", active);
     btn?.classList.toggle("btn-secondary", !active);
   }
@@ -125,7 +139,7 @@ async function loadUserDocuments(userId) {
     for (const item of files) {
       const li = document.createElement("li");
       li.style.cssText =
-        "border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: var(--bg-elev);";
+        "border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: rgba(14, 22, 36, 0.72);";
       const dateStr = item.created_at
         ? new Date(item.created_at).toLocaleDateString()
         : "Recent";
@@ -139,7 +153,7 @@ async function loadUserDocuments(userId) {
     for (const item of files) {
       const li = document.createElement("li");
       li.style.cssText =
-        "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: var(--bg-elev);";
+        "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: rgba(14, 22, 36, 0.72);";
       li.innerHTML = `<span>${item.name}</span><span class="lang-pill">Received — In Queue</span>`;
       statusList.appendChild(li);
     }
@@ -183,14 +197,15 @@ function setLoggedInUI(user) {
       ? `Signed in as ${user.email || "client"}${displayName ? ` (${displayName})` : ""}`
       : "";
   }
-  if (signedIn) {
-    switchPortalTab("upload");
+  if (signedIn && activePortalTab === null) {
+    togglePortalTab("upload", true);
   }
 }
 
 async function handleLogout() {
   if (sb) await sb.auth.signOut().catch(() => {});
   if (fileList) fileList.innerHTML = "";
+  activePortalTab = null;
   setUploadMessage("");
   setProfileMessage("");
   setLoggedInUI(null);
@@ -212,9 +227,9 @@ function sanitizeFileName(name) {
 tabLogin?.addEventListener("click", () => switchAuthTab("login"));
 tabSignup?.addEventListener("click", () => switchAuthTab("signup"));
 
-portalTabUpload?.addEventListener("click", () => switchPortalTab("upload"));
-portalTabHistory?.addEventListener("click", () => switchPortalTab("history"));
-portalTabStatus?.addEventListener("click", () => switchPortalTab("status"));
+portalTabUpload?.addEventListener("click", () => togglePortalTab("upload"));
+portalTabHistory?.addEventListener("click", () => togglePortalTab("history"));
+portalTabStatus?.addEventListener("click", () => togglePortalTab("status"));
 refreshFilesBtn?.addEventListener("click", () => {
   if (currentUser) loadUserDocuments(currentUser.id);
 });
@@ -328,6 +343,7 @@ uploadForm?.addEventListener("submit", async (e) => {
   }
 
   setUploadMessage(`Uploaded ${files.length} file(s) securely.`);
+  await loadUserDocuments(user.id);
 });
 
 async function initSession() {
