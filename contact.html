@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Start a Project — Translation &amp; Web Studio</title>
+    <title>Start a Project &mdash; Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Share what you need—a new website or a custom app—at Translation & Web Studio."
+      content="Share what you need—a new website, a custom app, or any other request."
     />
     <link rel="stylesheet" href="/css/css.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="/js/main.js"></script>
   </head>
   <body>
@@ -27,20 +28,20 @@
       </div>
     </header>
 
-    <main class="page-bg-flags">
+    <main>
       <section class="section">
         <div class="container portal-wrap">
           <div class="card">
             <div>
-              <p class="muted" style="margin-bottom: 0.25rem;">Contact</p>
-              <h1>Start a Project</h1>
-              <p>
+              <p class="muted" style="margin: 0 0 0.35rem;">Contact</p>
+              <h1 style="margin: 0 0 0.5rem;">Start a Project</h1>
+              <p class="muted" style="margin: 0;">
                 Share what you need&mdash;a new website or a custom app&mdash;and I will follow up
                 with next steps.
               </p>
             </div>
 
-            <form class="stack" action="/contact" method="POST">
+            <form id="contact-form" class="stack" action="mailto:transwebstudio@gmail.com" method="POST" enctype="text/plain">
               <label for="contact-name">
                 Your Name *
                 <input
@@ -63,45 +64,23 @@
                 />
               </label>
 
-              <label for="contact-service">
+              <label for="service-needed">
                 Service Needed
-                <select
-                  id="contact-service"
-                  name="service"
-                  style="
-                    width: 100%;
-                    padding: 0.75rem 0.9rem;
-                    border-radius: 10px;
-                    border: 1px solid var(--card-border);
-                    background: var(--surface);
-                    color: var(--text);
-                    font-size: 0.95rem;
-                  "
-                >
+                <select id="service-needed" name="service" required>
                   <option value="Web Development">Web Development</option>
                   <option value="App Services">App Services</option>
+                  <option value="Any other information or request">Any other information or request</option>
                 </select>
               </label>
 
-              <label for="contact-details">
+              <label for="project-details">
                 Project Details &amp; Timeline *
                 <textarea
-                  id="contact-details"
+                  id="project-details"
                   name="details"
                   rows="5"
                   placeholder="Tell me about your goals, features needed, and target launch date..."
                   required
-                  style="
-                    width: 100%;
-                    padding: 0.75rem 0.9rem;
-                    border-radius: 10px;
-                    border: 1px solid var(--card-border);
-                    background: var(--surface);
-                    color: var(--text);
-                    font-size: 0.95rem;
-                    font-family: inherit;
-                    resize: vertical;
-                  "
                 ></textarea>
               </label>
 
