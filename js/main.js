@@ -18,6 +18,8 @@ const sb = window.supabase?.createClient(
 const authSection = document.querySelector("#auth-section");
 const navPortalLink = document.querySelector("#nav-portal-link");
 const navLogoutBtn = document.querySelector("#nav-logout-btn");
+const translationCtaBtn = document.querySelector("#translation-cta-btn");
+const translationLoginLink = document.querySelector("#translation-login-link");
 const tabLogin = document.querySelector("#tab-login");
 const tabSignup = document.querySelector("#tab-signup");
 const loginPanel = document.querySelector("#login-panel");
@@ -63,6 +65,17 @@ function setLoggedInUI(user) {
   if (navLogoutBtn) navLogoutBtn.hidden = !signedIn;
   if (navPortalLink) {
     navPortalLink.textContent = signedIn ? "Client Portal (Signed In)" : "Client Portal";
+  }
+  if (translationCtaBtn) {
+    translationCtaBtn.textContent = signedIn
+      ? "Go to Upload"
+      : "Create Account & Upload";
+    translationCtaBtn.href = signedIn
+      ? "/login.html?next=upload"
+      : "/login.html?mode=signup&next=upload";
+  }
+  if (translationLoginLink) {
+    translationLoginLink.hidden = signedIn;
   }
   if (loggedInUserEl) {
     loggedInUserEl.textContent = signedIn
@@ -190,6 +203,11 @@ uploadForm?.addEventListener("submit", async (e) => {
 });
 
 async function initSession() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("mode") === "signup") {
+    switchAuthTab("signup");
+  }
+
   if (!sb) return;
   const {
     data: { session },
