@@ -120,6 +120,13 @@ a {
     url("/images-hero-flags-map.png") center 36% / cover no-repeat;
 }
 
+/* Subtle Flags Map Background for Form/Portal Pages */
+.page-bg-flags {
+  background:
+    linear-gradient(180deg, rgba(7, 13, 22, 0.82) 0%, rgba(7, 13, 22, 0.92) 65%, var(--bg) 100%),
+    url("/images-hero-flags-map.png") center 30% / cover no-repeat;
+}
+
 .hero-inner {
   position: relative;
   z-index: 1;
