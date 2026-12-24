@@ -1,15 +1,13 @@
 :root {
-  --bg: #080d16;
-  --surface: #090d16;
-  --card: #0e1626;
-  --card-border: rgba(148, 163, 184, 0.18);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
+  --bg: #070d16;
+  --surface: #0b1320;
+  --card: rgba(15, 24, 38, 0.92);
+  --card-border: rgba(148, 163, 184, 0.22);
+  --text: #f8fafc;
+  --muted: #cbd5e1;
   --blue: #38bdf8;
-  --teal: #14b8a6;
-  --accent-grad: linear-gradient(135deg, var(--blue), var(--teal));
-  --radius: 14px;
-  --max: 1120px;
+  --radius: 16px;
+  --max: 1140px;
 }
 
 *,
@@ -29,7 +27,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 a {
@@ -51,9 +49,9 @@ a {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(8, 13, 22, 0.9);
+  background: rgba(7, 13, 22, 0.86);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--card-border);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
 
 .nav-inner {
@@ -61,25 +59,36 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 68px;
+  min-height: 72px;
 }
 
 .brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.brand-title {
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.35rem;
   flex-wrap: wrap;
 }
 
 .nav-link {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   transition: color 0.15s ease;
 }
 
@@ -88,56 +97,100 @@ a {
   color: var(--text);
 }
 
-.nav-cta {
-  color: #080d16;
-  background: var(--accent-grad);
-  font-weight: 600;
-  padding: 0.45rem 0.95rem;
-  border-radius: 999px;
-}
-
 .lang-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.35rem 0.7rem;
+  padding: 0.35rem 0.85rem;
   border-radius: 999px;
-  border: 1px solid var(--card-border);
-  background: var(--surface);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 24, 38, 0.75);
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
-/* Hero */
-.hero {
-  padding: 5rem 0 2.5rem;
+/* Hero with Flags Map Background */
+.hero-flags {
+  position: relative;
+  padding: 5.25rem 0 6.5rem;
+  text-align: center;
   background:
-    radial-gradient(700px 300px at 50% -10%, rgba(20, 184, 166, 0.18), transparent 65%),
-    radial-gradient(600px 280px at 20% 0%, rgba(56, 189, 248, 0.16), transparent 60%);
+    linear-gradient(180deg, rgba(7, 13, 22, 0.45) 0%, rgba(7, 13, 22, 0.72) 68%, var(--bg) 100%),
+    url("/images/hero-flags-map.jpg") center 36% / cover no-repeat;
 }
 
-.hero-centered {
-  text-align: center;
+.hero-inner {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-badge-title {
   margin: 0;
-  font-size: clamp(2.2rem, 5vw, 3.5rem);
-  line-height: 1.1;
+  font-size: clamp(2.4rem, 5vw, 3.85rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
 }
 
 .hero-subtitle {
-  max-width: 62ch;
-  margin: 0.9rem auto 0;
-  color: var(--muted);
-  font-size: 1.05rem;
+  max-width: 54ch;
+  margin: 0.85rem auto 0;
+  color: #e2e8f0;
+  font-size: 1.12rem;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
 }
 
-/* Sections & Cards */
+.hero-actions {
+  margin-top: 1.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.72rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.94rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-ghost-pill {
+  background: rgba(11, 19, 32, 0.78);
+  color: var(--text);
+  border-color: rgba(148, 163, 184, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.btn-ghost-pill:hover {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(248, 250, 252, 0.65);
+}
+
+.btn-primary {
+  background: #ffffff;
+  color: var(--bg);
+  border-color: #ffffff;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--card-border);
+}
+
+/* Cards */
 .section {
-  padding: 2rem 0 3.5rem;
+  padding: 2rem 0 3.25rem;
+}
+
+.cards-overlap {
+  margin-top: -3.25rem;
+  position: relative;
+  z-index: 2;
 }
 
 .cards-3,
@@ -154,10 +207,11 @@ a {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 1.6rem;
+  padding: 1.65rem;
   border-radius: var(--radius);
   background: var(--card);
   border: 1px solid var(--card-border);
+  backdrop-filter: blur(12px);
 }
 
 .card h1,
@@ -167,60 +221,33 @@ a {
   line-height: 1.25;
 }
 
+.card-lead {
+  color: var(--text) !important;
+  font-weight: 600;
+}
+
 .card p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.7rem;
   color: var(--muted);
+  font-size: 0.95rem;
 }
 
 .card ul {
-  margin: 0.75rem 0 0;
+  margin: 0.65rem 0 0;
   padding-left: 1.15rem;
   color: var(--muted);
+  font-size: 0.93rem;
 }
 
 .card li {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.35rem;
 }
 
 .card strong {
   color: var(--text);
 }
 
-/* White Card & Action Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.85rem 1.25rem;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.btn-primary {
-  background: #ffffff;
-  color: #080d16;
-  border-color: #ffffff;
-}
-
-.btn-primary:hover {
-  background: #e2e8f0;
-  border-color: #e2e8f0;
-}
-
-.btn-secondary {
-  background: var(--surface);
-  color: var(--text);
-  border-color: var(--card-border);
-}
-
-.btn-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
+/* Pill White Card Buttons */
 .card-link,
 .service-card .btn,
 .btn-card-white {
@@ -228,15 +255,14 @@ a {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 0.85rem 1.25rem;
-  border-radius: 10px;
+  padding: 0.78rem 1.25rem;
+  border-radius: 999px;
   background: #ffffff;
-  color: #080d16;
+  color: var(--bg);
   font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
+  font-size: 0.94rem;
   border: 1px solid #ffffff;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .card-link:hover,
@@ -244,41 +270,35 @@ a {
 .btn-card-white:hover {
   background: #e2e8f0;
   border-color: #e2e8f0;
-  color: #080d16;
 }
 
 .card-link:focus-visible,
-.service-card .btn:focus-visible,
-.btn-card-white:focus-visible,
 .btn:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
-/* CTA Band */
+/* Bottom Launch Section */
 .cta-section {
-  padding-top: 1rem;
-  padding-bottom: 4.5rem;
+  padding: 1.25rem 0 2.5rem;
 }
 
-.cta-inner {
+.cta-plain {
   text-align: center;
-  padding: 2.5rem 1.5rem;
-  border-radius: var(--radius);
-  background: var(--card);
-  border: 1px solid var(--card-border);
 }
 
-.cta-inner h2 {
-  margin: 0 0 0.5rem;
+.cta-plain h2 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
 }
 
-.cta-inner p {
-  margin: 0 0 1.35rem;
+.cta-plain p {
+  margin: 0 auto;
+  max-width: 68ch;
   color: var(--muted);
 }
 
-/* Client Portal / Login / Upload */
+/* Portal / Login / Upload */
 .portal-wrap {
   max-width: 680px;
 }
@@ -331,43 +351,25 @@ a {
   font-size: 0.9rem;
 }
 
-.payment-box {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--card-border);
-}
-
 /* Footer */
 .site-footer {
-  border-top: 1px solid var(--card-border);
-  padding: 1.5rem 0;
+  padding: 1.4rem 0 2.2rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
-.footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.footer-links {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-}
-
-.footer-links a:hover {
-  color: var(--text);
+.footer-center {
+  text-align: center;
 }
 
 @media (max-width: 900px) {
   .cards-3,
   .card-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cards-overlap {
+    margin-top: -1.5rem;
   }
 
   .nav-links {
