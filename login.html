@@ -122,13 +122,27 @@
             <div id="upload-panel" hidden style="margin-top: 1.5rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
                 <div>
-                  <h2 style="margin: 0;">Secure Document Upload</h2>
+                  <h2 style="margin: 0;">Client Portal &amp; Document Upload</h2>
                   <p id="logged-in-user" class="muted" style="margin: 0.25rem 0 0;"></p>
                 </div>
                 <button class="btn btn-secondary" type="button" id="logout-btn">Log Out</button>
               </div>
 
-              <form id="upload-form" class="stack" style="margin-top: 1rem;">
+              <form id="profile-form" class="stack" style="margin-top: 1rem;">
+                <label for="profile-name">
+                  Display Name
+                  <input
+                    id="profile-name"
+                    name="profileName"
+                    type="text"
+                    placeholder="Your Name"
+                  />
+                </label>
+                <button class="btn btn-secondary" type="submit">Save Name</button>
+                <p id="profile-status" class="muted" role="status" aria-live="polite" style="margin: 0;"></p>
+              </form>
+
+              <form id="upload-form" class="stack" style="margin-top: 1.25rem;">
                 <label for="file-input">
                   Select Files (PDF, JPG, PNG, DOC, DOCX — max 25 MB each)
                   <input
