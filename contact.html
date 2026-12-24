@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Start a Project &mdash; Translation &amp; Web Studio</title>
+    <title>Contact — Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Share what you need—a new website, a custom app, or any other request."
+      content="Contact Translation &amp; Web Studio for English-Spanish document translation, websites, and apps."
     />
     <link rel="stylesheet" href="/css/css.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,70 +21,69 @@
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
           <a class="nav-link" href="/login.html?next=upload">Translation</a>
-          <a class="nav-link" href="/login.html">Client Portal</a>
+          <a class="nav-link" href="/login.html" id="nav-portal-link">Client Portal</a>
+          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
           <a class="nav-link" href="/contact.html" aria-current="page">Contact</a>
           <a class="lang-pill" href="/contact.html" lang="es" title="Spanish version">ES</a>
         </nav>
       </div>
     </header>
 
-    <main>
+    <main class="page-bg-flags">
       <section class="section">
         <div class="container portal-wrap">
           <div class="card">
             <div>
-              <p class="muted" style="margin: 0 0 0.35rem;">Contact</p>
-              <h1 style="margin: 0 0 0.5rem;">Start a Project</h1>
-              <p class="muted" style="margin: 0;">
-                Share what you need&mdash;a new website or a custom app&mdash;and I will follow up
-                with next steps.
+              <h1>Contact Us</h1>
+              <p class="muted">
+                Send a message about document translation, websites, or app projects.
               </p>
             </div>
 
-            <form id="contact-form" class="stack" action="mailto:transwebstudio@gmail.com" method="POST" enctype="text/plain">
+            <form class="stack" action="mailto:transwebstudio@gmail.com" method="POST" enctype="text/plain">
               <label for="contact-name">
-                Your Name *
+                Full Name
                 <input
                   id="contact-name"
                   name="name"
                   type="text"
-                  placeholder="Jane Doe"
+                  placeholder="Your Name"
                   required
                 />
               </label>
 
               <label for="contact-email">
-                Email Address *
+                Email
                 <input
                   id="contact-email"
                   name="email"
                   type="email"
-                  placeholder="jane@company.com"
+                  placeholder="you@example.com"
                   required
                 />
               </label>
 
-              <label for="service-needed">
-                Service Needed
-                <select id="service-needed" name="service" required>
-                  <option value="Web Development">Web Development</option>
-                  <option value="App Services">App Services</option>
-                  <option value="Any other information or request">Any other information or request</option>
+              <label for="contact-service">
+                Service
+                <select id="contact-service" name="service">
+                  <option value="translation">English–Spanish Document Translation</option>
+                  <option value="website">Website Development</option>
+                  <option value="app">App Development</option>
                 </select>
               </label>
 
-              <label for="project-details">
-                Project Details &amp; Timeline *
+              <label for="contact-message">
+                Project Details
                 <textarea
-                  id="project-details"
-                  name="details"
+                  id="contact-message"
+                  name="message"
                   rows="5"
-                  placeholder="Tell me about your goals, features needed, and target launch date..."
+                  placeholder="Tell us about your document count, deadline, or goals..."
                   required
                 ></textarea>
               </label>
 
-              <button class="btn btn-primary" type="submit">Send Inquiry</button>
+              <button class="btn btn-primary" type="submit">Send Message</button>
             </form>
           </div>
         </div>
@@ -97,6 +96,7 @@
           &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
           <a href="/index.html">Home</a> &bull;
           <a href="/login.html?next=upload">Translation</a> &bull;
+          <a href="/contact.html">Contact</a> &bull;
           <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
         </span>
       </div>
