@@ -1,347 +1,118 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Client Portal &amp; Login — Translation &amp; Web Studio</title>
-  <link rel="stylesheet" href="/css/css.css" />
-  <script defer src="/js/main.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand" href="/index.html">Translation &amp; Web Studio</a>
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a class="nav-link" href="/web-development.html">Web Services</a>
-        <a class="nav-link" href="/apps.html">App Services</a>
-        <a class="nav-link" href="/translation.html">Translation</a>
-        <a class="nav-link" href="/contact.html">Contact</a>
-        <a class="nav-link active" href="/login.html" aria-current="page">Client Portal</a>
-        <a class="lang-pill" href="/login.html" lang="es" title="Spanish version">ES</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container">
-        <span class="eyebrow">Client Portal</span>
-        <h1>Sign In, Upload Documents &amp; Pay</h1>
-        <p class="lead">
-          Manage your English &amp; Spanish document translations at <strong>$20 per page</strong> (5–24 hour processing). Log in or create an account to submit files and checkout.
-        </p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client Login, Upload &amp; Pay — Translation &amp; Web Studio</title>
+    <meta
+      name="description"
+      content="Sign in to upload English and Spanish documents for translation and pay after uploading."
+    />
+    <link rel="stylesheet" href="/css/css.css" />
+    <script defer src="/js/main.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="/index.html">Translation &amp; Web Studio</a>
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <a class="nav-link" href="/login.html?next=upload">Translation</a>
+          <a class="nav-link" href="/login.html" aria-current="page">Client Portal</a>
+          <a class="nav-link nav-cta" href="/contact.html">Contact</a>
+          <a class="lang-pill" href="/index.html" lang="es" title="Spanish version">ES</a>
+        </nav>
       </div>
-    </section>
+    </header>
 
-    <section class="form-wrap">
-      <div class="container">
-        <div class="cards-3 card-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
-          <!-- Auth Card -->
-          <div class="form-card">
-            <div class="cta-group" style="margin-bottom: 20px;" role="tablist" aria-label="Authentication mode">
-              <button type="button" class="btn btn-primary" id="tab-login" aria-selected="true">Log In</button>
-              <button type="button" class="btn btn-secondary" id="tab-register" aria-selected="false">Create Account</button>
+    <main class="section">
+      <div class="container portal-wrap">
+        <section id="login-step" class="card">
+          <h1>Client Account Login</h1>
+          <p class="muted">Sign in to upload your documents first, then complete payment.</p>
+          <form id="login-form" class="stack">
+            <label for="login-email">
+              Email
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                autocomplete="email"
+                required
+                placeholder="you@example.com"
+              />
+            </label>
+            <label for="login-password">
+              Password
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                autocomplete="current-password"
+                required
+                placeholder="••••••••"
+              />
+            </label>
+            <button type="submit" class="btn btn-primary">Log In &amp; Continue to Upload</button>
+          </form>
+        </section>
+
+        <section id="upload-pay-step" class="card" hidden>
+          <div class="portal-top">
+            <div>
+              <h1>Upload Documents</h1>
+              <p class="muted">Signed in as <strong id="active-user"></strong></p>
             </div>
-
-            <form id="auth-form" method="POST">
-              <div class="form-group" id="name-group" style="display: none;">
-                <label for="auth-name">Full Name</label>
-                <input id="auth-name" name="name" type="text" placeholder="Your full name" />
-              </div>
-
-              <div class="form-group">
-                <label for="auth-email">Email Address</label>
-                <input id="auth-email" name="email" type="email" placeholder="you@example.com" required />
-              </div>
-
-              <div class="form-group">
-                <label for="auth-password">Password</label>
-                <input id="auth-password" name="password" type="password" placeholder="••••••••" minlength="8" required />
-              </div>
-
-              <button class="btn btn-primary" type="submit" id="auth-submit" style="width: 100%;">
-                Log In to Portal
-              </button>
-
-              <button class="btn btn-secondary" type="button" id="sign-out-btn" style="width: 100%; margin-top: 10px; display: none;">
-                Sign Out
-              </button>
-
-              <p id="auth-status" role="status" aria-live="polite" style="margin-top: 14px; font-size: 0.92rem; color: var(--accent);"></p>
-            </form>
+            <button type="button" id="logout-btn" class="btn btn-secondary">Log Out</button>
           </div>
 
-          <!-- Translation Order & Payment Card -->
-          <div class="form-card">
-            <h2 style="font-size: 1.35rem; margin-bottom: 8px;">New Translation Order</h2>
-            <p style="color: var(--muted); font-size: 0.94rem; margin-bottom: 18px;">
-              Current offer: <strong>$20 per page</strong> &middot; Turnaround: <strong>5 to 24 hours</strong>.
-            </p>
+          <form id="upload-form" class="stack">
+            <label for="doc-files">
+              Select documents (PDF, JPG, PNG, DOCX)
+              <input
+                type="file"
+                id="doc-files"
+                name="documents"
+                multiple
+                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                required
+              />
+            </label>
+            <label for="page-count">
+              Estimated page count ($20 / page)
+              <input
+                type="number"
+                id="page-count"
+                name="pages"
+                min="1"
+                value="1"
+                required
+              />
+            </label>
+            <ul id="file-list" class="file-list"></ul>
+            <button type="submit" class="btn btn-primary">Save Uploaded Documents</button>
+          </form>
 
-            <form id="translation-order-form" method="POST">
-              <div class="row">
-                <div class="form-group">
-                  <label for="doc-direction">Language Direction</label>
-                  <select id="doc-direction" name="direction">
-                    <option value="es-en">Spanish &rarr; English</option>
-                    <option value="en-es">English &rarr; Spanish</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label for="doc-pages">Number of Pages</label>
-                  <input id="doc-pages" name="pages" type="number" min="1" max="500" value="1" required />
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="doc-type">Document Category</label>
-                <select id="doc-type" name="docType">
-                  <option value="civil">Civil &amp; Vital Records (Birth, Marriage, Divorce, Death, Name Change)</option>
-                  <option value="identity">Identity &amp; Travel (Passport, Driver&apos;s License, ID, Visa)</option>
-                  <option value="evidence">Supporting Evidence (Police Clearance, Background Check, Baptismal)</option>
-                  <option value="uscis">USCIS-Compliant / Immigration Documents</option>
-                  <option value="business">Business, Manuals &amp; General Documents</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="doc-file">Upload Document (PDF, JPG, PNG, DOCX)</label>
-                <input id="doc-file" name="document" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required />
-              </div>
-
-              <div class="card" style="padding: 16px; margin-bottom: 18px;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <span style="color: var(--muted);">Estimated Total ($20 &times; pages)</span>
-                  <strong id="order-total" style="font-size: 1.25rem; color: var(--accent);">$20.00</strong>
-                </div>
-              </div>
-
-              <button class="btn btn-primary" type="submit" style="width: 100%;">
-                Upload &amp; Continue to Payment
-              </button>
-              <p id="order-status" role="status" aria-live="polite" style="margin-top: 14px; font-size: 0.92rem; color: var(--accent);"></p>
-            </form>
+          <div id="payment-box" class="payment-box" hidden>
+            <h2>Step 2: Pay After Upload</h2>
+            <p>Documents attached: <strong id="uploaded-count">0</strong></p>
+            <p>Estimated total: <strong id="quote-total">$20.00</strong></p>
+            <button type="button" id="pay-btn" class="btn btn-primary">Proceed to Payment</button>
+            <p id="pay-status" class="muted" role="status"></p>
           </div>
-        </div>
+        </section>
+      </div>
+    </main>
 
-        <!-- My Orders -->
-        <div class="card" style="margin-top: 24px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
-            <h2 style="font-size: 1.25rem; margin: 0;">My Orders</h2>
-            <button type="button" class="btn btn-secondary" id="refresh-orders-btn">Refresh Orders</button>
-          </div>
-          <div id="orders-list" style="color: var(--muted); font-size: 0.94rem;">
-            Sign in to view your submitted translation orders.
-          </div>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>© 2026 Translation &amp; Web Studio. All rights reserved.</span>
+        <div class="footer-links">
+          <a href="/login.html?next=upload">Translation</a>
+          <a href="/login.html">Client Portal</a>
+          <a href="/contact.html">Contact</a>
+          <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
         </div>
       </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>&copy; 2026 Translation &amp; Web Studio. All rights reserved.</div>
-      <div class="footer-links">
-        <a href="/index.html">Home</a>
-        <a href="/web-development.html">Web Services</a>
-        <a href="/apps.html">App Services</a>
-        <a href="/translation.html">Translation</a>
-        <a href="/contact.html">Contact</a>
-        <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    (() => {
-      const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
-      const SUPABASE_ANON_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
-      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-      const tabLogin = document.getElementById("tab-login");
-      const tabRegister = document.getElementById("tab-register");
-      const nameGroup = document.getElementById("name-group");
-      const authSubmit = document.getElementById("auth-submit");
-      const signOutBtn = document.getElementById("sign-out-btn");
-      const authForm = document.getElementById("auth-form");
-      const authStatus = document.getElementById("auth-status");
-
-      const pagesInput = document.getElementById("doc-pages");
-      const orderTotal = document.getElementById("order-total");
-      const orderForm = document.getElementById("translation-order-form");
-      const orderStatus = document.getElementById("order-status");
-
-      const ordersList = document.getElementById("orders-list");
-      const refreshOrdersBtn = document.getElementById("refresh-orders-btn");
-
-      let mode = "login";
-
-      function setMode(nextMode) {
-        mode = nextMode;
-        const isRegister = mode === "register";
-
-        tabLogin.className = isRegister ? "btn btn-secondary" : "btn btn-primary";
-        tabRegister.className = isRegister ? "btn btn-primary" : "btn btn-secondary";
-        tabLogin.setAttribute("aria-selected", String(!isRegister));
-        tabRegister.setAttribute("aria-selected", String(isRegister));
-
-        nameGroup.style.display = isRegister ? "block" : "none";
-        authSubmit.textContent = isRegister ? "Create Account" : "Log In to Portal";
-        authStatus.textContent = "";
-      }
-
-      tabLogin?.addEventListener("click", () => setMode("login"));
-      tabRegister?.addEventListener("click", () => setMode("register"));
-
-      async function loadOrders() {
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        const user = sessionData?.session?.user;
-
-        if (!user) {
-          signOutBtn.style.display = "none";
-          ordersList.textContent = "Sign in to view your submitted translation orders.";
-          return;
-        }
-
-        signOutBtn.style.display = "block";
-        authStatus.textContent = `Signed in as ${user.email}`;
-
-        const { data, error } = await supabaseClient
-          .from("translation_orders")
-          .select("id, direction, pages, doc_type, amount_cents, status, created_at")
-          .order("created_at", { ascending: false });
-
-        if (error) {
-          ordersList.textContent = `Could not load orders: ${error.message}`;
-          return;
-        }
-
-        if (!data || data.length === 0) {
-          ordersList.textContent = "No translation orders yet.";
-          return;
-        }
-
-        ordersList.innerHTML = data
-          .map((order) => {
-            const amount = ((order.amount_cents || 0) / 100).toFixed(2);
-            const date = new Date(order.created_at).toLocaleDateString();
-            return `
-              <div class="card" style="padding: 14px; margin-bottom: 10px;">
-                <strong>${order.direction.toUpperCase()}</strong> &middot; ${order.pages} page(s) &middot; <strong>$${amount}</strong> &middot; Status: <span style="color: var(--accent);">${order.status}</span>
-                <div style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">Type: ${order.doc_type} &middot; Created: ${date}</div>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
-      authForm?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fullName = document.getElementById("auth-name")?.value.trim();
-        const email = document.getElementById("auth-email")?.value.trim();
-        const password = document.getElementById("auth-password")?.value || "";
-
-        authStatus.textContent = mode === "register" ? "Creating account..." : "Signing in...";
-
-        const result =
-          mode === "register"
-            ? await supabaseClient.auth.signUp({
-                email,
-                password,
-                options: { data: { full_name: fullName } },
-              })
-            : await supabaseClient.auth.signInWithPassword({ email, password });
-
-        if (result.error) {
-          authStatus.textContent = result.error.message;
-          return;
-        }
-
-        authStatus.textContent =
-          mode === "register"
-            ? "Account created! Check your email to confirm if confirmation is enabled."
-            : `Signed in as ${result.data.user?.email || email}.`;
-
-        await loadOrders();
-      });
-
-      signOutBtn?.addEventListener("click", async () => {
-        await supabaseClient.auth.signOut();
-        authStatus.textContent = "Signed out.";
-        await loadOrders();
-      });
-
-      refreshOrdersBtn?.addEventListener("click", loadOrders);
-
-      function updateTotal() {
-        const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
-        orderTotal.textContent = `$${(pages * 20).toFixed(2)}`;
-      }
-
-      pagesInput?.addEventListener("input", updateTotal);
-      updateTotal();
-
-      orderForm?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        const user = sessionData?.session?.user;
-        if (!user) {
-          orderStatus.textContent = "Please log in or create an account first before uploading.";
-          return;
-        }
-
-        const file = document.getElementById("doc-file")?.files?.[0];
-        if (!file) return;
-
-        const pages = Math.max(1, parseInt(pagesInput?.value || "1", 10) || 1);
-        const direction = document.getElementById("doc-direction")?.value || "es-en";
-        const docType = document.getElementById("doc-type")?.value || "general";
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const filePath = `${user.id}/${Date.now()}-${safeName}`;
-
-        orderStatus.textContent = "Uploading document securely...";
-
-        const { error: uploadError } = await supabaseClient.storage
-          .from("translation-docs")
-          .upload(filePath, file, { upsert: false });
-
-        if (uploadError) {
-          orderStatus.textContent = `Upload failed: ${uploadError.message}`;
-          return;
-        }
-
-        const { error: insertError } = await supabaseClient
-          .from("translation_orders")
-          .insert({
-            user_id: user.id,
-            direction,
-            pages,
-            doc_type: docType,
-            amount_cents: pages * 2000,
-            source_file_path: filePath,
-            status: "pending_payment",
-          });
-
-        if (insertError) {
-          orderStatus.textContent = `Could not save order: ${insertError.message}`;
-          return;
-        }
-
-        orderStatus.textContent = `Uploaded ${file.name} (${pages} page(s), $${(pages * 20).toFixed(2)}). Next: connect Stripe Checkout to collect payment.`;
-        orderForm.reset();
-        updateTotal();
-        await loadOrders();
-      });
-
-      supabaseClient.auth.onAuthStateChange(() => {
-        loadOrders();
-      });
-
-      loadOrders();
-    })();
-  </script>
-</body>
+    </footer>
+  </body>
 </html>
