@@ -13,7 +13,7 @@
   const fileList = document.getElementById("file-list");
   const uploadStatus = document.getElementById("upload-status");
 
-  if (!authCard || !uploadCard) return;
+  if (!authCard || !uploadCard || !loginForm || !registerForm) return;
 
   const MAX_BYTES = 25 * 1024 * 1024;
   const ALLOWED_TYPES = new Set([
@@ -28,24 +28,31 @@
     const isRegister = mode === "register";
     loginForm.hidden = isRegister;
     registerForm.hidden = !isRegister;
-    tabLogin.setAttribute("aria-selected", String(!isRegister));
-    tabRegister.setAttribute("aria-selected", String(isRegister));
-    tabLogin.className = isRegister ? "btn btn-secondary" : "btn btn-primary";
-    tabRegister.className = isRegister ? "btn btn-primary" : "btn btn-secondary";
-    authStatus.textContent = "";
+    if (tabLogin) {
+      tabLogin.setAttribute("aria-selected", String(!isRegister));
+      tabLogin.className = isRegister ? "btn btn-secondary" : "btn btn-primary";
+    }
+    if (tabRegister) {
+      tabRegister.setAttribute("aria-selected", String(isRegister));
+      tabRegister.className = isRegister ? "btn btn-primary" : "btn btn-secondary";
+    }
+    if (authStatus) authStatus.textContent = "";
   };
 
   const setLoggedInUI = (email) => {
     const signedIn = Boolean(email);
     authCard.hidden = signedIn;
     uploadCard.hidden = !signedIn;
-    if (signedIn && activeUser) activeUser.textContent = email;
+    if (activeUser) activeUser.textContent = signedIn ? email : "";
   };
 
   const checkSession = async () => {
     try {
       const res = await fetch("/api/auth/session", { credentials: "include" });
-      if (!res.ok) return setLoggedInUI("");
+      if (!res.ok) {
+        setLoggedInUI("");
+        return;
+      }
       const data = await res.json();
       setLoggedInUI(data?.user?.email || "");
     } catch {
@@ -56,11 +63,11 @@
   tabLogin?.addEventListener("click", () => setTab("login"));
   tabRegister?.addEventListener("click", () => setTab("register"));
 
-  loginForm?.addEventListener("submit", async (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("login-email")?.value?.trim();
     const password = document.getElementById("login-password")?.value || "";
-    authStatus.textContent = "Signing in...";
+    if (authStatus) authStatus.textContent = "Signing in...";
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -70,21 +77,21 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        authStatus.textContent = data.error || "Invalid email or password.";
+        if (authStatus) authStatus.textContent = data.error || "Invalid email or password.";
         return;
       }
       setLoggedInUI(data?.user?.email || email);
     } catch {
-      authStatus.textContent = "Auth backend is not connected yet.";
+      if (authStatus) authStatus.textContent = "Auth backend is not connected yet.";
     }
   });
 
-  registerForm?.addEventListener("submit", async (e) => {
+  registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("reg-name")?.value?.trim();
     const email = document.getElementById("reg-email")?.value?.trim();
     const password = document.getElementById("reg-password")?.value || "";
-    authStatus.textContent = "Creating account...";
+    if (authStatus) authStatus.textContent = "Creating account...";
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -94,23 +101,24 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        authStatus.textContent = data.error || "Could not create account.";
+        if (authStatus) authStatus.textContent = data.error || "Could not create account.";
         return;
       }
       setLoggedInUI(data?.user?.email || email);
     } catch {
-      authStatus.textContent = "Auth backend is not connected yet.";
+      if (authStatus) authStatus.textContent = "Auth backend is not connected yet.";
     }
   });
 
   logoutBtn?.addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
-    fileList.innerHTML = "";
-    uploadStatus.textContent = "";
+    if (fileList) fileList.innerHTML = "";
+    if (uploadStatus) uploadStatus.textContent = "";
     setLoggedInUI("");
   });
 
   fileInput?.addEventListener("change", () => {
+    if (!fileList) return;
     fileList.innerHTML = "";
     for (const file of Array.from(fileInput.files || [])) {
       const li = document.createElement("li");
@@ -130,12 +138,12 @@
 
     for (const file of files) {
       if (file.size > MAX_BYTES) {
-        uploadStatus.textContent = `${file.name} exceeds the 25 MB limit.`;
+        if (uploadStatus) uploadStatus.textContent = `${file.name} exceeds the 25 MB limit.`;
         return;
       }
     }
 
-    uploadStatus.textContent = "Requesting secure upload links...";
+    if (uploadStatus) uploadStatus.textContent = "Requesting secure upload links...";
     try {
       for (const file of files) {
         const presignRes = await fetch("/api/uploads/presign", {
@@ -149,7 +157,9 @@
           }),
         });
         if (!presignRes.ok) {
-          uploadStatus.textContent = "Could not authorize upload. Check your login session.";
+          if (uploadStatus) {
+            uploadStatus.textContent = "Could not authorize upload. Check your login session.";
+          }
           return;
         }
         const { uploadUrl, headers = {} } = await presignRes.json();
@@ -159,18 +169,21 @@
           body: file,
         });
         if (!putRes.ok) {
-          uploadStatus.textContent = `Upload failed for ${file.name}.`;
+          if (uploadStatus) uploadStatus.textContent = `Upload failed for ${file.name}.`;
           return;
         }
       }
-      uploadStatus.textContent = `Uploaded ${files.length} document(s) securely.`;
+      if (uploadStatus) {
+        uploadStatus.textContent = `Uploaded ${files.length} document(s) securely.`;
+      }
       uploadForm.reset();
-      fileList.innerHTML = "";
+      if (fileList) fileList.innerHTML = "";
     } catch {
-      uploadStatus.textContent = "Upload backend is not connected yet.";
+      if (uploadStatus) uploadStatus.textContent = "Upload backend is not connected yet.";
     }
   });
 
   setTab("login");
+  setLoggedInUI("");
   checkSession();
 })();
