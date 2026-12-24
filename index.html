@@ -6,9 +6,10 @@
     <title>Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Websites, apps, and English & Spanish document translation in one studio."
+      content="Websites, apps, and English &amp; Spanish document translation in one studio."
     />
     <link rel="stylesheet" href="/css/css.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="/js/main.js"></script>
   </head>
   <body>
@@ -20,7 +21,7 @@
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
           <a class="nav-link" href="/login.html?next=upload">Translation</a>
-          <a class="nav-link" href="/login.html">Client Portal</a>
+          <a class="nav-link" href="/login.html" id="nav-portal-link">Client Portal</a>
           <a class="nav-link" href="/contact.html">Contact</a>
           <a class="lang-pill" href="/index.html" lang="es" title="Spanish version">ES</a>
         </nav>
@@ -28,15 +29,13 @@
     </header>
 
     <main>
-      <section class="hero-flags">
-        <div class="container hero-inner">
-          <h1 class="hero-badge-title">Everything in one studio</h1>
-          <p class="hero-subtitle">
+      <section class="hero">
+        <div class="container">
+          <h1>Everything in one studio</h1>
+          <p class="muted">
             Share your goals, page count, or timeline and get a clear scope and quote.
           </p>
-          <div class="hero-actions">
-            <a class="btn btn-ghost-pill" href="/contact.html">Start a Project</a>
-          </div>
+          <a class="btn btn-primary" href="/contact.html">Start a Project</a>
         </div>
       </section>
 
@@ -46,7 +45,7 @@
             <article class="card">
               <div>
                 <h2>Web Development</h2>
-                <p class="card-lead">Do you need a professional website?</p>
+                <p class="card-lead"><em>Do you need a professional website?</em></p>
                 <p>
                   Clean, responsive websites for businesses and professionals with English and
                   Spanish multi-language options to attract more customers.
@@ -99,10 +98,10 @@
         </div>
       </section>
 
-      <section class="cta-section">
-        <div class="container cta-plain">
+      <section class="section">
+        <div class="container">
           <h2>Are you ready to launch your first website or app?</h2>
-          <p>
+          <p class="muted">
             Share your goals and ideas, and we&apos;ll build a custom site or app designed to bring
             more customers to your business.
           </p>
@@ -122,5 +121,20 @@
         </span>
       </div>
     </footer>
+
+    <script>
+      (async () => {
+        const sb = window.supabase?.createClient(
+          "https://zgqclfbcswqsdavgizyk.supabase.co",
+          "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR"
+        );
+        if (!sb) return;
+        const { data: { session } } = await sb.auth.getSession();
+        const portalLink = document.querySelector("#nav-portal-link");
+        if (session?.user && portalLink) {
+          portalLink.textContent = "Portal (Signed In)";
+        }
+      })();
+    </script>
   </body>
 </html>
