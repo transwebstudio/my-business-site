@@ -1,6 +1,7 @@
 const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
 const STORAGE_BUCKET = "translation-docs";
+const DONE_PREFIX = "done-";
 const MAX_BYTES = 25 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -118,6 +119,14 @@ function togglePortalTab(tab, forceOpen = false) {
   }
 }
 
+async function getSignedDownloadUrl(objectPath) {
+  if (!sb) return null;
+  const { data, error } = await sb.storage
+    .from(STORAGE_BUCKET)
+    .createSignedUrl(objectPath, 60 * 60, { download: true });
+  return error ? null : data?.signedUrl || null;
+}
+
 async function loadUserDocuments(userId) {
   if (!sb || !userId) return;
   if (historyStatus) historyStatus.textContent = "Loading files...";
@@ -125,45 +134,108 @@ async function loadUserDocuments(userId) {
 
   const { data, error } = await sb.storage
     .from(STORAGE_BUCKET)
-    .list(userId, { limit: 50, sortBy: { column: "created_at", order: "desc" } });
+    .list(userId, { limit: 100, sortBy: { column: "created_at", order: "desc" } });
 
   if (error) {
     if (historyStatus) historyStatus.textContent = `Could not load files: ${error.message}`;
     return;
   }
 
-  const files = (data || []).filter((item) => item.name && item.name !== ".emptyFolderPlaceholder");
+  const allItems = (data || []).filter(
+    (item) => item.name && item.name !== ".emptyFolderPlaceholder"
+  );
+
+  const doneByOriginal = new Map();
+  const clientFiles = [];
+
+  for (const item of allItems) {
+    if (item.name.startsWith(DONE_PREFIX)) {
+      const originalName = item.name.slice(DONE_PREFIX.length);
+      doneByOriginal.set(originalName, item);
+    } else {
+      clientFiles.push(item);
+    }
+  }
 
   if (uploadedFilesList) {
     uploadedFilesList.innerHTML = "";
-    for (const item of files) {
+    for (const item of clientFiles) {
       const li = document.createElement("li");
       li.style.cssText =
-        "border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: rgba(14, 22, 36, 0.72);";
+        "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: rgba(14, 22, 36, 0.72);";
       const dateStr = item.created_at
         ? new Date(item.created_at).toLocaleDateString()
         : "Recent";
-      li.innerHTML = `<strong>${item.name}</strong><div class="muted" style="font-size: 0.85rem;">Uploaded ${dateStr}</div>`;
+
+      const info = document.createElement("div");
+      info.innerHTML = `<strong>${item.name}</strong><div class="muted" style="font-size: 0.85rem;">Uploaded ${dateStr}</div>`;
+      li.appendChild(info);
+
+      const doneItem = doneByOriginal.get(item.name);
+      if (doneItem) {
+        const url = await getSignedDownloadUrl(`${userId}/${doneItem.name}`);
+        if (url) {
+          const link = document.createElement("a");
+          link.className = "download-btn";
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Download Translated";
+          li.appendChild(link);
+        }
+      }
+
       uploadedFilesList.appendChild(li);
     }
   }
 
   if (statusList) {
     statusList.innerHTML = "";
-    for (const item of files) {
+    for (const item of clientFiles) {
+      const doneItem = doneByOriginal.get(item.name);
+      const isDone = Boolean(doneItem);
+
       const li = document.createElement("li");
       li.style.cssText =
-        "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem; background: rgba(14, 22, 36, 0.72);";
-      li.innerHTML = `<span>${item.name}</span><span class="lang-pill">Received — In Queue</span>`;
+        "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1.05rem; background: rgba(14, 22, 36, 0.72);";
+
+      const nameEl = document.createElement("span");
+      nameEl.textContent = item.name;
+      li.appendChild(nameEl);
+
+      const actions = document.createElement("div");
+      actions.style.cssText = "display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;";
+
+      const badge = document.createElement("span");
+      badge.className = `status-badge ${isDone ? "status-done" : "status-queue"}`;
+      badge.textContent = isDone ? "Done — Ready to Download" : "Received — In Queue";
+      actions.appendChild(badge);
+
+      if (isDone) {
+        const url = await getSignedDownloadUrl(`${userId}/${doneItem.name}`);
+        if (url) {
+          const link = document.createElement("a");
+          link.className = "download-btn";
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Download";
+          actions.appendChild(link);
+        }
+      }
+
+      li.appendChild(actions);
       statusList.appendChild(li);
     }
   }
 
   if (historyStatus) {
-    historyStatus.textContent = files.length ? "" : "No uploaded documents yet.";
+    historyStatus.textContent = clientFiles.length ? "" : "No uploaded documents yet.";
   }
   if (statusEmpty) {
-    statusEmpty.textContent = files.length ? "" : "Upload a document to track its translation status.";
+    statusEmpty.textContent = clientFiles.length
+      ? ""
+      : "Upload a document to track its translation status.";
   }
 }
 
