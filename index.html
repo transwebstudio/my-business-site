@@ -26,6 +26,12 @@
           url("/images-hero-flags-map.png") center top / cover no-repeat;
         z-index: 0;
       }
+      .home-overlay-stage::after,
+      .home-overlay-stage .hero::before,
+      .home-overlay-stage .hero::after {
+        content: none !important;
+        display: none !important;
+      }
       .home-overlay-content {
         position: relative;
         z-index: 1;
