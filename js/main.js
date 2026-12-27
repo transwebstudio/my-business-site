@@ -3,6 +3,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR
 const PORTAL_CHAT_URL = `${SUPABASE_URL}/functions/v1/portal-chat`;
 const STORAGE_BUCKET = "translation-docs";
 const DONE_PREFIX = "done-";
+const CHAT_STORAGE_PREFIX = "tws_chat_v1_";
 const MAX_BYTES = 25 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -61,9 +62,69 @@ const chatInput = document.querySelector("#chat-input");
 const chatMessages = document.querySelector("#chat-messages");
 const chatStatus = document.querySelector("#chat-status");
 
+const initialWelcomeHtml = chatMessages?.innerHTML || "";
 let currentUser = null;
 let activePortalTab = null;
+let activeChatScope = null;
 const chatHistory = [];
+
+function getChatStorageKey(userId) {
+  return `${CHAT_STORAGE_PREFIX}${userId || "guest"}`;
+}
+
+function loadStoredChat(userId) {
+  try {
+    const raw = sessionStorage.getItem(getChatStorageKey(userId));
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (m) =>
+          m &&
+          (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string"
+      )
+      .slice(-20);
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredChat(userId, items) {
+  try {
+    sessionStorage.setItem(
+      getChatStorageKey(userId),
+      JSON.stringify(items.slice(-20))
+    );
+  } catch {}
+}
+
+function appendChatMessage(text, role) {
+  if (!chatMessages) return null;
+  const el = document.createElement("div");
+  el.className = `chat-msg ${role}`;
+  el.textContent = text;
+  chatMessages.appendChild(el);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return el;
+}
+
+function syncChatForUser(userId, force = false) {
+  const scope = userId || "guest";
+  if (!force && activeChatScope === scope) return;
+  activeChatScope = scope;
+
+  const stored = loadStoredChat(userId);
+  chatHistory.length = 0;
+  chatHistory.push(...stored);
+
+  if (chatMessages) {
+    chatMessages.innerHTML = initialWelcomeHtml;
+    for (const m of stored) {
+      appendChatMessage(m.content, m.role === "assistant" ? "bot" : "user");
+    }
+  }
+}
 
 function setAuthMessage(msg) {
   if (authStatus) authStatus.textContent = msg;
@@ -282,6 +343,7 @@ function setLoggedInUI(user) {
   if (chatStatus) {
     chatStatus.textContent = signedIn ? "Signed-in context ready" : "Online";
   }
+  syncChatForUser(user?.id || null);
   if (signedIn && activePortalTab === null) {
     togglePortalTab("upload", true);
   }
@@ -314,17 +376,10 @@ function setChatDrawerOpen(open) {
   chatDrawer.classList.toggle("open", open);
   chatDrawer.setAttribute("aria-hidden", String(!open));
   openChatBtn.setAttribute("aria-expanded", String(open));
-  if (open) chatInput?.focus();
-}
-
-function appendChatMessage(text, role) {
-  if (!chatMessages) return null;
-  const el = document.createElement("div");
-  el.className = `chat-msg ${role}`;
-  el.textContent = text;
-  chatMessages.appendChild(el);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-  return el;
+  if (open) {
+    chatInput?.focus();
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
 }
 
 openChatBtn?.addEventListener("click", () => {
@@ -345,8 +400,10 @@ chatForm?.addEventListener("submit", async (e) => {
   const prompt = chatInput?.value.trim();
   if (!prompt) return;
 
+  const userId = currentUser?.id || null;
   appendChatMessage(prompt, "user");
   chatHistory.push({ role: "user", content: prompt });
+  saveStoredChat(userId, chatHistory);
   chatInput.value = "";
 
   const thinkingEl = appendChatMessage("Thinking...", "bot");
@@ -379,6 +436,7 @@ chatForm?.addEventListener("submit", async (e) => {
     const reply = data.reply || "How can I help with your project?";
     if (thinkingEl) thinkingEl.textContent = reply;
     chatHistory.push({ role: "assistant", content: reply });
+    saveStoredChat(currentUser?.id || null, chatHistory);
     if (chatStatus) {
       chatStatus.textContent = token ? "Signed-in context ready" : "Online";
     }
@@ -514,6 +572,8 @@ uploadForm?.addEventListener("submit", async (e) => {
 });
 
 async function initSession() {
+  syncChatForUser(null);
+
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "signup") {
     switchAuthTab("signup");

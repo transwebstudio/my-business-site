@@ -6,7 +6,7 @@
     <title>Contact — Translation &amp; Web Studio</title>
     <meta
       name="description"
-      content="Contact Translation &amp; Web Studio for English-Spanish document translation, websites, and apps."
+      content="Contact Translation & Web Studio for websites, mobile apps, and English-Spanish document translation."
     />
     <link rel="stylesheet" href="/css/css.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -25,6 +25,15 @@
           <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
           <a class="nav-link" href="/contact.html" aria-current="page">Contact</a>
           <a class="lang-pill" href="/contact.html" lang="es" title="Spanish version">ES</a>
+          <button
+            class="nav-chat-btn"
+            type="button"
+            id="open-chat-btn"
+            aria-controls="ai-chat-drawer"
+            aria-expanded="false"
+          >
+            Chat
+          </button>
         </nav>
       </div>
     </header>
@@ -34,61 +43,65 @@
         <div class="container portal-wrap">
           <div class="card">
             <div>
-              <h1>Contact Us</h1>
+              <h1>Contact Translation &amp; Web Studio</h1>
               <p class="muted">
-                Send a message about document translation, websites, or app projects.
+                Accurate written document translation—no live voice or phone interpretation.
               </p>
             </div>
 
-            <form class="stack" action="mailto:transwebstudio@gmail.com" method="POST" enctype="text/plain">
-              <label for="contact-name">
-                Full Name
-                <input
-                  id="contact-name"
-                  name="name"
-                  type="text"
-                  placeholder="Your Name"
-                  required
-                />
-              </label>
+            <div class="stack">
+              <p><strong>Pricing:</strong> Current offer $26.99 per page.</p>
+              <p><strong>Turnaround:</strong> 5 to 24 hours for standard requests.</p>
+              <div>
+                <strong>Documents we translate:</strong>
+                <ul>
+                  <li>Civil &amp; vital records (birth, marriage, divorce certificates)</li>
+                  <li>Identity &amp; travel documents</li>
+                  <li>Supporting evidence &amp; legal paperwork</li>
+                  <li>USCIS-compliant translations</li>
+                </ul>
+              </div>
+            </div>
 
-              <label for="contact-email">
-                Email
-                <input
-                  id="contact-email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  required
-                />
-              </label>
-
-              <label for="contact-service">
-                Service
-                <select id="contact-service" name="service">
-                  <option value="translation">English–Spanish Document Translation</option>
-                  <option value="website">Website Development</option>
-                  <option value="app">App Development</option>
-                </select>
-              </label>
-
-              <label for="contact-message">
-                Project Details
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows="5"
-                  placeholder="Tell us about your document count, deadline, or goals..."
-                  required
-                ></textarea>
-              </label>
-
-              <button class="btn btn-primary" type="submit">Send Message</button>
-            </form>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+              <a
+                id="translation-cta-btn"
+                class="btn btn-primary"
+                href="/login.html?mode=signup&amp;next=upload"
+              >
+                Create Account &amp; Upload
+              </a>
+              <a
+                id="translation-login-link"
+                class="btn btn-secondary"
+                href="/login.html"
+              >
+                Already have an account? Log In
+              </a>
+            </div>
           </div>
         </div>
       </section>
     </main>
+
+    <aside id="ai-chat-drawer" class="chat-drawer" aria-hidden="true" aria-label="Studio AI Assistant">
+      <div class="chat-drawer-header">
+        <div>
+          <strong>Studio AI Assistant</strong>
+          <span id="chat-status" class="chat-status">Online</span>
+        </div>
+        <button type="button" id="close-chat-btn" class="chat-close-btn" aria-label="Close chat">&times;</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-msg bot">
+          Hi! Share your page count, deadline, or website/app goals—or ask anything here.
+        </div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" required />
+        <button type="submit">Send</button>
+      </form>
+    </aside>
 
     <footer class="site-footer">
       <div class="container footer-center">
