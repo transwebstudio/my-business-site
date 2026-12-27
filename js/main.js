@@ -560,4 +560,41 @@ async function initSession() {
   });
 }
 
+(function initContactTopic() {
+  const topicSelect = document.querySelector("#contact-topic");
+  if (!topicSelect) return;
+
+  const topic = new URLSearchParams(window.location.search).get("topic");
+  const map = {
+    web: "Web Services",
+    app: "App Services",
+    other: "Other Requests",
+  };
+
+  if (topic && map[topic.toLowerCase()]) {
+    topicSelect.value = map[topic.toLowerCase()];
+  }
+
+  const contactForm = document.querySelector("#contact-form");
+  contactForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.querySelector("#contact-name")?.value?.trim() || "";
+    const email = document.querySelector("#contact-email")?.value?.trim() || "";
+    const subject = topicSelect.value;
+    const details = document.querySelector("#contact-message")?.value?.trim() || "";
+
+    const body = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Subject: ${subject}`,
+      "",
+      details,
+    ].join("\n");
+
+    window.location.href = `mailto:transwebstudio@gmail.com?subject=${encodeURIComponent(
+      `${subject} Inquiry —${name || "Client"}`
+    )}&body=${encodeURIComponent(body)}`;
+  });
+})();
+
 initSession();
