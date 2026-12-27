@@ -192,63 +192,29 @@ button.nav-link {
 }
 
 /* Hero, Flag Backgrounds & Centered Blocks */
-.hero,
-.home-overlay-stage,
-.contact-hero,
-.page-bg-flags,
-main:not(.hero-main) {
-  position: relative;
-  overflow: hidden;
+.hero {
+  padding: 4.5rem 0 3rem;
   background-color: var(--bg);
-  background-image: url("/images-hero-flags-map.png");
-  background-position: center 20%;
+  background-image:
+    linear-gradient(180deg, rgba(8, 13, 22, 0.62), rgba(8, 13, 22, 0.9)),
+    url("/images-hero-flags-map.png");
+  background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
   background-attachment: scroll;
 }
 
-.hero {
-  padding: 4.5rem 0 3rem;
-}
-
 .page-bg-flags,
 main:not(.hero-main) {
   min-height: calc(100vh - 68px - 84px);
-}
-
-.hero::before,
-.home-overlay-stage::before,
-.contact-hero::before,
-.page-bg-flags::before,
-main:not(.hero-main)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(8, 13, 22, 0.98) 0%,
-      rgba(8, 13, 22, 0.92) 22%,
-      rgba(8, 13, 22, 0.62) 55%,
-      rgba(8, 13, 22, 0.92) 100%
-    ),
-    linear-gradient(
-      90deg,
-      rgba(8, 13, 22, 0.96) 0%,
-      rgba(8, 13, 22, 0.7) 35%,
-      rgba(8, 13, 22, 0.25) 70%
-    );
-}
-
-.hero > *,
-.home-overlay-content,
-.contact-overlay-card,
-.page-bg-flags > *,
-main:not(.hero-main) > * {
-  position: relative;
-  z-index: 2;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(180deg, rgba(8, 13, 22, 0.62), rgba(8, 13, 22, 0.88)),
+    url("/images-hero-flags-map.png");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
 }
 
 .hero-center {
