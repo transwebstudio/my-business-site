@@ -1,9 +1,8 @@
 const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
-const PORTAL_CHAT_URL = `${SUPABASE_URL}/functions/v1/portal-chat`;
 const STORAGE_BUCKET = "translation-docs";
 const DONE_PREFIX = "done-";
-const CHAT_STORAGE_PREFIX = "tws_chat_v1_";
+const CHAT_SESSION_KEY = "tws_chat_session_id";
 const MAX_BYTES = 25 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -62,42 +61,23 @@ const chatInput = document.querySelector("#chat-input");
 const chatMessages = document.querySelector("#chat-messages");
 const chatStatus = document.querySelector("#chat-status");
 
-const initialWelcomeHtml = chatMessages?.innerHTML || "";
 let currentUser = null;
 let activePortalTab = null;
-let activeChatScope = null;
-const chatHistory = [];
+let chatPollTimer = null;
+const renderedMessageIds = new Set();
 
-function getChatStorageKey(userId) {
-  return `${CHAT_STORAGE_PREFIX}${userId || "guest"}`;
-}
-
-function loadStoredChat(userId) {
-  try {
-    const raw = sessionStorage.getItem(getChatStorageKey(userId));
-    const parsed = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (m) =>
-          m &&
-          (m.role === "user" || m.role === "assistant") &&
-          typeof m.content === "string"
-      )
-      .slice(-20);
-  } catch {
-    return [];
+function getOrCreateChatSessionId() {
+  let id = localStorage.getItem(CHAT_SESSION_KEY);
+  if (!id) {
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(CHAT_SESSION_KEY, id);
   }
+  return id;
 }
 
-function saveStoredChat(userId, items) {
-  try {
-    sessionStorage.setItem(
-      getChatStorageKey(userId),
-      JSON.stringify(items.slice(-20))
-    );
-  } catch {}
-}
+const chatSessionId = getOrCreateChatSessionId();
 
 function appendChatMessage(text, role) {
   if (!chatMessages) return null;
@@ -109,21 +89,33 @@ function appendChatMessage(text, role) {
   return el;
 }
 
-function syncChatForUser(userId, force = false) {
-  const scope = userId || "guest";
-  if (!force && activeChatScope === scope) return;
-  activeChatScope = scope;
+async function fetchChatMessages() {
+  if (!sb || !chatMessages) return;
+  const { data, error } = await sb
+    .from("chat_messages")
+    .select("id, sender, message, created_at")
+    .eq("session_id", chatSessionId)
+    .order("created_at", { ascending: true });
 
-  const stored = loadStoredChat(userId);
-  chatHistory.length = 0;
-  chatHistory.push(...stored);
+  if (error || !Array.isArray(data)) return;
 
-  if (chatMessages) {
-    chatMessages.innerHTML = initialWelcomeHtml;
-    for (const m of stored) {
-      appendChatMessage(m.content, m.role === "assistant" ? "bot" : "user");
-    }
+  for (const row of data) {
+    if (renderedMessageIds.has(row.id)) continue;
+    renderedMessageIds.add(row.id);
+    appendChatMessage(row.message, row.sender === "admin" ? "bot" : "user");
   }
+}
+
+function startChatPolling() {
+  if (chatPollTimer) return;
+  fetchChatMessages();
+  chatPollTimer = setInterval(fetchChatMessages, 5000);
+}
+
+function stopChatPolling() {
+  if (!chatPollTimer) return;
+  clearInterval(chatPollTimer);
+  chatPollTimer = null;
 }
 
 function setAuthMessage(msg) {
@@ -341,9 +333,8 @@ function setLoggedInUI(user) {
       : "";
   }
   if (chatStatus) {
-    chatStatus.textContent = signedIn ? "Signed-in context ready" : "Online";
+    chatStatus.textContent = signedIn ? "Live support ready" : "Online";
   }
-  syncChatForUser(user?.id || null);
   if (signedIn && activePortalTab === null) {
     togglePortalTab("upload", true);
   }
@@ -378,7 +369,9 @@ function setChatDrawerOpen(open) {
   openChatBtn.setAttribute("aria-expanded", String(open));
   if (open) {
     chatInput?.focus();
-    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+    startChatPolling();
+  } else {
+    stopChatPolling();
   }
 }
 
@@ -397,56 +390,35 @@ document.addEventListener("keydown", (e) => {
 
 chatForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const prompt = chatInput?.value.trim();
-  if (!prompt) return;
+  const message = chatInput?.value.trim();
+  if (!message || !sb) return;
 
-  const userId = currentUser?.id || null;
-  appendChatMessage(prompt, "user");
-  chatHistory.push({ role: "user", content: prompt });
-  saveStoredChat(userId, chatHistory);
   chatInput.value = "";
+  if (chatStatus) chatStatus.textContent = "Sending...";
 
-  const thinkingEl = appendChatMessage("Thinking...", "bot");
-  if (chatStatus) chatStatus.textContent = "Replying...";
+  const { data, error } = await sb
+    .from("chat_messages")
+    .insert({
+      session_id: chatSessionId,
+      user_id: currentUser?.id || null,
+      user_email: currentUser?.email || null,
+      sender: "client",
+      message,
+    })
+    .select("id, sender, message")
+    .single();
 
-  try {
-    let token = null;
-    if (sb?.auth?.getSession) {
-      const { data } = await sb.auth.getSession();
-      token = data?.session?.access_token || null;
-    }
-
-    const res = await fetch(PORTAL_CHAT_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_PUBLISHABLE_KEY,
-        Authorization: `Bearer ${token || SUPABASE_PUBLISHABLE_KEY}`,
-      },
-      body: JSON.stringify({
-        prompt,
-        history: chatHistory.slice(-8),
-        page: window.location.pathname,
-      }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Request failed");
-
-    const reply = data.reply || "How can I help with your project?";
-    if (thinkingEl) thinkingEl.textContent = reply;
-    chatHistory.push({ role: "assistant", content: reply });
-    saveStoredChat(currentUser?.id || null, chatHistory);
-    if (chatStatus) {
-      chatStatus.textContent = token ? "Signed-in context ready" : "Online";
-    }
-  } catch {
-    if (thinkingEl) {
-      thinkingEl.textContent =
-        "AI chat isn't connected yet—deploy the portal-chat Edge Function in Supabase.";
-    }
+  if (error) {
+    appendChatMessage("Could not send message. Please try again.", "bot");
     if (chatStatus) chatStatus.textContent = "Offline";
+    return;
   }
+
+  if (data) {
+    renderedMessageIds.add(data.id);
+    appendChatMessage(data.message, "user");
+  }
+  if (chatStatus) chatStatus.textContent = "Message sent — we'll reply shortly";
 });
 
 tabLogin?.addEventListener("click", () => switchAuthTab("login"));
@@ -572,8 +544,6 @@ uploadForm?.addEventListener("submit", async (e) => {
 });
 
 async function initSession() {
-  syncChatForUser(null);
-
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "signup") {
     switchAuthTab("signup");
