@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
+const PORTAL_CHAT_URL = `${SUPABASE_URL}/functions/v1/portal-chat`;
 const STORAGE_BUCKET = "translation-docs";
 const DONE_PREFIX = "done-";
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -52,8 +53,17 @@ const fileList = document.querySelector("#file-list");
 const authStatus = document.querySelector("#auth-status");
 const uploadStatus = document.querySelector("#upload-status");
 
+const openChatBtn = document.querySelector("#open-chat-btn");
+const closeChatBtn = document.querySelector("#close-chat-btn");
+const chatDrawer = document.querySelector("#ai-chat-drawer");
+const chatForm = document.querySelector("#chat-form");
+const chatInput = document.querySelector("#chat-input");
+const chatMessages = document.querySelector("#chat-messages");
+const chatStatus = document.querySelector("#chat-status");
+
 let currentUser = null;
 let activePortalTab = null;
+const chatHistory = [];
 
 function setAuthMessage(msg) {
   if (authStatus) authStatus.textContent = msg;
@@ -269,6 +279,9 @@ function setLoggedInUI(user) {
       ? `Signed in as ${user.email || "client"}${displayName ? ` (${displayName})` : ""}`
       : "";
   }
+  if (chatStatus) {
+    chatStatus.textContent = signedIn ? "Signed-in context ready" : "Online";
+  }
   if (signedIn && activePortalTab === null) {
     togglePortalTab("upload", true);
   }
@@ -295,6 +308,88 @@ function isAllowedFile(file) {
 function sanitizeFileName(name) {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_");
 }
+
+function setChatDrawerOpen(open) {
+  if (!chatDrawer || !openChatBtn) return;
+  chatDrawer.classList.toggle("open", open);
+  chatDrawer.setAttribute("aria-hidden", String(!open));
+  openChatBtn.setAttribute("aria-expanded", String(open));
+  if (open) chatInput?.focus();
+}
+
+function appendChatMessage(text, role) {
+  if (!chatMessages) return null;
+  const el = document.createElement("div");
+  el.className = `chat-msg ${role}`;
+  el.textContent = text;
+  chatMessages.appendChild(el);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return el;
+}
+
+openChatBtn?.addEventListener("click", () => {
+  const isOpen = chatDrawer?.classList.contains("open");
+  setChatDrawerOpen(!isOpen);
+});
+
+closeChatBtn?.addEventListener("click", () => setChatDrawerOpen(false));
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && chatDrawer?.classList.contains("open")) {
+    setChatDrawerOpen(false);
+  }
+});
+
+chatForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const prompt = chatInput?.value.trim();
+  if (!prompt) return;
+
+  appendChatMessage(prompt, "user");
+  chatHistory.push({ role: "user", content: prompt });
+  chatInput.value = "";
+
+  const thinkingEl = appendChatMessage("Thinking...", "bot");
+  if (chatStatus) chatStatus.textContent = "Replying...";
+
+  try {
+    let token = null;
+    if (sb?.auth?.getSession) {
+      const { data } = await sb.auth.getSession();
+      token = data?.session?.access_token || null;
+    }
+
+    const res = await fetch(PORTAL_CHAT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${token || SUPABASE_PUBLISHABLE_KEY}`,
+      },
+      body: JSON.stringify({
+        prompt,
+        history: chatHistory.slice(-8),
+        page: window.location.pathname,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Request failed");
+
+    const reply = data.reply || "How can I help with your project?";
+    if (thinkingEl) thinkingEl.textContent = reply;
+    chatHistory.push({ role: "assistant", content: reply });
+    if (chatStatus) {
+      chatStatus.textContent = token ? "Signed-in context ready" : "Online";
+    }
+  } catch {
+    if (thinkingEl) {
+      thinkingEl.textContent =
+        "AI chat isn't connected yet—deploy the portal-chat Edge Function in Supabase.";
+    }
+    if (chatStatus) chatStatus.textContent = "Offline";
+  }
+});
 
 tabLogin?.addEventListener("click", () => switchAuthTab("login"));
 tabSignup?.addEventListener("click", () => switchAuthTab("signup"));

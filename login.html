@@ -25,6 +25,15 @@
           <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
           <a class="nav-link" href="/contact.html">Contact</a>
           <a class="lang-pill" href="/login.html" lang="es" title="Spanish version">ES</a>
+          <button
+            class="nav-chat-btn"
+            type="button"
+            id="open-chat-btn"
+            aria-controls="ai-chat-drawer"
+            aria-expanded="false"
+          >
+            Chat
+          </button>
         </nav>
       </div>
     </header>
@@ -200,6 +209,25 @@
         </div>
       </section>
     </main>
+
+    <aside id="ai-chat-drawer" class="chat-drawer" aria-hidden="true" aria-label="Portal AI Assistant">
+      <div class="chat-drawer-header">
+        <div>
+          <strong>Portal AI Assistant</strong>
+          <span id="chat-status" class="chat-status">Online</span>
+        </div>
+        <button type="button" id="close-chat-btn" class="chat-close-btn" aria-label="Close chat">&times;</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-msg bot">
+          Welcome! Ask about your uploaded documents, translation status, or project quotes.
+        </div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Ask about your files or quote..." autocomplete="off" required />
+        <button type="submit">Send</button>
+      </form>
+    </aside>
 
     <footer class="site-footer">
       <div class="container footer-center">
