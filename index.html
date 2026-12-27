@@ -11,6 +11,40 @@
     <link rel="stylesheet" href="/css/css.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="/js/main.js"></script>
+    <style>
+      .home-overlay-stage {
+        position: relative;
+        overflow: hidden;
+        padding: 3.5rem 0 4.5rem;
+      }
+      .home-overlay-stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(8, 13, 22, 0.72) 0%, rgba(8, 13, 22, 0.88) 100%),
+          url("/images-hero-flags-map.png") center top / cover no-repeat;
+        z-index: 0;
+      }
+      .home-overlay-content {
+        position: relative;
+        z-index: 1;
+      }
+      .home-overlay-stage .cards-overlap {
+        margin-top: 2.25rem;
+      }
+      .home-overlay-stage .card,
+      .home-overlay-stage .section-center-inner {
+        background: rgba(11, 16, 26, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .home-overlay-stage .section-center-inner {
+        margin-top: 2.25rem;
+        border-radius: 18px;
+        padding: 2rem;
+      }
+    </style>
   </head>
   <body>
     <header class="site-header">
@@ -39,84 +73,86 @@
     </header>
 
     <main class="hero-main">
-      <section class="hero">
-        <div class="container hero-center">
-          <div class="hero-center-inner">
-            <h1>Everything in one studio</h1>
-            <p class="muted">
-              Share your goals, page count, or timeline and get a clear scope and quote.
-            </p>
-            <a class="btn btn-primary" href="/contact.html?topic=other">Start a Project</a>
+      <section class="home-overlay-stage">
+        <div class="home-overlay-content">
+          <div class="container hero-center">
+            <div class="hero-center-inner">
+              <h1>Everything in one studio</h1>
+              <p class="muted">
+                Share your goals, page count, or timeline and get a clear scope and quote.
+              </p>
+              <a class="btn btn-primary" href="/contact.html?topic=other">Start a Project</a>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section class="section cards-overlap">
-        <div class="container cards-3">
-          <article class="card">
-            <div>
-              <h2>Web Development</h2>
-              <p class="muted">
-                <em>Do you need a professional website?</em> Clean, responsive websites for businesses
-                and professionals with English and Spanish multi-language options to attract more
-                customers.
-              </p>
-              <ul>
-                <li>Lead generation websites</li>
-                <li>E-commerce websites</li>
-                <li>Service booking websites</li>
-                <li>Portfolio websites</li>
-              </ul>
+          <div class="section cards-overlap">
+            <div class="container cards-3">
+              <article class="card">
+                <div>
+                  <h2>Web Development</h2>
+                  <p class="muted">
+                    <em>Do you need a professional website?</em> Clean, responsive websites for businesses
+                    and professionals with English and Spanish multi-language options to attract more
+                    customers.
+                  </p>
+                  <ul>
+                    <li>Lead generation websites</li>
+                    <li>E-commerce websites</li>
+                    <li>Service booking websites</li>
+                    <li>Portfolio websites</li>
+                  </ul>
+                </div>
+                <a class="card-link" href="/contact.html?topic=web">Quote for web services &rarr;</a>
+              </article>
+
+              <article class="card">
+                <div>
+                  <h2>English &amp; Spanish Document Translation</h2>
+                  <p class="muted">
+                    <em>Best price:</em> Current offer $26.99 per page.<br />
+                    <em>Processing time:</em> 5 to 24 hours.
+                  </p>
+                  <p class="muted">We translate English and Spanish documents, including:</p>
+                  <ul>
+                    <li>Civil &amp; vital records</li>
+                    <li>Identity &amp; travel documents</li>
+                    <li>Supporting evidence</li>
+                    <li>USCIS-compliant translations</li>
+                  </ul>
+                </div>
+                <a class="card-link" href="/translation.html">Translation details &amp; upload &rarr;</a>
+              </article>
+
+              <article class="card">
+                <div>
+                  <h2>App Services</h2>
+                  <p class="muted">
+                    Take your business to the next level. A dedicated mobile app is the best way to do
+                    it—making it easy for customers to buy directly from you and build a loyal
+                    clientele.
+                  </p>
+                  <ul>
+                    <li>Service &amp; booking apps</li>
+                    <li>E-commerce &amp; ordering apps</li>
+                    <li>On-demand apps</li>
+                    <li>Health &amp; fitness apps</li>
+                    <li>Utility &amp; AI companion apps</li>
+                  </ul>
+                </div>
+                <a class="card-link" href="/contact.html?topic=app">Quote for app services &rarr;</a>
+              </article>
             </div>
-            <a class="card-link" href="/contact.html?topic=web">Quote for web services &rarr;</a>
-          </article>
+          </div>
 
-          <article class="card">
-            <div>
-              <h2>English &amp; Spanish Document Translation</h2>
+          <div class="container">
+            <div class="section-center-inner">
+              <h2>Are you ready to launch your first website or app?</h2>
               <p class="muted">
-                <em>Best price:</em> Current offer $26.99 per page.<br />
-                <em>Processing time:</em> 5 to 24 hours.
+                Share your goals and ideas, and we&apos;ll build a custom site or app designed to bring
+                more customers to your business.
               </p>
-              <p class="muted">We translate English and Spanish documents, including:</p>
-              <ul>
-                <li>Civil &amp; vital records</li>
-                <li>Identity &amp; travel documents</li>
-                <li>Supporting evidence</li>
-                <li>USCIS-compliant translations</li>
-              </ul>
             </div>
-            <a class="card-link" href="/translation.html">Translation details &amp; upload &rarr;</a>
-          </article>
-
-          <article class="card">
-            <div>
-              <h2>App Services</h2>
-              <p class="muted">
-                Take your business to the next level. A dedicated mobile app is the best way to do
-                it—making it easy for customers to buy directly from you and build a loyal
-                clientele.
-              </p>
-              <ul>
-                <li>Service &amp; booking apps</li>
-                <li>E-commerce &amp; ordering apps</li>
-                <li>On-demand apps</li>
-                <li>Health &amp; fitness apps</li>
-                <li>Utility &amp; AI companion apps</li>
-              </ul>
-            </div>
-            <a class="card-link" href="/contact.html?topic=app">Quote for app services &rarr;</a>
-          </article>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="container section-center-inner">
-          <h2>Are you ready to launch your first website or app?</h2>
-          <p class="muted">
-            Share your goals and ideas, and we&apos;ll build a custom site or app designed to bring
-            more customers to your business.
-          </p>
+          </div>
         </div>
       </section>
     </main>
