@@ -130,10 +130,6 @@
 
               <div id="signup-panel" hidden>
                 <h1>Create Client Account</h1>
-                <p class="muted">
-                  Encrypted in transit (HTTPS) with private bucket storage. Uploaded files and chat
-                  logs are retained for up to <strong>90 days</strong>.
-                </p>
 
                 <form class="stack" id="signup-form">
                   <label for="signup-name">
@@ -210,8 +206,8 @@
                   <label class="consent-label" for="signup-consent">
                     <input id="signup-consent" name="consent" type="checkbox" required />
                     <span>
-                      I agree to the <a href="#terms">Terms of Service</a> and
-                      <a href="#privacy">Privacy Policy</a>, including the
+                      I agree to the <a href="#terms" data-open-details="terms-details">Terms of Service</a> and
+                      <a href="#privacy" data-open-details="privacy-details">Privacy Policy</a>, including the
                       <strong>90-day retention policy</strong>, and consent to my files being
                       processed for translation.
                     </span>
@@ -309,10 +305,12 @@
             </div>
           </div>
 
-          <div class="card" style="margin-top: 1.25rem; gap: 1rem;">
-            <div id="privacy">
-              <h2 style="margin: 0 0 0.35rem;">Privacy Policy &amp; 90-Day Retention</h2>
-              <p class="muted" style="margin: 0;">
+          <div class="card" style="margin-top: 1.25rem; gap: 0.75rem;">
+            <details id="privacy-details">
+              <summary id="privacy" style="cursor: pointer; font-weight: 700; font-size: 1.05rem;">
+                Privacy Policy &amp; 90-Day Retention
+              </summary>
+              <p class="muted" style="margin: 0.65rem 0 0;">
                 We collect your account email, display name, support messages, and uploaded files solely
                 to provide translation and portal services. Uploaded documents in our private storage
                 bucket (<code>translation-docs</code>) and support chat logs (<code>chat_messages</code>)
@@ -321,15 +319,18 @@
                 maintenance schedule. Request earlier deletion anytime at
                 <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>.
               </p>
-            </div>
-            <div id="terms">
-              <h2 style="margin: 0 0 0.35rem;">Terms of Service</h2>
-              <p class="muted" style="margin: 0;">
+            </details>
+
+            <details id="terms-details">
+              <summary id="terms" style="cursor: pointer; font-weight: 700; font-size: 1.05rem;">
+                Terms of Service
+              </summary>
+              <p class="muted" style="margin: 0.65rem 0 0;">
                 Translation &amp; Web Studio provides English–Spanish document translation, web
                 development, and app services. You confirm you have the legal right to submit uploaded
                 files, and delivery timelines are estimates until confirmed.
               </p>
-            </div>
+            </details>
           </div>
         </div>
       </section>
@@ -362,11 +363,24 @@
           <a href="/translation.html">Translation</a> &bull;
           <a href="/login.html">Client Portal</a> &bull;
           <a href="/contact.html">Contact</a> &bull;
-          <a href="#privacy">Privacy (90-Day Retention)</a> &bull;
-          <a href="#terms">Terms</a> &bull;
+          <a href="#privacy" data-open-details="privacy-details">Privacy (90-Day Retention)</a> &bull;
+          <a href="#terms" data-open-details="terms-details">Terms</a> &bull;
           <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
         </span>
       </div>
     </footer>
+
+    <script>
+      document.querySelectorAll("[data-open-details]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const targetId = link.getAttribute("data-open-details");
+          const detailsEl = targetId ? document.getElementById(targetId) : null;
+          if (!detailsEl) return;
+          event.preventDefault();
+          detailsEl.open = true;
+          detailsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    </script>
   </body>
 </html>
