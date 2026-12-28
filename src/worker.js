@@ -14,9 +14,16 @@ export default {
 
 // POST /api/create-checkout-session
 async function handleCreateCheckout(request, env) {
-  const { type, quantity, projectId } = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
 
+  const { type, orderId, projectId } = body || {};
   const origin = new URL(request.url).origin;
+
   const params = new URLSearchParams({
     mode: "payment",
     success_url: `${origin}/login.html?payment=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -26,10 +33,72 @@ async function handleCreateCheckout(request, env) {
   });
 
   if (type === "translation") {
-    // Fixed-price English & Spanish Document Translation ($26.99/page)
-    const pages = Math.max(1, parseInt(quantity, 10) || 1);
+    if (!orderId) {
+      return Response.json({ error: "Missing orderId" }, { status: 400 });
+    }
+
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.STRIPE_SECRET_KEY) {
+      return Response.json({ error: "Server payment configuration is incomplete" }, { status: 500 });
+    }
+
+    // Verify the caller's Supabase access token so users can only pay for their own orders
+    const authHeader = request.headers.get("Authorization") || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!token) {
+      return Response.json({ error: "Authentication required" }, { status: 401 });
+    }
+
+    const userRes = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!userRes.ok) {
+      return Response.json({ error: "Invalid or expired session" }, { status: 401 });
+    }
+    const authUser = await userRes.json();
+    if (!authUser?.id) {
+      return Response.json({ error: "Could not verify user" }, { status: 401 });
+    }
+
+    // Look up the verified order and page count from Supabase
+    const orderRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(authUser.id)}&select=id,file_name,pages,status`,
+      {
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        },
+      }
+    );
+
+    if (!orderRes.ok) {
+      return Response.json({ error: "Failed to verify order" }, { status: 502 });
+    }
+
+    const rows = await orderRes.json();
+    const order = Array.isArray(rows) ? rows[0] : null;
+
+    if (!order) {
+      return Response.json({ error: "Order not found" }, { status: 404 });
+    }
+    if (order.status !== "awaiting_payment") {
+      return Response.json({ error: "Order is not ready for payment yet" }, { status: 400 });
+    }
+
+    const pages = Number.parseInt(order.pages, 10);
+    if (!Number.isFinite(pages) || pages < 1) {
+      return Response.json({ error: "Confirmed page count is missing" }, { status: 400 });
+    }
+
     params.set("line_items[0][price]", "price_1UrjNwL9P4HGtXnbkFw7OIjM");
     params.set("line_items[0][quantity]", String(pages));
+    params.set("metadata[order_id]", String(order.id));
+    params.set("metadata[user_id]", String(authUser.id));
+    if (authUser.email) {
+      params.set("customer_email", authUser.email);
+    }
   } else if (type === "custom") {
     // Look up the approved quote on the server (KV / D1) so clients can't edit the price
     const project = await getProjectById(env, projectId);
