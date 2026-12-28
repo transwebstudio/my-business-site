@@ -48,9 +48,12 @@ async function handleCreateCheckout(request, env) {
       return Response.json({ error: "Authentication required" }, { status: 401 });
     }
 
+    const serviceKey = String(env.SUPABASE_SERVICE_ROLE_KEY).trim();
+    const isJwtKey = serviceKey.startsWith("eyJ");
+
     const userRes = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
       headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+        apikey: serviceKey,
         Authorization: `Bearer ${token}`,
       },
     });
@@ -62,19 +65,32 @@ async function handleCreateCheckout(request, env) {
       return Response.json({ error: "Could not verify user" }, { status: 401 });
     }
 
-    // Look up the verified order and page count from Supabase
+    // Look up the verified order and page count from Supabase.
+    // Note: Supabase's newer sb_secret_* keys are not JWTs, so only attach Authorization: Bearer
+    // when using a legacy JWT service_role key; otherwise send apikey only.
+    const supabaseHeaders = {
+      apikey: serviceKey,
+      Accept: "application/json",
+    };
+    if (isJwtKey) {
+      supabaseHeaders.Authorization = `Bearer ${serviceKey}`;
+    }
+
     const orderRes = await fetch(
       `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(authUser.id)}&select=id,file_name,pages,status`,
-      {
-        headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-        },
-      }
+      { headers: supabaseHeaders }
     );
 
     if (!orderRes.ok) {
-      return Response.json({ error: "Failed to verify order" }, { status: 502 });
+      const details = await orderRes.text().catch(() => "");
+      return Response.json(
+        {
+          error: "Failed to verify order",
+          supabaseStatus: orderRes.status,
+          details,
+        },
+        { status: 502 }
+      );
     }
 
     const rows = await orderRes.json();
