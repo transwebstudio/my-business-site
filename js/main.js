@@ -696,7 +696,7 @@ async function initSession() {
       details,
     ].join("\n");
 
-    window.location.href = `mailto:transwebstudio@gmail.com?subject=${encodeURIComponent(
+    window.location.href = `mailto:contact@transwebstudio.com?subject=${encodeURIComponent(
       `${subject} Inquiry —${name || "Client"}`
     )}&body=${encodeURIComponent(body)}`;
   });
