@@ -306,6 +306,8 @@
                 <button class="btn btn-secondary" type="button" id="logout-btn">Log Out</button>
               </div>
 
+              <p id="payment-banner" class="muted status-msg" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
+
               <div class="auth-tabs" role="tablist" aria-label="Portal Sections" style="margin-top: 1.15rem; flex-wrap: wrap;">
                 <button class="btn btn-primary" type="button" id="portal-tab-upload" aria-selected="true">
                   Upload a New Document
@@ -315,6 +317,9 @@
                 </button>
                 <button class="btn btn-secondary" type="button" id="portal-tab-status" aria-selected="false">
                   Status of Document
+                </button>
+                <button class="btn btn-secondary" type="button" id="portal-tab-pay" aria-selected="false">
+                  Pay &amp; Checkout
                 </button>
               </div>
 
@@ -378,6 +383,46 @@
                 </p>
                 <ul id="status-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
                 <p id="status-empty" class="muted" style="margin: 0.5rem 0 0;"></p>
+              </div>
+
+              <div id="portal-view-pay" hidden>
+                <div class="stack" style="gap: 1rem;">
+                  <div style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: rgba(14, 22, 36, 0.72);">
+                    <h3 style="margin: 0 0 0.35rem;">English &amp; Spanish Document Translation</h3>
+                    <p class="muted" style="margin: 0 0 0.85rem;">
+                      Fixed rate of <strong>$26.99 per page</strong> (applicable tax calculated at Stripe checkout).
+                    </p>
+                    <form id="translation-checkout-form" class="stack" style="gap: 0.75rem;">
+                      <label for="translation-pages">
+                        Number of Pages
+                        <input
+                          id="translation-pages"
+                          name="pages"
+                          type="number"
+                          min="1"
+                          step="1"
+                          value="1"
+                          required
+                        />
+                      </label>
+                      <p class="muted" id="translation-total-preview" style="margin: 0;">
+                        Estimated subtotal: <strong>$26.99 USD</strong> (before tax)
+                      </p>
+                      <button class="btn btn-primary" type="submit" id="pay-translation-btn">
+                        Pay for Translation with Stripe
+                      </button>
+                    </form>
+                    <p id="checkout-status" class="muted status-msg" role="status" aria-live="polite" style="margin: 0.65rem 0 0;"></p>
+                  </div>
+
+                  <div style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: rgba(14, 22, 36, 0.72);">
+                    <h3 style="margin: 0 0 0.35rem;">Custom Website &amp; App Quotes</h3>
+                    <p class="muted" style="margin: 0;">
+                      Custom website and app projects are priced per scope. Once your quote is approved,
+                      you can pay it right here or message us in the portal chat to request a quote.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -3,6 +3,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR
 const STORAGE_BUCKET = "translation-docs";
 const DONE_PREFIX = "done-";
 const CHAT_SESSION_KEY = "tws_chat_session_id";
+const TRANSLATION_PRICE_PER_PAGE = 26.99;
 const MAX_BYTES = 25 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
   "application/pdf",
@@ -28,18 +29,27 @@ const loginPanel = document.querySelector("#login-panel");
 const signupPanel = document.querySelector("#signup-panel");
 const uploadPanel = document.querySelector("#upload-panel");
 const loggedInUserEl = document.querySelector("#logged-in-user");
+const paymentBanner = document.querySelector("#payment-banner");
 
 const portalTabUpload = document.querySelector("#portal-tab-upload");
 const portalTabHistory = document.querySelector("#portal-tab-history");
 const portalTabStatus = document.querySelector("#portal-tab-status");
+const portalTabPay = document.querySelector("#portal-tab-pay");
 const portalViewUpload = document.querySelector("#portal-view-upload");
 const portalViewHistory = document.querySelector("#portal-view-history");
 const portalViewStatus = document.querySelector("#portal-view-status");
+const portalViewPay = document.querySelector("#portal-view-pay");
 const refreshFilesBtn = document.querySelector("#refresh-files-btn");
 const uploadedFilesList = document.querySelector("#uploaded-files-list");
 const historyStatus = document.querySelector("#history-status");
 const statusList = document.querySelector("#status-list");
 const statusEmpty = document.querySelector("#status-empty");
+
+const translationCheckoutForm = document.querySelector("#translation-checkout-form");
+const translationPagesInput = document.querySelector("#translation-pages");
+const translationTotalPreview = document.querySelector("#translation-total-preview");
+const payTranslationBtn = document.querySelector("#pay-translation-btn");
+const checkoutStatus = document.querySelector("#checkout-status");
 
 const loginForm = document.querySelector("#login-form");
 const loginSubmitBtn = document.querySelector("#login-submit-btn");
@@ -160,6 +170,44 @@ function setProfileMessage(msg, tone = "neutral") {
   setStatusStyle(profileStatus, tone);
 }
 
+function setCheckoutMessage(msg, tone = "neutral") {
+  if (!checkoutStatus) return;
+  checkoutStatus.textContent = msg;
+  setStatusStyle(checkoutStatus, tone);
+}
+
+function updateTranslationTotalPreview() {
+  if (!translationPagesInput || !translationTotalPreview) return;
+  const pages = Math.max(1, parseInt(translationPagesInput.value, 10) || 1);
+  const total = (pages * TRANSLATION_PRICE_PER_PAGE).toFixed(2);
+  translationTotalPreview.innerHTML = `Estimated subtotal: <strong>$${total} USD</strong> (before tax)`;
+}
+
+async function startStripeCheckout(payload) {
+  setCheckoutMessage("Redirecting to secure Stripe checkout...");
+  if (payTranslationBtn) payTranslationBtn.disabled = true;
+
+  try {
+    const res = await fetch("/api/create-checkout-session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      setCheckoutMessage(data.error || "Could not start checkout. Please try again.", "error");
+      if (payTranslationBtn) payTranslationBtn.disabled = false;
+      return;
+    }
+
+    window.location.href = data.url;
+  } catch (err) {
+    setCheckoutMessage("Network error starting checkout. Please try again.", "error");
+    if (payTranslationBtn) payTranslationBtn.disabled = false;
+  }
+}
+
 function setResetFormOpen(isOpen) {
   if (!resetPasswordForm) return;
   resetPasswordForm.hidden = !isOpen;
@@ -199,6 +247,7 @@ function togglePortalTab(tab, forceOpen = false) {
   const isUpload = nextTab === "upload";
   const isHistory = nextTab === "history";
   const isStatus = nextTab === "status";
+  const isPay = nextTab === "pay";
 
   if (portalViewUpload) {
     portalViewUpload.hidden = !isUpload;
@@ -212,11 +261,16 @@ function togglePortalTab(tab, forceOpen = false) {
     portalViewStatus.hidden = !isStatus;
     portalViewStatus.classList.toggle("portal-dropdown", isStatus);
   }
+  if (portalViewPay) {
+    portalViewPay.hidden = !isPay;
+    portalViewPay.classList.toggle("portal-dropdown", isPay);
+  }
 
   const map = [
     [portalTabUpload, isUpload],
     [portalTabHistory, isHistory],
     [portalTabStatus, isStatus],
+    [portalTabPay, isPay],
   ];
   for (const [btn, active] of map) {
     btn?.setAttribute("aria-selected", String(active));
@@ -394,6 +448,7 @@ async function handleLogout() {
   activePortalTab = null;
   setUploadMessage("");
   setProfileMessage("");
+  setCheckoutMessage("");
   setLoggedInUI(null);
   switchAuthTab("login");
   setAuthMessage("Signed out.", "ok");
@@ -516,8 +571,16 @@ tabSignup?.addEventListener("click", () => switchAuthTab("signup"));
 portalTabUpload?.addEventListener("click", () => togglePortalTab("upload"));
 portalTabHistory?.addEventListener("click", () => togglePortalTab("history"));
 portalTabStatus?.addEventListener("click", () => togglePortalTab("status"));
+portalTabPay?.addEventListener("click", () => togglePortalTab("pay"));
 refreshFilesBtn?.addEventListener("click", () => {
   if (currentUser) loadUserDocuments(currentUser.id);
+});
+
+translationPagesInput?.addEventListener("input", updateTranslationTotalPreview);
+translationCheckoutForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const pages = Math.max(1, parseInt(translationPagesInput?.value, 10) || 1);
+  startStripeCheckout({ type: "translation", quantity: pages });
 });
 
 loginForm?.addEventListener("submit", async (e) => {
@@ -667,6 +730,19 @@ async function initSession() {
   } else {
     setResetFormOpen(false);
   }
+
+  if (paymentBanner) {
+    const paymentState = params.get("payment");
+    if (paymentState === "success") {
+      paymentBanner.textContent = "Payment received! Thank you — your order is now confirmed.";
+      setStatusStyle(paymentBanner, "ok");
+    } else if (paymentState === "cancelled") {
+      paymentBanner.textContent = "Checkout was cancelled. You can complete payment anytime under Pay & Checkout.";
+      setStatusStyle(paymentBanner, "error");
+    }
+  }
+
+  updateTranslationTotalPreview();
 
   if (!sb) return;
   const {
