@@ -206,10 +206,11 @@
                   <label class="consent-label" for="signup-consent">
                     <input id="signup-consent" name="consent" type="checkbox" required />
                     <span>
-                      I agree to the <a href="#terms" data-open-details="terms-details">Terms of Service</a> and
-                      <a href="#privacy" data-open-details="privacy-details">Privacy Policy</a>, including the
-                      <strong>90-day retention policy</strong>, and consent to my files being
-                      processed for translation.
+                      I agree to the
+                      <a href="#terms" data-open-details="terms-details">Terms of Service</a> and
+                      <a href="#privacy" data-open-details="privacy-details">Privacy Policy</a>,
+                      including the <strong>90-day retention policy</strong>, and consent to my
+                      files being processed for translation.
                     </span>
                   </label>
 
@@ -217,6 +218,71 @@
                     Create Account
                   </button>
                 </form>
+
+                <div class="portal-dropdown" style="display: grid; gap: 0.75rem;">
+                  <details id="privacy-details">
+                    <summary id="privacy" style="cursor: pointer; font-weight: 700; font-size: 1rem;">
+                      Privacy Policy &amp; 90-Day Retention
+                    </summary>
+                    <p class="muted" style="margin: 0.65rem 0 0;">
+                      We collect your account email, display name, support messages, and uploaded
+                      files solely to provide translation and portal services. Uploaded documents in
+                      our private storage bucket (<code>translation-docs</code>) and support chat logs
+                      (<code>chat_messages</code>) are retained for up to <strong>90 days</strong>
+                      after upload or project completion, after which they are scheduled for deletion.
+                      Automated backups/logs may roll off on their own maintenance schedule. Request
+                      earlier deletion anytime at
+                      <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>.
+                    </p>
+                  </details>
+
+                  <details id="terms-details">
+                    <summary id="terms" style="cursor: pointer; font-weight: 700; font-size: 1rem;">
+                      Terms of Service
+                    </summary>
+                    <div class="muted" style="margin-top: 0.65rem; display: grid; gap: 0.5rem;">
+                      <p style="margin: 0;">
+                        <strong>1. Services &amp; Estimates:</strong> Translation &amp; Web Studio
+                        provides written English–Spanish document translation, website development, and
+                        app services. Quotes and delivery timelines are estimates until confirmed in
+                        writing.
+                      </p>
+                      <p style="margin: 0;">
+                        <strong>2. Client Responsibilities:</strong> You confirm you have the legal
+                        right to submit uploaded files, provide legible source materials, and review
+                        deliverables for names, dates, and reference numbers.
+                      </p>
+                      <p style="margin: 0;">
+                        <strong>3. Payments, Cancellations &amp; Refunds:</strong> Deposits or
+                        invoices are due per project agreement. Completed translations, delivered
+                        files, and published web/app work are non-refundable. Cancellations before
+                        completion are prorated minus completed work and non-recoverable third-party
+                        costs.
+                      </p>
+                      <p style="margin: 0;">
+                        <strong>4. Revisions &amp; Scope Changes:</strong> Requests outside the
+                        original brief, rush turnaround, or added pages/features may require a
+                        revised quote.
+                      </p>
+                      <p style="margin: 0;">
+                        <strong>5. Retention &amp; Acceptable Use:</strong> Do not upload unlawful,
+                        infringing, or malware-infected files. Uploaded files and chat logs follow our
+                        90-day retention policy unless earlier deletion is requested at
+                        <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>.
+                      </p>
+                      <p style="margin: 0;">
+                        <strong>6. Limitation of Liability:</strong> Services are provided "as is" to
+                        the extent permitted by law, and third-party acceptance is not guaranteed
+                        unless explicitly agreed. Total liability is limited to fees paid for the
+                        affected order.
+                      </p>
+                      <p style="margin: 0;">
+                        <strong>7. Governing Law:</strong> Governed by the laws of the State of
+                        Illinois, without regard to conflict-of-law rules.
+                      </p>
+                    </div>
+                  </details>
+                </div>
               </div>
             </div>
 
@@ -304,34 +370,6 @@
               </div>
             </div>
           </div>
-
-          <div class="card" style="margin-top: 1.25rem; gap: 0.75rem;">
-            <details id="privacy-details">
-              <summary id="privacy" style="cursor: pointer; font-weight: 700; font-size: 1.05rem;">
-                Privacy Policy &amp; 90-Day Retention
-              </summary>
-              <p class="muted" style="margin: 0.65rem 0 0;">
-                We collect your account email, display name, support messages, and uploaded files solely
-                to provide translation and portal services. Uploaded documents in our private storage
-                bucket (<code>translation-docs</code>) and support chat logs (<code>chat_messages</code>)
-                are retained for up to <strong>90 days</strong> after upload or project completion, after
-                which they are scheduled for deletion. Automated backups/logs may roll off on their own
-                maintenance schedule. Request earlier deletion anytime at
-                <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>.
-              </p>
-            </details>
-
-            <details id="terms-details">
-              <summary id="terms" style="cursor: pointer; font-weight: 700; font-size: 1.05rem;">
-                Terms of Service
-              </summary>
-              <p class="muted" style="margin: 0.65rem 0 0;">
-                Translation &amp; Web Studio provides English–Spanish document translation, web
-                development, and app services. You confirm you have the legal right to submit uploaded
-                files, and delivery timelines are estimates until confirmed.
-              </p>
-            </details>
-          </div>
         </div>
       </section>
     </main>
@@ -363,8 +401,6 @@
           <a href="/translation.html">Translation</a> &bull;
           <a href="/login.html">Client Portal</a> &bull;
           <a href="/contact.html">Contact</a> &bull;
-          <a href="#privacy" data-open-details="privacy-details">Privacy (90-Day Retention)</a> &bull;
-          <a href="#terms" data-open-details="terms-details">Terms</a> &bull;
           <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
         </span>
       </div>
