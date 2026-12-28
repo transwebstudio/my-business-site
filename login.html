@@ -388,30 +388,14 @@
               <div id="portal-view-pay" hidden>
                 <div class="stack" style="gap: 1rem;">
                   <div style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: rgba(14, 22, 36, 0.72);">
-                    <h3 style="margin: 0 0 0.35rem;">English &amp; Spanish Document Translation</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                      <h3 style="margin: 0;">Translation Orders Ready for Checkout</h3>
+                      <button class="btn btn-secondary" type="button" id="refresh-orders-btn">Refresh</button>
+                    </div>
                     <p class="muted" style="margin: 0 0 0.85rem;">
-                      Fixed rate of <strong>$26.99 per page</strong> (applicable tax calculated at Stripe checkout).
+                      Fixed rate of <strong>$26.99 per page</strong> (tax calculated at Stripe checkout). Once we verify your uploaded document's page count, a <strong>Pay with Stripe</strong> button will appear below.
                     </p>
-                    <form id="translation-checkout-form" class="stack" style="gap: 0.75rem;">
-                      <label for="translation-pages">
-                        Number of Pages
-                        <input
-                          id="translation-pages"
-                          name="pages"
-                          type="number"
-                          min="1"
-                          step="1"
-                          value="1"
-                          required
-                        />
-                      </label>
-                      <p class="muted" id="translation-total-preview" style="margin: 0;">
-                        Estimated subtotal: <strong>$26.99 USD</strong> (before tax)
-                      </p>
-                      <button class="btn btn-primary" type="submit" id="pay-translation-btn">
-                        Pay for Translation with Stripe
-                      </button>
-                    </form>
+                    <ul id="orders-pay-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
                     <p id="checkout-status" class="muted status-msg" role="status" aria-live="polite" style="margin: 0.65rem 0 0;"></p>
                   </div>
 

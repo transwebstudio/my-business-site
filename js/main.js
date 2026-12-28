@@ -40,15 +40,13 @@ const portalViewHistory = document.querySelector("#portal-view-history");
 const portalViewStatus = document.querySelector("#portal-view-status");
 const portalViewPay = document.querySelector("#portal-view-pay");
 const refreshFilesBtn = document.querySelector("#refresh-files-btn");
+const refreshOrdersBtn = document.querySelector("#refresh-orders-btn");
 const uploadedFilesList = document.querySelector("#uploaded-files-list");
 const historyStatus = document.querySelector("#history-status");
 const statusList = document.querySelector("#status-list");
 const statusEmpty = document.querySelector("#status-empty");
 
-const translationCheckoutForm = document.querySelector("#translation-checkout-form");
-const translationPagesInput = document.querySelector("#translation-pages");
-const translationTotalPreview = document.querySelector("#translation-total-preview");
-const payTranslationBtn = document.querySelector("#pay-translation-btn");
+const ordersPayList = document.querySelector("#orders-pay-list");
 const checkoutStatus = document.querySelector("#checkout-status");
 
 const loginForm = document.querySelector("#login-form");
@@ -176,35 +174,114 @@ function setCheckoutMessage(msg, tone = "neutral") {
   setStatusStyle(checkoutStatus, tone);
 }
 
-function updateTranslationTotalPreview() {
-  if (!translationPagesInput || !translationTotalPreview) return;
-  const pages = Math.max(1, parseInt(translationPagesInput.value, 10) || 1);
-  const total = (pages * TRANSLATION_PRICE_PER_PAGE).toFixed(2);
-  translationTotalPreview.innerHTML = `Estimated subtotal: <strong>$${total} USD</strong> (before tax)`;
-}
+async function startStripeCheckout(orderId, triggerBtn = null) {
+  if (!sb) return setCheckoutMessage("Supabase SDK failed to load.", "error");
 
-async function startStripeCheckout(payload) {
+  const {
+    data: { session },
+  } = await sb.auth.getSession();
+  const accessToken = session?.access_token;
+  if (!accessToken) {
+    return setCheckoutMessage("Please sign in again before checking out.", "error");
+  }
+
   setCheckoutMessage("Redirecting to secure Stripe checkout...");
-  if (payTranslationBtn) payTranslationBtn.disabled = true;
+  if (triggerBtn) triggerBtn.disabled = true;
 
   try {
     const res = await fetch("/api/create-checkout-session", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ type: "translation", orderId }),
     });
 
     const data = await res.json();
     if (!res.ok || !data.url) {
       setCheckoutMessage(data.error || "Could not start checkout. Please try again.", "error");
-      if (payTranslationBtn) payTranslationBtn.disabled = false;
+      if (triggerBtn) triggerBtn.disabled = false;
       return;
     }
 
     window.location.href = data.url;
   } catch (err) {
     setCheckoutMessage("Network error starting checkout. Please try again.", "error");
-    if (payTranslationBtn) payTranslationBtn.disabled = false;
+    if (triggerBtn) triggerBtn.disabled = false;
+  }
+}
+
+async function loadDocumentOrders(userId) {
+  if (!sb || !userId || !ordersPayList) return;
+  setCheckoutMessage("Loading orders...");
+  ordersPayList.innerHTML = "";
+
+  const { data, error } = await sb
+    .from("document_orders")
+    .select("id, file_name, pages, status, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    setCheckoutMessage(`Could not load orders: ${error.message}`, "error");
+    return;
+  }
+
+  const orders = Array.isArray(data) ? data : [];
+  if (!orders.length) {
+    setCheckoutMessage("No document orders yet. Upload a document first for review.");
+    return;
+  }
+
+  setCheckoutMessage("");
+
+  for (const order of orders) {
+    const li = document.createElement("li");
+    li.style.cssText =
+      "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; background: rgba(9, 13, 22, 0.72);";
+
+    const pages = Number(order.pages) || 0;
+    const total = pages > 0 ? (pages * TRANSLATION_PRICE_PER_PAGE).toFixed(2) : null;
+    const status = String(order.status || "pending_review");
+
+    const info = document.createElement("div");
+    let detailText = "Pending page-count review";
+    if (status === "awaiting_payment" && total) {
+      detailText = `${pages} page(s) — $${total} USD (before tax)`;
+    } else if (status === "paid") {
+      detailText = pages > 0 ? `Paid (${pages} page(s))` : "Paid";
+    } else if (status === "completed") {
+      detailText = "Completed";
+    }
+
+    info.innerHTML = `<strong>${escapeHtml(order.file_name)}</strong><div class="muted" style="font-size: 0.85rem;">${escapeHtml(detailText)}</div>`;
+    li.appendChild(info);
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;";
+
+    if (status === "awaiting_payment" && pages > 0) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary";
+      btn.textContent = "Pay with Stripe";
+      btn.addEventListener("click", () => startStripeCheckout(order.id, btn));
+      actions.appendChild(btn);
+    } else {
+      const badge = document.createElement("span");
+      badge.className = `status-badge ${status === "paid" || status === "completed" ? "status-done" : "status-queue"}`;
+      badge.textContent =
+        status === "paid"
+          ? "Paid"
+          : status === "completed"
+          ? "Completed"
+          : "Pending Review";
+      actions.appendChild(badge);
+    }
+
+    li.appendChild(actions);
+    ordersPayList.appendChild(li);
   }
 }
 
@@ -281,6 +358,9 @@ function togglePortalTab(tab, forceOpen = false) {
 
   if ((isHistory || isStatus) && currentUser) {
     loadUserDocuments(currentUser.id);
+  }
+  if (isPay && currentUser) {
+    loadDocumentOrders(currentUser.id);
   }
 }
 
@@ -445,6 +525,7 @@ function setLoggedInUI(user) {
 async function handleLogout() {
   if (sb) await sb.auth.signOut().catch(() => {});
   if (fileList) fileList.innerHTML = "";
+  if (ordersPayList) ordersPayList.innerHTML = "";
   activePortalTab = null;
   setUploadMessage("");
   setProfileMessage("");
@@ -559,237 +640,4 @@ chatForm?.addEventListener("submit", async (e) => {
   }
 
   if (data) {
-    renderedMessageIds.add(data.id);
-    appendChatMessage(data.message, "user");
-  }
-  if (chatStatus) chatStatus.textContent = "Message sent — we'll reply shortly";
-});
-
-tabLogin?.addEventListener("click", () => switchAuthTab("login"));
-tabSignup?.addEventListener("click", () => switchAuthTab("signup"));
-
-portalTabUpload?.addEventListener("click", () => togglePortalTab("upload"));
-portalTabHistory?.addEventListener("click", () => togglePortalTab("history"));
-portalTabStatus?.addEventListener("click", () => togglePortalTab("status"));
-portalTabPay?.addEventListener("click", () => togglePortalTab("pay"));
-refreshFilesBtn?.addEventListener("click", () => {
-  if (currentUser) loadUserDocuments(currentUser.id);
-});
-
-translationPagesInput?.addEventListener("input", updateTranslationTotalPreview);
-translationCheckoutForm?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const pages = Math.max(1, parseInt(translationPagesInput?.value, 10) || 1);
-  startStripeCheckout({ type: "translation", quantity: pages });
-});
-
-loginForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
-
-  const email = document.querySelector("#login-email")?.value?.trim() || "";
-  const password = document.querySelector("#login-password")?.value || "";
-
-  if (loginSubmitBtn) loginSubmitBtn.disabled = true;
-  setAuthMessage("Signing in...");
-
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (loginSubmitBtn) loginSubmitBtn.disabled = false;
-  if (error) return setAuthMessage(error.message, "error");
-
-  setLoggedInUI(data.user);
-  setAuthMessage(`Signed in as ${data.user?.email || email}.`, "ok");
-});
-
-signupForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
-
-  const name = document.querySelector("#signup-name")?.value?.trim() || "";
-  const email = document.querySelector("#signup-email")?.value?.trim() || "";
-  const password = document.querySelector("#signup-password")?.value || "";
-  const confirm = document.querySelector("#signup-password-confirm")?.value || "";
-  const consent = Boolean(document.querySelector("#signup-consent")?.checked);
-
-  if (password.length < 8) {
-    return setAuthMessage("Password must be at least 8 characters.", "error");
-  }
-  if (password !== confirm) {
-    return setAuthMessage("Passwords do not match.", "error");
-  }
-  if (!consent) {
-    return setAuthMessage("Please accept the Terms of Service and Privacy Policy.", "error");
-  }
-
-  if (signupSubmitBtn) signupSubmitBtn.disabled = true;
-  setAuthMessage("Creating account...");
-
-  const { data, error } = await sb.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { full_name: name },
-      emailRedirectTo: `${window.location.origin}/login.html`,
-    },
-  });
-
-  if (signupSubmitBtn) signupSubmitBtn.disabled = false;
-  if (error) return setAuthMessage(error.message, "error");
-
-  if (data.session) {
-    setLoggedInUI(data.user);
-    setAuthMessage(`Account created for ${data.user?.email || email}.`, "ok");
-  } else {
-    setAuthMessage("Check your email to confirm your account before logging in.", "ok");
-  }
-});
-
-profileForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!sb) return setProfileMessage("Supabase SDK failed to load.", "error");
-
-  const fullName = profileNameInput?.value?.trim() || "";
-  setProfileMessage("Saving name...");
-
-  const { data, error } = await sb.auth.updateUser({
-    data: { full_name: fullName },
-  });
-  if (error) return setProfileMessage(`Could not update name: ${error.message}`, "error");
-
-  setLoggedInUI(data.user);
-  setProfileMessage("Display name updated.", "ok");
-});
-
-logoutBtn?.addEventListener("click", handleLogout);
-navLogoutBtn?.addEventListener("click", handleLogout);
-
-fileInput?.addEventListener("change", () => {
-  if (!fileList) return;
-  fileList.innerHTML = "";
-
-  for (const file of Array.from(fileInput.files || [])) {
-    const li = document.createElement("li");
-    const sizeOk = file.size <= MAX_BYTES;
-    const typeOk = isAllowedFile(file);
-    const kb = Math.max(1, Math.round(file.size / 1024));
-    const flag = !sizeOk
-      ? " — too large"
-      : !typeOk
-      ? " — unsupported type"
-      : "";
-    li.textContent = `${file.name} (${kb} KB)${flag}`;
-    fileList.appendChild(li);
-  }
-});
-
-uploadForm?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!sb) return setUploadMessage("Supabase SDK failed to load.", "error");
-
-  const {
-    data: { user },
-  } = await sb.auth.getUser();
-  if (!user) return setUploadMessage("Please log in before uploading.", "error");
-
-  const files = Array.from(fileInput?.files || []);
-  if (!files.length) return setUploadMessage("Select at least one file.", "error");
-
-  for (const file of files) {
-    if (file.size > MAX_BYTES) {
-      return setUploadMessage(`${file.name} exceeds the 25 MB limit.`, "error");
-    }
-    if (!isAllowedFile(file)) {
-      return setUploadMessage(`${file.name} is an unsupported file type.`, "error");
-    }
-  }
-
-  if (uploadSubmitBtn) uploadSubmitBtn.disabled = true;
-  setUploadMessage("Uploading files...");
-
-  for (const file of files) {
-    const objectPath = `${user.id}/${Date.now()}-${sanitizeFileName(file.name)}`;
-    const { error } = await sb.storage
-      .from(STORAGE_BUCKET)
-      .upload(objectPath, file, { upsert: false });
-
-    if (error) {
-      if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
-      return setUploadMessage(`Upload failed: ${error.message}`, "error");
-    }
-  }
-
-  if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
-  setUploadMessage(`Uploaded ${files.length} file(s) securely.`, "ok");
-  await loadUserDocuments(user.id);
-});
-
-async function initSession() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("mode") === "signup") {
-    switchAuthTab("signup");
-  } else {
-    setResetFormOpen(false);
-  }
-
-  if (paymentBanner) {
-    const paymentState = params.get("payment");
-    if (paymentState === "success") {
-      paymentBanner.textContent = "Payment received! Thank you — your order is now confirmed.";
-      setStatusStyle(paymentBanner, "ok");
-    } else if (paymentState === "cancelled") {
-      paymentBanner.textContent = "Checkout was cancelled. You can complete payment anytime under Pay & Checkout.";
-      setStatusStyle(paymentBanner, "error");
-    }
-  }
-
-  updateTranslationTotalPreview();
-
-  if (!sb) return;
-  const {
-    data: { session },
-  } = await sb.auth.getSession();
-  setLoggedInUI(session?.user || null);
-
-  sb.auth.onAuthStateChange((_event, nextSession) => {
-    setLoggedInUI(nextSession?.user || null);
-  });
-}
-
-(function initContactTopic() {
-  const topicSelect = document.querySelector("#contact-topic");
-  if (!topicSelect) return;
-
-  const topic = new URLSearchParams(window.location.search).get("topic");
-  const map = {
-    web: "Web Services",
-    app: "App Services",
-    other: "Other Requests",
-  };
-
-  if (topic && map[topic.toLowerCase()]) {
-    topicSelect.value = map[topic.toLowerCase()];
-  }
-
-  const contactForm = document.querySelector("#contact-form");
-  contactForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.querySelector("#contact-name")?.value?.trim() || "";
-    const email = document.querySelector("#contact-email")?.value?.trim() || "";
-    const subject = topicSelect.value;
-    const details = document.querySelector("#contact-message")?.value?.trim() || "";
-
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Subject: ${subject}`,
-      "",
-      details,
-    ].join("\n");
-
-    window.location.href = `mailto:contact@transwebstudio.com?subject=${encodeURIComponent(
-      `${subject} Inquiry —${name || "Client"}`
-    )}&body=${encodeURIComponent(body)}`;
-  });
-})();
-
-initSession();
+    renderedMessageIds.add(
