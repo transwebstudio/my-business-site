@@ -42,12 +42,20 @@ const statusList = document.querySelector("#status-list");
 const statusEmpty = document.querySelector("#status-empty");
 
 const loginForm = document.querySelector("#login-form");
+const loginSubmitBtn = document.querySelector("#login-submit-btn");
+const forgotPasswordBtn = document.querySelector("#forgot-password-btn");
+const resetPasswordForm = document.querySelector("#reset-password-form");
+const cancelResetBtn = document.querySelector("#cancel-reset-btn");
+const resetSubmitBtn = document.querySelector("#reset-submit-btn");
+
 const signupForm = document.querySelector("#signup-form");
+const signupSubmitBtn = document.querySelector("#signup-submit-btn");
 const profileForm = document.querySelector("#profile-form");
 const profileNameInput = document.querySelector("#profile-name");
 const profileStatus = document.querySelector("#profile-status");
 const logoutBtn = document.querySelector("#logout-btn");
 const uploadForm = document.querySelector("#upload-form");
+const uploadSubmitBtn = document.querySelector("#upload-submit-btn");
 const fileInput = document.querySelector("#file-input");
 const fileList = document.querySelector("#file-list");
 const authStatus = document.querySelector("#auth-status");
@@ -65,6 +73,15 @@ let currentUser = null;
 let activePortalTab = null;
 let chatPollTimer = null;
 const renderedMessageIds = new Set();
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function getOrCreateChatSessionId() {
   let id = localStorage.getItem(CHAT_SESSION_KEY);
@@ -118,22 +135,36 @@ function stopChatPolling() {
   chatPollTimer = null;
 }
 
-function setAuthMessage(msg) {
-  if (authStatus) authStatus.textContent = msg;
+function setStatusStyle(el, tone = "neutral") {
+  if (!el) return;
+  el.classList.remove("status-error", "status-ok");
+  if (tone === "error") el.classList.add("status-error");
+  if (tone === "ok") el.classList.add("status-ok");
 }
 
-function setUploadMessage(msg) {
-  if (uploadStatus) uploadStatus.textContent = msg;
+function setAuthMessage(msg, tone = "neutral") {
+  if (!authStatus) return;
+  authStatus.textContent = msg;
+  setStatusStyle(authStatus, tone);
 }
 
-function setProfileMessage(msg) {
-  if (profileStatus) profileStatus.textContent = msg;
+function setUploadMessage(msg, tone = "neutral") {
+  if (!uploadStatus) return;
+  uploadStatus.textContent = msg;
+  setStatusStyle(uploadStatus, tone);
+}
+
+function setProfileMessage(msg, tone = "neutral") {
+  if (!profileStatus) return;
+  profileStatus.textContent = msg;
+  setStatusStyle(profileStatus, tone);
 }
 
 function switchAuthTab(mode) {
   const isSignup = mode === "signup";
   if (loginPanel) loginPanel.hidden = isSignup;
   if (signupPanel) signupPanel.hidden = !isSignup;
+  if (resetPasswordForm && isSignup) resetPasswordForm.hidden = true;
 
   tabLogin?.setAttribute("aria-selected", String(!isSignup));
   tabSignup?.setAttribute("aria-selected", String(isSignup));
@@ -142,6 +173,7 @@ function switchAuthTab(mode) {
   tabLogin?.classList.toggle("btn-secondary", isSignup);
   tabSignup?.classList.toggle("btn-primary", isSignup);
   tabSignup?.classList.toggle("btn-secondary", !isSignup);
+  setAuthMessage("");
 }
 
 function togglePortalTab(tab, forceOpen = false) {
@@ -231,7 +263,7 @@ async function loadUserDocuments(userId) {
         : "Recent";
 
       const info = document.createElement("div");
-      info.innerHTML = `<strong>${item.name}</strong><div class="muted" style="font-size: 0.85rem;">Uploaded ${dateStr}</div>`;
+      info.innerHTML = `<strong>${escapeHtml(item.name)}</strong><div class="muted" style="font-size: 0.85rem;">Uploaded ${escapeHtml(dateStr)}</div>`;
       li.appendChild(info);
 
       const doneItem = doneByOriginal.get(item.name);
@@ -348,7 +380,7 @@ async function handleLogout() {
   setProfileMessage("");
   setLoggedInUI(null);
   switchAuthTab("login");
-  setAuthMessage("Signed out.");
+  setAuthMessage("Signed out.", "ok");
 }
 
 function isAllowedFile(file) {
@@ -374,6 +406,51 @@ function setChatDrawerOpen(open) {
     stopChatPolling();
   }
 }
+
+document.querySelectorAll(".toggle-pw-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetId = btn.getAttribute("data-target");
+    const input = targetId ? document.getElementById(targetId) : null;
+    if (!input) return;
+    const nextVisible = input.type === "password";
+    input.type = nextVisible ? "text" : "password";
+    btn.textContent = nextVisible ? "Hide" : "Show";
+  });
+});
+
+forgotPasswordBtn?.addEventListener("click", () => {
+  if (!resetPasswordForm) return;
+  resetPasswordForm.hidden = false;
+  const loginEmail = document.querySelector("#login-email")?.value?.trim() || "";
+  const resetEmailInput = document.querySelector("#reset-email");
+  if (resetEmailInput && loginEmail) resetEmailInput.value = loginEmail;
+  resetEmailInput?.focus();
+});
+
+cancelResetBtn?.addEventListener("click", () => {
+  if (resetPasswordForm) resetPasswordForm.hidden = true;
+});
+
+resetPasswordForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
+
+  const email = document.querySelector("#reset-email")?.value?.trim() || "";
+  if (!email) return setAuthMessage("Enter your account email first.", "error");
+
+  if (resetSubmitBtn) resetSubmitBtn.disabled = true;
+  setAuthMessage("Sending reset link...");
+
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/login.html`,
+  });
+
+  if (resetSubmitBtn) resetSubmitBtn.disabled = false;
+  if (error) return setAuthMessage(error.message, "error");
+
+  setAuthMessage("Password reset link sent. Check your inbox.", "ok");
+  resetPasswordForm.hidden = true;
+});
 
 openChatBtn?.addEventListener("click", () => {
   const isOpen = chatDrawer?.classList.contains("open");
@@ -433,46 +510,68 @@ refreshFilesBtn?.addEventListener("click", () => {
 
 loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.");
+  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
 
   const email = document.querySelector("#login-email")?.value?.trim() || "";
   const password = document.querySelector("#login-password")?.value || "";
 
+  if (loginSubmitBtn) loginSubmitBtn.disabled = true;
   setAuthMessage("Signing in...");
+
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error) return setAuthMessage(error.message);
+  if (loginSubmitBtn) loginSubmitBtn.disabled = false;
+  if (error) return setAuthMessage(error.message, "error");
 
   setLoggedInUI(data.user);
-  setAuthMessage(`Signed in as ${data.user?.email || email}.`);
+  setAuthMessage(`Signed in as ${data.user?.email || email}.`, "ok");
 });
 
 signupForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.");
+  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
 
   const name = document.querySelector("#signup-name")?.value?.trim() || "";
   const email = document.querySelector("#signup-email")?.value?.trim() || "";
   const password = document.querySelector("#signup-password")?.value || "";
+  const confirm = document.querySelector("#signup-password-confirm")?.value || "";
+  const consent = Boolean(document.querySelector("#signup-consent")?.checked);
 
+  if (password.length < 8) {
+    return setAuthMessage("Password must be at least 8 characters.", "error");
+  }
+  if (password !== confirm) {
+    return setAuthMessage("Passwords do not match.", "error");
+  }
+  if (!consent) {
+    return setAuthMessage("Please accept the Terms of Service and Privacy Policy.", "error");
+  }
+
+  if (signupSubmitBtn) signupSubmitBtn.disabled = true;
   setAuthMessage("Creating account...");
+
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name } },
+    options: {
+      data: { full_name: name },
+      emailRedirectTo: `${window.location.origin}/login.html`,
+    },
   });
-  if (error) return setAuthMessage(error.message);
+
+  if (signupSubmitBtn) signupSubmitBtn.disabled = false;
+  if (error) return setAuthMessage(error.message, "error");
 
   if (data.session) {
     setLoggedInUI(data.user);
-    setAuthMessage(`Account created for ${data.user?.email || email}.`);
+    setAuthMessage(`Account created for ${data.user?.email || email}.`, "ok");
   } else {
-    setAuthMessage("Check your email to confirm your account before logging in.");
+    setAuthMessage("Check your email to confirm your account before logging in.", "ok");
   }
 });
 
 profileForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setProfileMessage("Supabase SDK failed to load.");
+  if (!sb) return setProfileMessage("Supabase SDK failed to load.", "error");
 
   const fullName = profileNameInput?.value?.trim() || "";
   setProfileMessage("Saving name...");
@@ -480,10 +579,10 @@ profileForm?.addEventListener("submit", async (e) => {
   const { data, error } = await sb.auth.updateUser({
     data: { full_name: fullName },
   });
-  if (error) return setProfileMessage(`Could not update name: ${error.message}`);
+  if (error) return setProfileMessage(`Could not update name: ${error.message}`, "error");
 
   setLoggedInUI(data.user);
-  setProfileMessage("Display name updated.");
+  setProfileMessage("Display name updated.", "ok");
 });
 
 logoutBtn?.addEventListener("click", handleLogout);
@@ -510,36 +609,42 @@ fileInput?.addEventListener("change", () => {
 
 uploadForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setUploadMessage("Supabase SDK failed to load.");
+  if (!sb) return setUploadMessage("Supabase SDK failed to load.", "error");
 
   const {
     data: { user },
   } = await sb.auth.getUser();
-  if (!user) return setUploadMessage("Please log in before uploading.");
+  if (!user) return setUploadMessage("Please log in before uploading.", "error");
 
   const files = Array.from(fileInput?.files || []);
-  if (!files.length) return setUploadMessage("Select at least one file.");
+  if (!files.length) return setUploadMessage("Select at least one file.", "error");
 
   for (const file of files) {
     if (file.size > MAX_BYTES) {
-      return setUploadMessage(`${file.name} exceeds the 25 MB limit.`);
+      return setUploadMessage(`${file.name} exceeds the 25 MB limit.`, "error");
     }
     if (!isAllowedFile(file)) {
-      return setUploadMessage(`${file.name} is an unsupported file type.`);
+      return setUploadMessage(`${file.name} is an unsupported file type.`, "error");
     }
   }
 
+  if (uploadSubmitBtn) uploadSubmitBtn.disabled = true;
   setUploadMessage("Uploading files...");
+
   for (const file of files) {
     const objectPath = `${user.id}/${Date.now()}-${sanitizeFileName(file.name)}`;
     const { error } = await sb.storage
       .from(STORAGE_BUCKET)
       .upload(objectPath, file, { upsert: false });
 
-    if (error) return setUploadMessage(`Upload failed: ${error.message}`);
+    if (error) {
+      if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
+      return setUploadMessage(`Upload failed: ${error.message}`, "error");
+    }
   }
 
-  setUploadMessage(`Uploaded ${files.length} file(s) securely.`);
+  if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
+  setUploadMessage(`Uploaded ${files.length} file(s) securely.`, "ok");
   await loadUserDocuments(user.id);
 });
 

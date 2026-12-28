@@ -331,6 +331,11 @@ main:not(.hero-main) {
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background: var(--accent);
   color: var(--accent-text);
@@ -405,6 +410,106 @@ textarea {
 select option {
   background: var(--bg-elev);
   color: var(--text);
+}
+
+/* Auth Enhancements */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap input {
+  padding-right: 4.3rem;
+}
+
+.toggle-pw-btn {
+  position: absolute;
+  right: 0.55rem;
+  background: rgba(14, 22, 36, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  cursor: pointer;
+}
+
+.toggle-pw-btn:hover {
+  color: var(--text);
+  border-color: var(--accent-2);
+}
+
+.form-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.form-row-end {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -0.35rem;
+}
+
+.link-btn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--accent-2);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reset-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: rgba(8, 13, 22, 0.65);
+  border: 1px solid var(--border);
+}
+
+.consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.consent-label input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  accent-color: var(--accent-2);
+}
+
+.consent-label a {
+  color: var(--accent-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.status-msg {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.status-msg:empty {
+  display: none;
+}
+
+.status-error {
+  color: #fca5a5;
+}
+
+.status-ok {
+  color: #86efac;
 }
 
 /* Model 1: Slide-out Chat Drawer */

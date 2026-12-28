@@ -52,7 +52,7 @@
                 </button>
               </div>
 
-              <p id="auth-status" class="muted" role="status" aria-live="polite"></p>
+              <p id="auth-status" class="muted status-msg" role="status" aria-live="polite"></p>
 
               <div id="login-panel">
                 <h1>Client Account Login</h1>
@@ -65,6 +65,7 @@
                       id="login-email"
                       name="email"
                       type="email"
+                      autocomplete="email"
                       placeholder="you@example.com"
                       required
                     />
@@ -72,22 +73,67 @@
 
                   <label for="login-password">
                     Password
+                    <div class="input-wrap">
+                      <input
+                        id="login-password"
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="toggle-pw-btn"
+                        data-target="login-password"
+                        aria-label="Show password"
+                      >
+                        Show
+                      </button>
+                    </div>
+                  </label>
+
+                  <div class="form-row-end">
+                    <button type="button" class="link-btn" id="forgot-password-btn">
+                      Forgot password?
+                    </button>
+                  </div>
+
+                  <button class="btn btn-primary" type="submit" id="login-submit-btn">Log In</button>
+                </form>
+
+                <form class="stack reset-box" id="reset-password-form" hidden>
+                  <p class="form-hint">
+                    Enter your account email and we will send a password reset link.
+                  </p>
+                  <label for="reset-email">
+                    Account Email
                     <input
-                      id="login-password"
-                      name="password"
-                      type="password"
-                      placeholder="••••••••"
+                      id="reset-email"
+                      name="resetEmail"
+                      type="email"
+                      autocomplete="email"
+                      placeholder="you@example.com"
                       required
                     />
                   </label>
-
-                  <button class="btn btn-primary" type="submit">Log In</button>
+                  <div class="auth-tabs" style="margin-bottom: 0;">
+                    <button class="btn btn-primary" type="submit" id="reset-submit-btn">
+                      Send Reset Link
+                    </button>
+                    <button class="btn btn-secondary" type="button" id="cancel-reset-btn">
+                      Cancel
+                    </button>
+                  </div>
                 </form>
               </div>
 
               <div id="signup-panel" hidden>
                 <h1>Create Client Account</h1>
-                <p class="muted">Create an account to upload documents securely.</p>
+                <p class="muted">
+                  Encrypted in transit (HTTPS) with private bucket storage. Uploaded files and chat
+                  logs are retained for up to <strong>90 days</strong>.
+                </p>
 
                 <form class="stack" id="signup-form">
                   <label for="signup-name">
@@ -96,6 +142,7 @@
                       id="signup-name"
                       name="name"
                       type="text"
+                      autocomplete="name"
                       placeholder="Your Name"
                       required
                     />
@@ -107,6 +154,7 @@
                       id="signup-email"
                       name="email"
                       type="email"
+                      autocomplete="email"
                       placeholder="you@example.com"
                       required
                     />
@@ -114,16 +162,64 @@
 
                   <label for="signup-password">
                     Password
-                    <input
-                      id="signup-password"
-                      name="password"
-                      type="password"
-                      placeholder="Create a password"
-                      required
-                    />
+                    <div class="input-wrap">
+                      <input
+                        id="signup-password"
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        placeholder="At least 8 characters"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="toggle-pw-btn"
+                        data-target="signup-password"
+                        aria-label="Show password"
+                      >
+                        Show
+                      </button>
+                    </div>
+                    <span class="form-hint">Use at least 8 characters.</span>
                   </label>
 
-                  <button class="btn btn-primary" type="submit">Create Account</button>
+                  <label for="signup-password-confirm">
+                    Confirm Password
+                    <div class="input-wrap">
+                      <input
+                        id="signup-password-confirm"
+                        name="passwordConfirm"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        placeholder="Re-enter your password"
+                        required
+                      />
+                      <button
+                        type="button"
+                        class="toggle-pw-btn"
+                        data-target="signup-password-confirm"
+                        aria-label="Show password confirmation"
+                      >
+                        Show
+                      </button>
+                    </div>
+                  </label>
+
+                  <label class="consent-label" for="signup-consent">
+                    <input id="signup-consent" name="consent" type="checkbox" required />
+                    <span>
+                      I agree to the <a href="#terms">Terms of Service</a> and
+                      <a href="#privacy">Privacy Policy</a>, including the
+                      <strong>90-day retention policy</strong>, and consent to my files being
+                      processed for translation.
+                    </span>
+                  </label>
+
+                  <button class="btn btn-primary" type="submit" id="signup-submit-btn">
+                    Create Account
+                  </button>
                 </form>
               </div>
             </div>
@@ -165,10 +261,16 @@
 
                   <ul id="file-list" class="muted" style="margin: 0; padding-left: 1.25rem;"></ul>
 
-                  <button class="btn btn-primary" type="submit">Upload Documents</button>
+                  <button class="btn btn-primary" type="submit" id="upload-submit-btn">
+                    Upload Documents
+                  </button>
                 </form>
 
-                <p id="upload-status" class="muted" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
+                <p class="form-hint" style="margin-top: 0.65rem;">
+                  Uploaded documents are retained for up to 90 days unless you request earlier deletion.
+                </p>
+
+                <p id="upload-status" class="muted status-msg" role="status" aria-live="polite" style="margin-top: 0.5rem;"></p>
 
                 <details style="margin-top: 1rem;">
                   <summary class="muted" style="cursor: pointer;">Account Settings (Display Name)</summary>
@@ -183,14 +285,14 @@
                       />
                     </label>
                     <button class="btn btn-secondary" type="submit">Save Name</button>
-                    <p id="profile-status" class="muted" role="status" aria-live="polite" style="margin: 0;"></p>
+                    <p id="profile-status" class="muted status-msg" role="status" aria-live="polite" style="margin: 0;"></p>
                   </form>
                 </details>
               </div>
 
               <div id="portal-view-history" hidden>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                  <p class="muted" style="margin: 0;">Files stored in your private bucket folder.</p>
+                  <p class="muted" style="margin: 0;">Files stored in your private bucket folder (90-day retention).</p>
                   <button class="btn btn-secondary" type="button" id="refresh-files-btn">Refresh</button>
                 </div>
                 <ul id="uploaded-files-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
@@ -204,6 +306,29 @@
                 <ul id="status-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
                 <p id="status-empty" class="muted" style="margin: 0.5rem 0 0;"></p>
               </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 1.25rem; gap: 1rem;">
+            <div id="privacy">
+              <h2 style="margin: 0 0 0.35rem;">Privacy Policy &amp; 90-Day Retention</h2>
+              <p class="muted" style="margin: 0;">
+                We collect your account email, display name, support messages, and uploaded files solely
+                to provide translation and portal services. Uploaded documents in our private storage
+                bucket (<code>translation-docs</code>) and support chat logs (<code>chat_messages</code>)
+                are retained for up to <strong>90 days</strong> after upload or project completion, after
+                which they are scheduled for deletion. Automated backups/logs may roll off on their own
+                maintenance schedule. Request earlier deletion anytime at
+                <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>.
+              </p>
+            </div>
+            <div id="terms">
+              <h2 style="margin: 0 0 0.35rem;">Terms of Service</h2>
+              <p class="muted" style="margin: 0;">
+                Translation &amp; Web Studio provides English–Spanish document translation, web
+                development, and app services. You confirm you have the legal right to submit uploaded
+                files, and delivery timelines are estimates until confirmed.
+              </p>
             </div>
           </div>
         </div>
@@ -237,6 +362,8 @@
           <a href="/translation.html">Translation</a> &bull;
           <a href="/login.html">Client Portal</a> &bull;
           <a href="/contact.html">Contact</a> &bull;
+          <a href="#privacy">Privacy (90-Day Retention)</a> &bull;
+          <a href="#terms">Terms</a> &bull;
           <a href="mailto:transwebstudio@gmail.com">transwebstudio@gmail.com</a>
         </span>
       </div>
