@@ -94,7 +94,13 @@
                   </label>
 
                   <div class="form-row-end">
-                    <button type="button" class="link-btn" id="forgot-password-btn">
+                    <button
+                      type="button"
+                      class="link-btn"
+                      id="forgot-password-btn"
+                      aria-controls="reset-password-form"
+                      aria-expanded="false"
+                    >
                       Forgot password?
                     </button>
                   </div>
@@ -102,7 +108,12 @@
                   <button class="btn btn-primary" type="submit" id="login-submit-btn">Log In</button>
                 </form>
 
-                <form class="stack reset-box" id="reset-password-form" hidden>
+                <form
+                  class="stack reset-box"
+                  id="reset-password-form"
+                  aria-hidden="true"
+                  hidden
+                >
                   <p class="form-hint">
                     Enter your account email and we will send a password reset link.
                   </p>

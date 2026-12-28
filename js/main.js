@@ -160,11 +160,27 @@ function setProfileMessage(msg, tone = "neutral") {
   setStatusStyle(profileStatus, tone);
 }
 
+function setResetFormOpen(isOpen) {
+  if (!resetPasswordForm) return;
+  resetPasswordForm.hidden = !isOpen;
+  resetPasswordForm.setAttribute("aria-hidden", String(!isOpen));
+  forgotPasswordBtn?.setAttribute("aria-expanded", String(isOpen));
+
+  if (isOpen) {
+    const loginEmail = document.querySelector("#login-email")?.value?.trim() || "";
+    const resetEmailInput = document.querySelector("#reset-email");
+    if (resetEmailInput && loginEmail && !resetEmailInput.value) {
+      resetEmailInput.value = loginEmail;
+    }
+    resetEmailInput?.focus();
+  }
+}
+
 function switchAuthTab(mode) {
   const isSignup = mode === "signup";
   if (loginPanel) loginPanel.hidden = isSignup;
   if (signupPanel) signupPanel.hidden = !isSignup;
-  if (resetPasswordForm && isSignup) resetPasswordForm.hidden = true;
+  setResetFormOpen(false);
 
   tabLogin?.setAttribute("aria-selected", String(!isSignup));
   tabSignup?.setAttribute("aria-selected", String(isSignup));
@@ -419,16 +435,12 @@ document.querySelectorAll(".toggle-pw-btn").forEach((btn) => {
 });
 
 forgotPasswordBtn?.addEventListener("click", () => {
-  if (!resetPasswordForm) return;
-  resetPasswordForm.hidden = false;
-  const loginEmail = document.querySelector("#login-email")?.value?.trim() || "";
-  const resetEmailInput = document.querySelector("#reset-email");
-  if (resetEmailInput && loginEmail) resetEmailInput.value = loginEmail;
-  resetEmailInput?.focus();
+  const isOpen = resetPasswordForm ? resetPasswordForm.hidden : false;
+  setResetFormOpen(isOpen);
 });
 
 cancelResetBtn?.addEventListener("click", () => {
-  if (resetPasswordForm) resetPasswordForm.hidden = true;
+  setResetFormOpen(false);
 });
 
 resetPasswordForm?.addEventListener("submit", async (e) => {
@@ -449,7 +461,7 @@ resetPasswordForm?.addEventListener("submit", async (e) => {
   if (error) return setAuthMessage(error.message, "error");
 
   setAuthMessage("Password reset link sent. Check your inbox.", "ok");
-  resetPasswordForm.hidden = true;
+  setResetFormOpen(false);
 });
 
 openChatBtn?.addEventListener("click", () => {
@@ -652,6 +664,8 @@ async function initSession() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "signup") {
     switchAuthTab("signup");
+  } else {
+    setResetFormOpen(false);
   }
 
   if (!sb) return;
