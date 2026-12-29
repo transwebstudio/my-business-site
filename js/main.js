@@ -44,6 +44,8 @@ const docsStatus = document.querySelector("#docs-status");
 const replaceFileInput = document.querySelector("#replace-file-input");
 
 const ordersPayList = document.querySelector("#orders-pay-list");
+const quotesPayList = document.querySelector("#quotes-pay-list");
+const quotesStatus = document.querySelector("#quotes-status");
 const checkoutStatus = document.querySelector("#checkout-status");
 
 const loginForm = document.querySelector("#login-form");
@@ -87,6 +89,14 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function formatCents(cents) {
+  const value = (Number(cents) || 0) / 100;
+  return `$${value.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 function getCleanDisplayName(storageName) {
@@ -182,6 +192,12 @@ function setCheckoutMessage(msg, tone = "neutral") {
   setStatusStyle(checkoutStatus, tone);
 }
 
+function setQuotesMessage(msg, tone = "neutral") {
+  if (!quotesStatus) return;
+  quotesStatus.textContent = msg;
+  setStatusStyle(quotesStatus, tone);
+}
+
 async function startStripeCheckout(orderId, triggerBtn = null) {
   if (!sb) return setCheckoutMessage("Supabase SDK failed to load.", "error");
 
@@ -216,6 +232,48 @@ async function startStripeCheckout(orderId, triggerBtn = null) {
     window.location.href = data.url;
   } catch {
     setCheckoutMessage("Network error starting checkout. Please try again.", "error");
+    if (triggerBtn) triggerBtn.disabled = false;
+  }
+}
+
+async function startCustomQuoteCheckout(quoteId, paymentOption, triggerBtn = null) {
+  if (!sb) return setQuotesMessage("Supabase SDK failed to load.", "error");
+
+  const {
+    data: { session },
+  } = await sb.auth.getSession();
+  const accessToken = session?.access_token;
+  if (!accessToken) {
+    return setQuotesMessage("Please sign in again before checking out.", "error");
+  }
+
+  setQuotesMessage("Redirecting to secure Stripe checkout...");
+  if (triggerBtn) triggerBtn.disabled = true;
+
+  try {
+    const res = await fetch("/api/create-checkout-session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        type: "custom",
+        quoteId,
+        paymentOption,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      setQuotesMessage(data.error || "Could not start checkout. Please try again.", "error");
+      if (triggerBtn) triggerBtn.disabled = false;
+      return;
+    }
+
+    window.location.href = data.url;
+  } catch {
+    setQuotesMessage("Network error starting checkout. Please try again.", "error");
     if (triggerBtn) triggerBtn.disabled = false;
   }
 }
@@ -293,6 +351,110 @@ async function loadDocumentOrders(userId) {
   }
 }
 
+async function loadProjectQuotes(userId) {
+  if (!sb || !userId || !quotesPayList) return;
+  setQuotesMessage("Loading custom quotes...");
+  quotesPayList.innerHTML = "";
+
+  const { data, error } = await sb
+    .from("project_quotes")
+    .select(
+      "id, project_title, total_amount_cents, deposit_amount_cents, paid_amount_cents, payment_option, status, created_at"
+    )
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    setQuotesMessage(`Could not load quotes: ${error.message}`, "error");
+    return;
+  }
+
+  const quotes = Array.isArray(data) ? data : [];
+  if (!quotes.length) {
+    setQuotesMessage("No custom website or app quotes yet.");
+    return;
+  }
+
+  setQuotesMessage("");
+
+  for (const quote of quotes) {
+    const totalCents = Number(quote.total_amount_cents) || 0;
+    const paidCents = Number(quote.paid_amount_cents) || 0;
+    const depositCents =
+      Number(quote.deposit_amount_cents) > 0
+        ? Number(quote.deposit_amount_cents)
+        : Math.round(totalCents * 0.5);
+    const remainingCents = Math.max(0, totalCents - paidCents);
+    const status = String(quote.status || "pending_approval");
+
+    const li = document.createElement("li");
+    li.style.cssText =
+      "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; background: rgba(9, 13, 22, 0.72);";
+
+    const info = document.createElement("div");
+    let breakdown = `Total: ${formatCents(totalCents)}`;
+    if (status === "deposit_paid") {
+      breakdown = `Total: ${formatCents(totalCents)} • Paid: ${formatCents(paidCents)} • Remaining Balance: ${formatCents(remainingCents)}`;
+    } else if (status === "awaiting_payment") {
+      breakdown = `Total: ${formatCents(totalCents)} • 50% Deposit: ${formatCents(depositCents)}`;
+    } else if (status === "paid" || status === "completed") {
+      breakdown = `Total: ${formatCents(totalCents)} • Paid in Full`;
+    }
+
+    info.innerHTML = `<strong>${escapeHtml(quote.project_title || "Custom Project")}</strong><div class="muted" style="font-size: 0.85rem;">${escapeHtml(breakdown)}</div>`;
+    li.appendChild(info);
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;";
+
+    if (status === "awaiting_payment" && totalCents > 0) {
+      const depositBtn = document.createElement("button");
+      depositBtn.type = "button";
+      depositBtn.className = "btn btn-primary";
+      depositBtn.textContent = `Pay 50% Deposit (${formatCents(depositCents)})`;
+      depositBtn.addEventListener("click", () =>
+        startCustomQuoteCheckout(quote.id, "deposit_50", depositBtn)
+      );
+
+      const fullBtn = document.createElement("button");
+      fullBtn.type = "button";
+      fullBtn.className = "btn btn-secondary";
+      fullBtn.textContent = `Pay in Full (${formatCents(totalCents)})`;
+      fullBtn.addEventListener("click", () =>
+        startCustomQuoteCheckout(quote.id, "full_100", fullBtn)
+      );
+
+      actions.appendChild(depositBtn);
+      actions.appendChild(fullBtn);
+    } else if (status === "deposit_paid" && remainingCents > 0) {
+      const balanceBtn = document.createElement("button");
+      balanceBtn.type = "button";
+      balanceBtn.className = "btn btn-primary";
+      balanceBtn.textContent = `Pay Remaining (${formatCents(remainingCents)})`;
+      balanceBtn.addEventListener("click", () =>
+        startCustomQuoteCheckout(quote.id, "remaining_balance", balanceBtn)
+      );
+      actions.appendChild(balanceBtn);
+    } else {
+      const badge = document.createElement("span");
+      const doneLike = status === "paid" || status === "completed";
+      badge.className = `status-badge ${doneLike ? "status-done" : "status-queue"}`;
+      const labels = {
+        pending_approval: "Pending Approval",
+        deposit_paid: "Deposit Paid",
+        paid: "Paid in Full",
+        in_progress: "In Progress",
+        completed: "Completed",
+      };
+      badge.textContent = labels[status] || "Pending";
+      actions.appendChild(badge);
+    }
+
+    li.appendChild(actions);
+    quotesPayList.appendChild(li);
+  }
+}
+
 function setResetFormOpen(isOpen) {
   if (!resetPasswordForm) return;
   resetPasswordForm.hidden = !isOpen;
@@ -363,6 +525,7 @@ function togglePortalTab(tab, forceOpen = false) {
   }
   if (isPay && currentUser) {
     loadDocumentOrders(currentUser.id);
+    loadProjectQuotes(currentUser.id);
   }
 }
 
@@ -469,7 +632,8 @@ async function loadUserDocuments(userId) {
       const doneItem = doneByOriginal.get(item.name);
       const isDone = Boolean(doneItem);
       const orderStatus = String(order?.status || "pending_review");
-      const canModify = !isDone && (orderStatus === "pending_review" || orderStatus === "awaiting_payment");
+      const canModify =
+        !isDone && (orderStatus === "pending_review" || orderStatus === "awaiting_payment");
 
       const displayName = order?.file_name || getCleanDisplayName(item.name);
       const dateStr = item.created_at
@@ -488,7 +652,8 @@ async function loadUserDocuments(userId) {
       left.appendChild(title);
 
       const metaRow = document.createElement("div");
-      metaRow.style.cssText = "display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; font-size: 0.85rem;";
+      metaRow.style.cssText =
+        "display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; font-size: 0.85rem;";
 
       const dateSpan = document.createElement("span");
       dateSpan.className = "muted";
@@ -675,12 +840,14 @@ async function handleLogout() {
   if (sb) await sb.auth.signOut().catch(() => {});
   if (fileList) fileList.innerHTML = "";
   if (ordersPayList) ordersPayList.innerHTML = "";
+  if (quotesPayList) quotesPayList.innerHTML = "";
   if (myDocsList) myDocsList.innerHTML = "";
   activePortalTab = null;
   setUploadMessage("");
   setDocsMessage("");
   setProfileMessage("");
   setCheckoutMessage("");
+  setQuotesMessage("");
   setLoggedInUI(null);
   switchAuthTab("login");
   setAuthMessage("Signed out.", "ok");
@@ -807,7 +974,10 @@ refreshFilesBtn?.addEventListener("click", () => {
   if (currentUser) loadUserDocuments(currentUser.id);
 });
 refreshOrdersBtn?.addEventListener("click", () => {
-  if (currentUser) loadDocumentOrders(currentUser.id);
+  if (currentUser) {
+    loadDocumentOrders(currentUser.id);
+    loadProjectQuotes(currentUser.id);
+  }
 });
 
 loginForm?.addEventListener("submit", async (e) => {
