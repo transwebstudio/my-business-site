@@ -9,11 +9,11 @@
     :root { --bg: #081224; --panel: #0f1e38; --border: #233b63; --text: #eef4ff; --muted: #9db0d1; --accent: #2dd4bf; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .wrap { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    input, textarea, button { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 10px 12px; }
-    input, textarea { background: #071120; color: var(--text); width: 100%; }
+    input, textarea, select, button { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 10px 12px; }
+    input, textarea, select { background: #071120; color: var(--text); width: 100%; }
     button { background: var(--accent); color: #052024; font-weight: 600; cursor: pointer; border: none; }
     button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; margin-top: 16px; }
@@ -24,7 +24,10 @@
     .msg.admin { background: #114246; margin-left: auto; }
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none; }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #0a172c; margin-bottom: 8px; }
+    a { color: var(--accent); }
+    @media (max-width: 860px) { .grid, .subgrid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -43,7 +46,7 @@
     <div id="appBox" class="hidden">
       <div class="card row" style="justify-content:space-between;">
         <div>
-          <strong>Admin Chat Inbox</strong>
+          <strong>Admin Studio Console</strong>
           <span id="adminEmail" class="muted"></span>
         </div>
         <div class="row">
@@ -66,6 +69,39 @@
             <textarea id="replyInput" rows="2" placeholder="Type your reply..." required></textarea>
             <button type="submit">Send Reply</button>
           </form>
+
+          <form id="quoteForm" class="hidden" style="margin-top:14px; border-top:1px solid var(--border); padding-top:14px; display:grid; gap:8px;">
+            <div class="muted"><strong>Send Quote to Client</strong> (posts to portal checkout &amp; chat)</div>
+            <div class="row">
+              <select id="quoteType" style="max-width:220px;">
+                <option value="translation">Translation ($26.99/page)</option>
+                <option value="website">Website</option>
+                <option value="app">Mobile App</option>
+              </select>
+              <input id="quotePages" type="number" min="1" placeholder="Pages (optional)" style="max-width:160px;" />
+              <input id="quoteAmount" type="number" step="0.01" min="1" placeholder="Total USD" required style="max-width:180px;" />
+            </div>
+            <input id="quoteTitle" type="text" placeholder="Title (e.g., 2 Civil Records Translation or 5-Page Business Site)" required />
+            <div class="row" style="justify-content:space-between;">
+              <label class="muted" style="display:flex; gap:6px; align-items:center; width:auto;">
+                <input id="quotePostChat" type="checkbox" checked style="width:auto;" />
+                Post quote notice in chat
+              </label>
+              <button type="submit" id="sendQuoteBtn">Send Quote</button>
+            </div>
+            <div id="quoteStatus" class="muted"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="subgrid">
+        <div class="card">
+          <div class="muted" style="margin-bottom:10px;"><strong>Uploaded Documents &amp; Page Counts</strong></div>
+          <div id="ordersList"></div>
+        </div>
+        <div class="card">
+          <div class="muted" style="margin-bottom:10px;"><strong>Sent Quotes &amp; Invoices</strong></div>
+          <div id="quotesList"></div>
         </div>
       </div>
     </div>
@@ -90,8 +126,19 @@
     const messagesEl = document.getElementById("messages");
     const replyForm = document.getElementById("replyForm");
     const replyInput = document.getElementById("replyInput");
+    const quoteForm = document.getElementById("quoteForm");
+    const quoteType = document.getElementById("quoteType");
+    const quotePages = document.getElementById("quotePages");
+    const quoteAmount = document.getElementById("quoteAmount");
+    const quoteTitle = document.getElementById("quoteTitle");
+    const quotePostChat = document.getElementById("quotePostChat");
+    const quoteStatus = document.getElementById("quoteStatus");
+    const ordersListEl = document.getElementById("ordersList");
+    const quotesListEl = document.getElementById("quotesList");
 
     let allMessages = [];
+    let allOrders = [];
+    let allQuotes = [];
     let activeSessionId = null;
 
     function groupThreads(rows) {
@@ -110,9 +157,97 @@
         const t = map.get(row.session_id);
         if (row.user_id && !t.user_id) t.user_id = row.user_id;
         if (row.user_email && t.user_email === "Guest") t.user_email = row.user_email;
+        if (new Date(row.created_at) >= new Date(t.lastAt)) {
+          t.lastAt = row.created_at;
+          t.lastMessage = row.message;
+        }
         t.messages.push(row);
       }
       return [...map.values()].sort((a, b) => new Date(b.lastAt) - new Date(a.lastAt));
+    }
+
+    async function getAccessToken() {
+      const { data: { session } } = await supabase.auth.getSession();
+      return session?.access_token || "";
+    }
+
+    function renderOrders() {
+      if (!allOrders.length) {
+        ordersListEl.innerHTML = `<div class="muted">No uploaded documents yet.</div>`;
+        return;
+      }
+      ordersListEl.innerHTML = allOrders.map(o => {
+        const docLink = o.invoice_url || o.receipt_url
+          ? `<a href="${escapeHtml(o.invoice_url || o.receipt_url)}" target="_blank" rel="noopener">Invoice/Receipt</a>`
+          : "";
+        return `
+          <div class="item">
+            <div><strong>${escapeHtml(o.file_name)}</strong> <span class="muted">(${escapeHtml(o.user_email || o.user_id || "client")})</span></div>
+            <div class="muted" style="margin:4px 0;">Status: <strong>${escapeHtml(o.status)}</strong> • Pages: ${o.pages ?? "—"} ${docLink ? "• " + docLink : ""}</div>
+            <div class="row" style="margin-top:6px;">
+              <input type="number" min="1" placeholder="Pages" value="${o.pages ?? ""}" data-order-pages="${o.id}" style="max-width:100px;padding:6px 8px;" />
+              <button type="button" class="secondary" data-approve-order="${o.id}" style="padding:6px 10px;">Set Awaiting Payment</button>
+              <button type="button" class="secondary" data-open-doc="${escapeHtml(o.file_path || "")}" style="padding:6px 10px;">Preview File</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      ordersListEl.querySelectorAll("[data-approve-order]").forEach(btn => {
+        btn.onclick = async () => {
+          const orderId = btn.getAttribute("data-approve-order");
+          const input = ordersListEl.querySelector(`[data-order-pages="${orderId}"]`);
+          const pages = Number.parseInt(input?.value || "0", 10);
+          if (!pages || pages < 1) return alert("Enter a valid page count first.");
+          const token = await getAccessToken();
+          const res = await fetch("/api/admin/orders", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ orderId, pages, status: "awaiting_payment" })
+          });
+          if (!res.ok) return alert("Could not update order.");
+          await loadOverview();
+        };
+      });
+
+      ordersListEl.querySelectorAll("[data-open-doc]").forEach(btn => {
+        btn.onclick = async () => {
+          const filePath = btn.getAttribute("data-open-doc");
+          if (!filePath) return;
+          const token = await getAccessToken();
+          const res = await fetch("/api/admin/doc-url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ file_path: filePath })
+          });
+          const data = await res.json();
+          if (res.ok && data.url) {
+            window.open(data.url, "_blank", "noopener,noreferrer");
+          } else {
+            alert(data.error || "Could not open file preview.");
+          }
+        };
+      });
+    }
+
+    function renderQuotes() {
+      if (!allQuotes.length) {
+        quotesListEl.innerHTML = `<div class="muted">No quotes sent yet.</div>`;
+        return;
+      }
+      quotesListEl.innerHTML = allQuotes.map(q => {
+        const total = ((Number(q.total_amount_cents) || 0) / 100).toFixed(2);
+        const paid = ((Number(q.paid_amount_cents) || 0) / 100).toFixed(2);
+        const link = q.invoice_url || q.receipt_url
+          ? `<a href="${escapeHtml(q.invoice_url || q.receipt_url)}" target="_blank" rel="noopener">View Invoice / Receipt</a>`
+          : `<span class="muted">No invoice yet</span>`;
+        return `
+          <div class="item">
+            <div><strong>${escapeHtml(q.project_title || "Quote")}</strong> — $${total} USD <span class="muted">(Paid: $${paid})</span></div>
+            <div class="muted" style="margin-top:4px;">Status: <strong>${escapeHtml(q.status)}</strong> • ${link}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function render() {
@@ -134,10 +269,12 @@
         threadHeaderEl.textContent = "No messages yet";
         messagesEl.innerHTML = "";
         replyForm.classList.add("hidden");
+        quoteForm.classList.add("hidden");
         return;
       }
       activeSessionId = active.session_id;
       replyForm.classList.remove("hidden");
+      quoteForm.classList.remove("hidden");
       threadHeaderEl.textContent = `${active.user_email} • session ${active.session_id}`;
 
       const ordered = [...active.messages].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -164,6 +301,64 @@
       render();
     }
 
+    async function loadOverview() {
+      const token = await getAccessToken();
+      if (!token) return;
+      const res = await fetch("/api/admin/overview", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      allOrders = data.orders || [];
+      allQuotes = data.quotes || [];
+      renderOrders();
+      renderQuotes();
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadMessages(), loadOverview()]);
+    }
+
+    quotePages.addEventListener("input", () => {
+      if (quoteType.value === "translation" && Number(quotePages.value) > 0) {
+        quoteAmount.value = (Number(quotePages.value) * 26.99).toFixed(2);
+      }
+    });
+
+    quoteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeSessionId) return;
+      const token = await getAccessToken();
+      const thread = groupThreads(allMessages).find(t => t.session_id === activeSessionId);
+
+      quoteStatus.textContent = "Sending quote...";
+      const res = await fetch("/api/admin/quotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          session_id: activeSessionId,
+          client_user_id: thread?.user_id || null,
+          client_email: thread?.user_email === "Guest" ? null : (thread?.user_email || null),
+          service_type: quoteType.value,
+          pages: quotePages.value ? Number(quotePages.value) : null,
+          amount_dollars: Number(quoteAmount.value),
+          project_title: quoteTitle.value.trim(),
+          summary: quoteTitle.value.trim(),
+          post_to_chat: quotePostChat.checked
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        quoteStatus.textContent = data.error || "Failed to send quote.";
+        return;
+      }
+      quoteTitle.value = "";
+      quotePages.value = "";
+      quoteAmount.value = "";
+      quoteStatus.textContent = "Quote sent! Client can now review & pay in their portal.";
+      await refreshAll();
+    });
+
     async function checkSession() {
       const { data: { session } } = await supabase.auth.getSession();
       const email = session?.user?.email?.toLowerCase();
@@ -176,7 +371,7 @@
       loginBox.classList.add("hidden");
       appBox.classList.remove("hidden");
       adminEmailEl.textContent = `(${session.user.email})`;
-      await loadMessages();
+      await refreshAll();
     }
 
     loginForm.addEventListener("submit", async (e) => {
@@ -213,7 +408,7 @@
       await loadMessages();
     });
 
-    document.getElementById("refreshBtn").onclick = loadMessages;
+    document.getElementById("refreshBtn").onclick = refreshAll;
     document.getElementById("logoutBtn").onclick = async () => {
       await supabase.auth.signOut();
       await checkSession();

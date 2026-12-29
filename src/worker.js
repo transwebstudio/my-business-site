@@ -1,18 +1,35 @@
+const ADMIN_EMAIL = "transwebstudio@gmail.com";
+const TRANSLATION_PRICE_PER_PAGE = 26.99;
+const STORAGE_BUCKET = "translation-docs";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Handle Stripe Checkout session creation
     if (url.pathname === "/api/create-checkout-session" && request.method === "POST") {
       return handleCreateCheckout(request, env);
     }
 
-    // Handle Stripe Webhook events to automatically update Supabase
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") {
       return handleStripeWebhook(request, env);
     }
 
-    // Serve all static website files (index.html, login.html, css, js, etc.)
+    if (url.pathname === "/api/admin/overview" && request.method === "GET") {
+      return handleAdminOverview(request, env);
+    }
+
+    if (url.pathname === "/api/admin/quotes" && request.method === "POST") {
+      return handleAdminCreateQuote(request, env);
+    }
+
+    if (url.pathname === "/api/admin/orders" && request.method === "PATCH") {
+      return handleAdminUpdateOrder(request, env);
+    }
+
+    if (url.pathname === "/api/admin/doc-url" && request.method === "POST") {
+      return handleAdminDocUrl(request, env);
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
@@ -56,7 +73,208 @@ async function verifySupabaseUser(request, env, serviceKey) {
   return { user: authUser };
 }
 
-// POST /api/create-checkout-session
+async function requireAdmin(request, env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { error: "Server Supabase configuration is incomplete", status: 500 };
+  }
+  const serviceKey = String(env.SUPABASE_SERVICE_ROLE_KEY).trim();
+  const auth = await verifySupabaseUser(request, env, serviceKey);
+  if (auth.error) return auth;
+
+  const email = String(auth.user.email || "").toLowerCase();
+  if (email !== ADMIN_EMAIL) {
+    return { error: "Forbidden", status: 403 };
+  }
+  return { user: auth.user, serviceKey, headers: buildSupabaseAdminHeaders(serviceKey) };
+}
+
+async function handleAdminOverview(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  const [ordersRes, quotesRes] = await Promise.all([
+    fetch(
+      `${env.SUPABASE_URL}/rest/v1/document_orders?select=id,user_id,user_email,file_path,file_name,pages,status,receipt_url,invoice_url,created_at&order=created_at.desc&limit=100`,
+      { headers: admin.headers }
+    ),
+    fetch(
+      `${env.SUPABASE_URL}/rest/v1/project_quotes?select=id,user_id,session_id,project_title,service_type,summary,pages,total_amount_cents,deposit_amount_cents,paid_amount_cents,payment_option,status,receipt_url,invoice_url,created_at&order=created_at.desc&limit=100`,
+      { headers: admin.headers }
+    ),
+  ]);
+
+  const orders = ordersRes.ok ? await ordersRes.json() : [];
+  const quotes = quotesRes.ok ? await quotesRes.json() : [];
+
+  return Response.json({
+    orders: Array.isArray(orders) ? orders : [],
+    quotes: Array.isArray(quotes) ? quotes : [],
+  });
+}
+
+async function handleAdminCreateQuote(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  const serviceType = ["translation", "website", "app"].includes(body.service_type)
+    ? body.service_type
+    : "website";
+  const pages = body.pages ? Number.parseInt(body.pages, 10) : null;
+  const parsedDollars = Number(body.amount_dollars);
+  const totalCents =
+    serviceType === "translation" && pages && pages > 0 && !(parsedDollars > 0)
+      ? Math.round(pages * TRANSLATION_PRICE_PER_PAGE * 100)
+      : Math.round(parsedDollars * 100);
+
+  if (!Number.isFinite(totalCents) || totalCents <= 0) {
+    return Response.json({ error: "Valid quote amount is required" }, { status: 400 });
+  }
+
+  const depositCents = Math.round(totalCents * 0.5);
+  const title = String(body.project_title || body.summary || "Custom Quote").trim();
+  const status = body.status === "draft" ? "pending_approval" : "awaiting_payment";
+
+  const payload = {
+    user_id: body.client_user_id || null,
+    session_id: body.session_id || null,
+    project_title: title,
+    service_type: serviceType,
+    summary: String(body.summary || "").trim() || null,
+    pages: pages && pages > 0 ? pages : null,
+    total_amount_cents: totalCents,
+    deposit_amount_cents: depositCents,
+    paid_amount_cents: 0,
+    payment_option: serviceType === "translation" ? "full_100" : "deposit_50",
+    status,
+  };
+
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/project_quotes`, {
+    method: "POST",
+    headers: { ...admin.headers, Prefer: "return=representation" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const details = await res.text().catch(() => "");
+    return Response.json({ error: "Failed to save quote", details }, { status: 502 });
+  }
+
+  const rows = await res.json();
+  const created = Array.isArray(rows) ? rows[0] : payload;
+
+  if (body.post_to_chat && body.session_id) {
+    const formatted = `$${(totalCents / 100).toFixed(2)}`;
+    const msg =
+      `Quote sent: ${title} — ${formatted} USD` +
+      (serviceType !== "translation" ? ` (50% deposit: $${(depositCents / 100).toFixed(2)}). ` : ". ") +
+      `Review and pay in your Client Portal under Pay & Checkout.`;
+
+    await fetch(`${env.SUPABASE_URL}/rest/v1/chat_messages`, {
+      method: "POST",
+      headers: { ...admin.headers, Prefer: "return=minimal" },
+      body: JSON.stringify({
+        session_id: body.session_id,
+        user_id: body.client_user_id || null,
+        user_email: body.client_email || null,
+        sender: "admin",
+        message: msg,
+      }),
+    }).catch(() => {});
+  }
+
+  return Response.json({ quote: created }, { status: 201 });
+}
+
+async function handleAdminUpdateOrder(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body.orderId) {
+    return Response.json({ error: "Missing orderId" }, { status: 400 });
+  }
+
+  const patch = {};
+  if (body.pages !== undefined) {
+    const p = Number.parseInt(body.pages, 10);
+    patch.pages = Number.isFinite(p) && p > 0 ? p : null;
+  }
+  if (body.status) {
+    patch.status = String(body.status);
+  }
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(body.orderId)}`,
+    {
+      method: "PATCH",
+      headers: { ...admin.headers, Prefer: "return=representation" },
+      body: JSON.stringify(patch),
+    }
+  );
+
+  if (!res.ok) {
+    const details = await res.text().catch(() => "");
+    return Response.json({ error: "Failed to update order", details }, { status: 502 });
+  }
+
+  const rows = await res.json();
+  return Response.json({ order: Array.isArray(rows) ? rows[0] : null });
+}
+
+async function handleAdminDocUrl(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body.file_path) {
+    return Response.json({ error: "Missing file_path" }, { status: 400 });
+  }
+
+  const signRes = await fetch(
+    `${env.SUPABASE_URL}/storage/v1/object/sign/${STORAGE_BUCKET}/${body.file_path
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/")}`,
+    {
+      method: "POST",
+      headers: admin.headers,
+      body: JSON.stringify({ expiresIn: 300 }),
+    }
+  );
+
+  if (!signRes.ok) {
+    const details = await signRes.text().catch(() => "");
+    return Response.json({ error: "Could not sign document URL", details }, { status: 502 });
+  }
+
+  const data = await signRes.json();
+  const signedPath = data.signedURL || data.signedUrl || "";
+  const fullUrl = signedPath.startsWith("http")
+    ? signedPath
+    : `${env.SUPABASE_URL}/storage/v1${signedPath}`;
+
+  return Response.json({ url: fullUrl });
+}
+
 async function handleCreateCheckout(request, env) {
   let body;
   try {
@@ -87,6 +305,7 @@ async function handleCreateCheckout(request, env) {
     cancel_url: `${origin}/login.html?payment=cancelled`,
     "automatic_tax[enabled]": "true",
     "billing_address_collection": "required",
+    "invoice_creation[enabled]": "true",
   });
 
   if (authUser.email) {
@@ -105,22 +324,12 @@ async function handleCreateCheckout(request, env) {
 
     if (!orderRes.ok) {
       const details = await orderRes.text().catch(() => "");
-      return Response.json(
-        {
-          error: "Failed to verify order",
-          supabaseStatus: orderRes.status,
-          details,
-        },
-        { status: 502 }
-      );
+      return Response.json({ error: "Failed to verify order", details }, { status: 502 });
     }
 
     const rows = await orderRes.json();
     const order = Array.isArray(rows) ? rows[0] : null;
-
-    if (!order) {
-      return Response.json({ error: "Order not found" }, { status: 404 });
-    }
+    if (!order) return Response.json({ error: "Order not found" }, { status: 404 });
     if (order.status !== "awaiting_payment") {
       return Response.json({ error: "Order is not ready for payment yet" }, { status: 400 });
     }
@@ -141,9 +350,7 @@ async function handleCreateCheckout(request, env) {
     }
 
     const quote = await getProjectQuoteById(env, supabaseHeaders, resolvedQuoteId, authUser.id);
-    if (!quote) {
-      return Response.json({ error: "Quote not found" }, { status: 404 });
-    }
+    if (!quote) return Response.json({ error: "Quote not found" }, { status: 404 });
 
     const totalCents = Number(quote.total_amount_cents) || 0;
     const paidCents = Number(quote.paid_amount_cents) || 0;
@@ -184,10 +391,6 @@ async function handleCreateCheckout(request, env) {
       return Response.json({ error: "Quote is not approved for payment yet" }, { status: 400 });
     }
 
-    if (chargeCents <= 0) {
-      return Response.json({ error: "Invalid payment amount for this quote" }, { status: 400 });
-    }
-
     params.set("line_items[0][price_data][currency]", "usd");
     params.set("line_items[0][price_data][unit_amount]", String(Math.round(chargeCents)));
     params.set("line_items[0][price_data][tax_behavior]", "exclusive");
@@ -222,7 +425,35 @@ async function handleCreateCheckout(request, env) {
   return Response.json({ url: session.url });
 }
 
-// POST /api/stripe-webhook
+async function fetchStripeInvoiceAndReceipt(session, stripeSecretKey) {
+  let invoiceUrl = null;
+  let receiptUrl = null;
+
+  if (session.invoice && stripeSecretKey) {
+    const invRes = await fetch(
+      `https://api.stripe.com/v1/invoices/${encodeURIComponent(session.invoice)}`,
+      { headers: { Authorization: `Bearer ${stripeSecretKey}` } }
+    );
+    if (invRes.ok) {
+      const inv = await invRes.json();
+      invoiceUrl = inv.hosted_invoice_url || inv.invoice_pdf || null;
+    }
+  }
+
+  if (session.payment_intent && stripeSecretKey) {
+    const piRes = await fetch(
+      `https://api.stripe.com/v1/payment_intents/${encodeURIComponent(session.payment_intent)}?expand[]=latest_charge`,
+      { headers: { Authorization: `Bearer ${stripeSecretKey}` } }
+    );
+    if (piRes.ok) {
+      const pi = await piRes.json();
+      receiptUrl = pi.latest_charge?.receipt_url || null;
+    }
+  }
+
+  return { invoiceUrl, receiptUrl };
+}
+
 async function handleStripeWebhook(request, env) {
   if (!env.STRIPE_WEBHOOK_SECRET || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return Response.json({ error: "Webhook configuration is incomplete" }, { status: 500 });
@@ -255,27 +486,30 @@ async function handleStripeWebhook(request, env) {
   const serviceKey = String(env.SUPABASE_SERVICE_ROLE_KEY).trim();
   const supabaseHeaders = buildSupabaseAdminHeaders(serviceKey);
   const meta = session.metadata || {};
-  const checkoutType = meta.type;
+  const { invoiceUrl, receiptUrl } = await fetchStripeInvoiceAndReceipt(
+    session,
+    env.STRIPE_SECRET_KEY
+  );
 
-  if (checkoutType === "translation" && meta.order_id && meta.user_id) {
+  if (meta.type === "translation" && meta.order_id && meta.user_id) {
     const patchRes = await fetch(
       `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(meta.order_id)}&user_id=eq.${encodeURIComponent(meta.user_id)}`,
       {
         method: "PATCH",
         headers: { ...supabaseHeaders, Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "paid" }),
+        body: JSON.stringify({
+          status: "paid",
+          invoice_url: invoiceUrl,
+          receipt_url: receiptUrl,
+        }),
       }
     );
-
     if (!patchRes.ok) {
-      const details = await patchRes.text().catch(() => "");
-      return Response.json({ error: "Failed to update document_orders", details }, { status: 502 });
+      return Response.json({ error: "Failed to update document_orders" }, { status: 502 });
     }
-  } else if (checkoutType === "custom" && meta.quote_id && meta.user_id) {
+  } else if (meta.type === "custom" && meta.quote_id && meta.user_id) {
     const quote = await getProjectQuoteById(env, supabaseHeaders, meta.quote_id, meta.user_id);
-    if (!quote) {
-      return Response.json({ error: "Quote not found for webhook" }, { status: 404 });
-    }
+    if (!quote) return Response.json({ error: "Quote not found for webhook" }, { status: 404 });
 
     const totalCents = Number(quote.total_amount_cents) || 0;
     const prevPaidCents = Number(quote.paid_amount_cents) || 0;
@@ -299,13 +533,13 @@ async function handleStripeWebhook(request, env) {
         body: JSON.stringify({
           paid_amount_cents: newPaidCents,
           status: nextStatus,
+          invoice_url: invoiceUrl || quote.invoice_url || null,
+          receipt_url: receiptUrl || quote.receipt_url || null,
         }),
       }
     );
-
     if (!patchRes.ok) {
-      const details = await patchRes.text().catch(() => "");
-      return Response.json({ error: "Failed to update project_quotes", details }, { status: 502 });
+      return Response.json({ error: "Failed to update project_quotes" }, { status: 502 });
     }
   }
 
@@ -353,10 +587,9 @@ function timingSafeEqualHex(a, b) {
 
 async function getProjectQuoteById(env, supabaseHeaders, quoteId, userId) {
   const res = await fetch(
-    `${env.SUPABASE_URL}/rest/v1/project_quotes?id=eq.${encodeURIComponent(quoteId)}&user_id=eq.${encodeURIComponent(userId)}&select=id,user_id,project_title,total_amount_cents,deposit_amount_cents,paid_amount_cents,payment_option,status`,
+    `${env.SUPABASE_URL}/rest/v1/project_quotes?id=eq.${encodeURIComponent(quoteId)}&user_id=eq.${encodeURIComponent(userId)}&select=id,user_id,project_title,total_amount_cents,deposit_amount_cents,paid_amount_cents,payment_option,status,invoice_url,receipt_url`,
     { headers: supabaseHeaders }
   );
-
   if (!res.ok) return null;
   const rows = await res.json();
   return Array.isArray(rows) ? rows[0] || null : null;

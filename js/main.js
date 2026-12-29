@@ -285,7 +285,7 @@ async function loadDocumentOrders(userId) {
 
   const { data, error } = await sb
     .from("document_orders")
-    .select("id, file_name, pages, status, created_at")
+    .select("id, file_name, pages, status, invoice_url, receipt_url, created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -346,6 +346,17 @@ async function loadDocumentOrders(userId) {
       actions.appendChild(badge);
     }
 
+    const docUrl = order.invoice_url || order.receipt_url;
+    if (docUrl) {
+      const invLink = document.createElement("a");
+      invLink.className = "download-btn";
+      invLink.href = docUrl;
+      invLink.target = "_blank";
+      invLink.rel = "noopener noreferrer";
+      invLink.textContent = "Invoice / Receipt";
+      actions.appendChild(invLink);
+    }
+
     li.appendChild(actions);
     ordersPayList.appendChild(li);
   }
@@ -359,7 +370,7 @@ async function loadProjectQuotes(userId) {
   const { data, error } = await sb
     .from("project_quotes")
     .select(
-      "id, project_title, total_amount_cents, deposit_amount_cents, paid_amount_cents, payment_option, status, created_at"
+      "id, project_title, total_amount_cents, deposit_amount_cents, paid_amount_cents, payment_option, status, invoice_url, receipt_url, created_at"
     )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
@@ -448,6 +459,17 @@ async function loadProjectQuotes(userId) {
       };
       badge.textContent = labels[status] || "Pending";
       actions.appendChild(badge);
+    }
+
+    const quoteDocUrl = quote.invoice_url || quote.receipt_url;
+    if (quoteDocUrl) {
+      const invLink = document.createElement("a");
+      invLink.className = "download-btn";
+      invLink.href = quoteDocUrl;
+      invLink.target = "_blank";
+      invLink.rel = "noopener noreferrer";
+      invLink.textContent = "Invoice / Receipt";
+      actions.appendChild(invLink);
     }
 
     li.appendChild(actions);
