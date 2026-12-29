@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Inbox — Translation &amp; Web Studio</title>
+  <style>
+    :root { --bg: #081224; --panel: #0f1e38; --border: #233b63; --text: #eef4ff; --muted: #9db0d1; --accent: #2dd4bf; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, textarea, button { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 10px 12px; }
+    input, textarea { background: #071120; color: var(--text); width: 100%; }
+    button { background: var(--accent); color: #052024; font-weight: 600; cursor: pointer; border: none; }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; margin-top: 16px; }
+    .thread { padding: 10px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; margin-bottom: 8px; background: #0a172c; }
+    .thread.active { border-color: var(--accent); }
+    .msg { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; max-width: 80%; }
+    .msg.client { background: #16294a; }
+    .msg.admin { background: #114246; margin-left: auto; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginBox" class="card" style="max-width: 420px; margin: 60px auto;">
+      <h1 style="margin-top:0;">Admin Inbox</h1>
+      <p class="muted">Sign in with <strong>transwebstudio@gmail.com</strong>.</p>
+      <form id="loginForm" style="display:grid; gap:10px;">
+        <input id="email" type="email" value="transwebstudio@gmail.com" required />
+        <input id="password" type="password" placeholder="Password" required />
+        <button type="submit">Sign In</button>
+      </form>
+      <p id="loginError" class="muted" style="color:#fda4af;"></p>
+    </div>
+
+    <div id="appBox" class="hidden">
+      <div class="card row" style="justify-content:space-between;">
+        <div>
+          <strong>Admin Chat Inbox</strong>
+          <span id="adminEmail" class="muted"></span>
+        </div>
+        <div class="row">
+          <button id="refreshBtn" class="secondary" type="button">Refresh</button>
+          <button id="logoutBtn" class="secondary" type="button">Log Out</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="muted" style="margin-bottom:10px;">Conversations</div>
+          <div id="threads"></div>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; min-height:460px;">
+          <div id="threadHeader" class="muted" style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+            Select a conversation
+          </div>
+          <div id="messages" style="flex:1; overflow:auto; margin-bottom:12px;"></div>
+          <form id="replyForm" class="row hidden">
+            <textarea id="replyInput" rows="2" placeholder="Type your reply..." required></textarea>
+            <button type="submit">Send Reply</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://zgqclfbcswqsdavgizyk.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR";
+    const ADMIN_EMAIL = "transwebstudio@gmail.com";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginBox = document.getElementById("loginBox");
+    const appBox = document.getElementById("appBox");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const adminEmailEl = document.getElementById("adminEmail");
+    const threadsEl = document.getElementById("threads");
+    const threadHeaderEl = document.getElementById("threadHeader");
+    const messagesEl = document.getElementById("messages");
+    const replyForm = document.getElementById("replyForm");
+    const replyInput = document.getElementById("replyInput");
+
+    let allMessages = [];
+    let activeSessionId = null;
+
+    function groupThreads(rows) {
+      const map = new Map();
+      for (const row of rows) {
+        if (!map.has(row.session_id)) {
+          map.set(row.session_id, {
+            session_id: row.session_id,
+            user_id: row.user_id || null,
+            user_email: row.user_email || "Guest",
+            lastMessage: row.message,
+            lastAt: row.created_at,
+            messages: []
+          });
+        }
+        const t = map.get(row.session_id);
+        if (row.user_id && !t.user_id) t.user_id = row.user_id;
+        if (row.user_email && t.user_email === "Guest") t.user_email = row.user_email;
+        t.messages.push(row);
+      }
+      return [...map.values()].sort((a, b) => new Date(b.lastAt) - new Date(a.lastAt));
+    }
+
+    function render() {
+      const threads = groupThreads(allMessages);
+      threadsEl.innerHTML = "";
+      for (const t of threads) {
+        const div = document.createElement("div");
+        div.className = "thread" + (t.session_id === activeSessionId ? " active" : "");
+        div.innerHTML = `
+          <div><strong>${escapeHtml(t.user_email)}</strong></div>
+          <div class="muted">${escapeHtml(t.lastMessage)}</div>
+        `;
+        div.onclick = () => { activeSessionId = t.session_id; render(); };
+        threadsEl.appendChild(div);
+      }
+
+      const active = threads.find(t => t.session_id === activeSessionId) || threads[0] || null;
+      if (!active) {
+        threadHeaderEl.textContent = "No messages yet";
+        messagesEl.innerHTML = "";
+        replyForm.classList.add("hidden");
+        return;
+      }
+      activeSessionId = active.session_id;
+      replyForm.classList.remove("hidden");
+      threadHeaderEl.textContent = `${active.user_email} • session ${active.session_id}`;
+
+      const ordered = [...active.messages].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      messagesEl.innerHTML = ordered.map(m => `
+        <div class="msg ${m.sender === "admin" ? "admin" : "client"}">
+          <div>${escapeHtml(m.message)}</div>
+          <div class="muted" style="margin-top:4px;">${m.sender} • ${new Date(m.created_at).toLocaleString()}</div>
+        </div>
+      `).join("");
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function loadMessages() {
+      const { data, error } = await supabase
+        .from("chat_messages")
+        .select("id, session_id, user_id, user_email, sender, message, created_at")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (error) {
+        threadHeaderEl.textContent = `Error loading messages: ${error.message}`;
+        return;
+      }
+      allMessages = data || [];
+      render();
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      const email = session?.user?.email?.toLowerCase();
+      if (!session || email !== ADMIN_EMAIL) {
+        if (session) await supabase.auth.signOut();
+        appBox.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+        return;
+      }
+      loginBox.classList.add("hidden");
+      appBox.classList.remove("hidden");
+      adminEmailEl.textContent = `(${session.user.email})`;
+      await loadMessages();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginError.textContent = error.message;
+        return;
+      }
+      await checkSession();
+    });
+
+    replyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = replyInput.value.trim();
+      if (!text || !activeSessionId) return;
+
+      const thread = groupThreads(allMessages).find(t => t.session_id === activeSessionId);
+      const { error } = await supabase.from("chat_messages").insert({
+        session_id: activeSessionId,
+        user_id: thread?.user_id || null,
+        user_email: thread?.user_email === "Guest" ? null : (thread?.user_email || null),
+        sender: "admin",
+        message: text
+      });
+      if (error) {
+        alert(`Reply failed: ${error.message}`);
+        return;
+      }
+      replyInput.value = "";
+      await loadMessages();
+    });
+
+    document.getElementById("refreshBtn").onclick = loadMessages;
+    document.getElementById("logoutBtn").onclick = async () => {
+      await supabase.auth.signOut();
+      await checkSession();
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
