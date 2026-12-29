@@ -98,7 +98,7 @@ async function handleAdminOverview(request, env) {
       { headers: admin.headers }
     ),
     fetch(
-      `${env.SUPABASE_URL}/rest/v1/project_quotes?select=id,user_id,session_id,project_title,service_type,summary,pages,total_amount_cents,deposit_amount_cents,paid_amount_cents,payment_option,status,receipt_url,invoice_url,created_at&order=created_at.desc&limit=100`,
+      `${env.SUPABASE_URL}/rest/v1/project_quotes?select=id,user_id,user_email,session_id,project_title,service_type,summary,pages,total_amount_cents,deposit_amount_cents,paid_amount_cents,payment_option,status,receipt_url,invoice_url,created_at&order=created_at.desc&limit=100`,
       { headers: admin.headers }
     ),
   ]);
@@ -143,6 +143,7 @@ async function handleAdminCreateQuote(request, env) {
 
   const payload = {
     user_id: body.client_user_id || null,
+    user_email: body.client_email || null,
     session_id: body.session_id || null,
     project_title: title,
     service_type: serviceType,
@@ -163,7 +164,10 @@ async function handleAdminCreateQuote(request, env) {
 
   if (!res.ok) {
     const details = await res.text().catch(() => "");
-    return Response.json({ error: "Failed to save quote", details }, { status: 502 });
+    return Response.json(
+      { error: "Failed to save quote", status: res.status, details },
+      { status: 502 }
+    );
   }
 
   const rows = await res.json();
@@ -227,7 +231,10 @@ async function handleAdminUpdateOrder(request, env) {
 
   if (!res.ok) {
     const details = await res.text().catch(() => "");
-    return Response.json({ error: "Failed to update order", details }, { status: 502 });
+    return Response.json(
+      { error: "Failed to update order", status: res.status, details },
+      { status: 502 }
+    );
   }
 
   const rows = await res.json();

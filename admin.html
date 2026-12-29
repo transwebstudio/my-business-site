@@ -358,7 +358,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        quoteStatus.textContent = data.error || "Failed to send quote.";
+        quoteStatus.textContent = data.details || data.error || "Failed to save quote.";
         return;
       }
       quoteTitle.value = "";
