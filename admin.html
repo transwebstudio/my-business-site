@@ -4,51 +4,241 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Admin Inbox — Translation &amp; Web Studio</title>
+  <title>Admin Console — Translation &amp; Web Studio</title>
   <style>
-    :root { --bg: #081224; --panel: #0f1e38; --border: #233b63; --text: #eef4ff; --muted: #9db0d1; --accent: #2dd4bf; }
+    :root {
+      --bg: #060f1f;
+      --panel: #0c1930;
+      --panel-2: #0a1528;
+      --border: #1e355a;
+      --text: #eef4ff;
+      --muted: #8ea4c9;
+      --accent: #2dd4bf;
+      --accent-dark: #052024;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --rose: #fb7185;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1180px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0d2244 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1180px; margin: 24px auto; padding: 0 16px 40px; display: grid; gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
     .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    input, textarea, select, button { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 10px 12px; }
-    input, textarea, select { background: #071120; color: var(--text); width: 100%; }
+    .between { justify-content: space-between; }
+    input, textarea, select, button {
+      font: inherit;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    input, textarea, select {
+      background: #071120;
+      color: var(--text);
+      width: 100%;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: 2px solid rgba(45, 212, 191, 0.35);
+      border-color: var(--accent);
+    }
     .row > input, .row > select { width: auto; flex: 1 1 160px; }
-    button { background: var(--accent); color: #052024; font-weight: 600; cursor: pointer; border: none; white-space: nowrap; }
-    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .thread { padding: 10px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; margin-bottom: 8px; background: #0a172c; }
-    .thread.active { border-color: var(--accent); }
-    .msg { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; max-width: 80%; }
-    .msg.client { background: #16294a; }
-    .msg.admin { background: #114246; margin-left: auto; }
+    button {
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    button.danger {
+      background: rgba(251, 113, 133, 0.12);
+      color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+    button.danger:hover {
+      background: rgba(251, 113, 133, 0.22);
+      border-color: var(--rose);
+    }
+
+    /* Top bar & tabs */
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn.active {
+      background: rgba(45, 212, 191, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+    .tab-btn.active .badge {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* Inbox layout */
+    .inbox-grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .thread-list { display: grid; gap: 8px; margin-top: 12px; max-height: 560px; overflow: auto; }
+    .thread {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: var(--panel-2);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .thread:hover { border-color: #34578f; }
+    .thread.active {
+      border-color: var(--accent);
+      background: rgba(45, 212, 191, 0.08);
+    }
+    .thread-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .thread-preview {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toggle-hint { font-size: 11px; color: var(--accent); }
+
+    .chat-box { display: flex; flex-direction: column; height: 420px; }
+    .messages {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+    .msg { padding: 10px 13px; border-radius: 12px; max-width: 78%; line-height: 1.4; }
+    .msg.client { background: #15284a; border-bottom-left-radius: 4px; align-self: flex-start; }
+    .msg.admin { background: #0f4448; border-bottom-right-radius: 4px; align-self: flex-end; }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: var(--panel-2);
+    }
+
+    /* Cards & status pills */
+    .items-grid { display: grid; gap: 10px; }
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      background: var(--panel-2);
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(142, 164, 201, 0.16);
+      color: var(--muted);
+    }
+    .pill.completed, .pill.paid { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .pill.awaiting_payment, .pill.deposit_paid { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .pill.pending_approval { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+
     .muted { color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
-    .subgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #0a172c; margin-bottom: 8px; }
-    a { color: var(--accent); }
-    @media (max-width: 860px) { .grid, .subgrid { grid-template-columns: 1fr; } }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .inbox-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div id="loginBox" class="card" style="max-width: 420px; margin: 60px auto;">
-      <h1 style="margin-top:0;">Admin Inbox</h1>
-      <p class="muted">Sign in with <strong>transwebstudio@gmail.com</strong>.</p>
-      <form id="loginForm" style="display:grid; gap:10px;">
+    <!-- Login View -->
+    <div id="loginBox" class="card" style="max-width: 420px; margin: 72px auto;">
+      <div class="brand" style="margin-bottom: 8px;">
+        <span class="dot"></span>
+        <h1 style="margin: 0; font-size: 22px;">Admin Console</h1>
+      </div>
+      <p class="muted" style="margin-top: 0;">Sign in with <strong>transwebstudio@gmail.com</strong>.</p>
+      <form id="loginForm" style="display: grid; gap: 10px;">
         <input id="email" type="email" value="transwebstudio@gmail.com" required />
         <input id="password" type="password" placeholder="Password" required />
         <button type="submit">Sign In</button>
       </form>
-      <p id="loginError" class="muted" style="color:#fda4af;"></p>
+      <p id="loginError" class="muted" style="color: var(--rose); margin-bottom: 0;"></p>
     </div>
 
-    <div id="appBox" class="hidden" style="display:grid; gap:16px;">
-      <div class="card row" style="justify-content:space-between;">
-        <div>
-          <strong>Admin Studio Console</strong>
-          <span id="adminEmail" class="muted"></span>
+    <!-- Authenticated App -->
+    <div id="appBox" class="hidden" style="display: grid; gap: 16px;">
+      <!-- Header -->
+      <div class="card row between">
+        <div class="brand">
+          <span class="dot"></span>
+          <div>
+            <strong>Translation &amp; Web Studio</strong>
+            <span id="adminEmail" class="muted" style="margin-left: 6px;"></span>
+          </div>
         </div>
         <div class="row">
           <button id="refreshBtn" class="secondary" type="button">Refresh</button>
@@ -56,25 +246,55 @@
         </div>
       </div>
 
-      <div class="grid">
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="inbox">
+          Inbox <span class="badge" id="badgeInbox">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="orders">
+          Uploaded Documents <span class="badge" id="badgeOrders">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="quotes">
+          Quotes &amp; Invoices <span class="badge" id="badgeQuotes">0</span>
+        </button>
+      </div>
+
+      <!-- Tab: Inbox -->
+      <div id="tab-inbox" class="inbox-grid">
         <div class="card">
-          <div class="muted" style="margin-bottom:10px;">Conversations</div>
-          <div id="threads"></div>
+          <div class="row between" style="margin-bottom: 10px;">
+            <strong>Conversations</strong>
+            <span class="muted">Click to open / close</span>
+          </div>
+          <input id="threadSearch" type="search" placeholder="Search email or message..." />
+          <div id="threads" class="thread-list"></div>
         </div>
 
-        <div style="display:grid; gap:16px;">
-          <div class="card" style="display:flex; flex-direction:column; height:440px;">
-            <div id="threadHeader" class="muted" style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
-              Select a conversation
+        <div style="display: grid; gap: 16px;">
+          <div id="chatEmpty" class="empty-state">
+            <strong>No conversation open</strong>
+            <div class="muted" style="margin-top: 6px;">Click a conversation on the left to view messages and send a quote.</div>
+          </div>
+
+          <div id="chatPanel" class="card chat-box hidden">
+            <div class="row between" style="border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;">
+              <div>
+                <strong id="threadHeaderEmail"></strong>
+                <div id="threadHeaderSession" class="muted" style="font-size: 12px;"></div>
+              </div>
+              <div class="row">
+                <button type="button" id="deleteChatBtn" class="danger" style="padding: 6px 10px; font-size: 13px;">Delete Chat</button>
+                <button type="button" id="closeChatBtn" class="secondary" style="padding: 6px 10px; font-size: 13px;">Close</button>
+              </div>
             </div>
-            <div id="messages" style="flex:1; overflow:auto; margin-bottom:12px;"></div>
-            <form id="replyForm" class="row hidden">
-              <textarea id="replyInput" rows="2" placeholder="Type your reply..." style="flex:1 1 260px;" required></textarea>
+            <div id="messages" class="messages"></div>
+            <form id="replyForm" class="row">
+              <textarea id="replyInput" rows="2" placeholder="Type your reply..." style="flex: 1 1 260px;" required></textarea>
               <button type="submit">Send Reply</button>
             </form>
           </div>
 
-          <form id="quoteForm" class="card hidden" style="display:grid; gap:10px;">
+          <form id="quoteForm" class="card hidden" style="display: grid; gap: 10px;">
             <div class="muted"><strong>Send Quote to Client</strong> (posts to portal checkout &amp; chat)</div>
             <div class="row">
               <select id="quoteType">
@@ -86,9 +306,9 @@
               <input id="quoteAmount" type="number" step="0.01" min="1" placeholder="Total USD" required />
             </div>
             <input id="quoteTitle" type="text" placeholder="Title (e.g., 2 Civil Records Translation or 5-Page Business Site)" required />
-            <div class="row" style="justify-content:space-between;">
-              <label class="muted" style="display:flex; gap:8px; align-items:center; cursor:pointer;">
-                <input id="quotePostChat" type="checkbox" checked style="width:auto;" />
+            <div class="row between">
+              <label class="muted" style="display: flex; gap: 8px; align-items: center; cursor: pointer;">
+                <input id="quotePostChat" type="checkbox" checked style="width: auto;" />
                 Post quote notice in chat
               </label>
               <button type="submit" id="sendQuoteBtn">Send Quote</button>
@@ -98,15 +318,22 @@
         </div>
       </div>
 
-      <div class="subgrid">
-        <div class="card">
-          <div class="muted" style="margin-bottom:10px;"><strong>Uploaded Documents &amp; Page Counts</strong></div>
-          <div id="ordersList" class="muted">Loading...</div>
+      <!-- Tab: Uploaded Documents -->
+      <div id="tab-orders" class="card hidden">
+        <div class="row between" style="margin-bottom: 12px;">
+          <strong>Uploaded Documents &amp; Page Counts</strong>
+          <span class="muted">Set pages, preview, upload finished translation, or delete</span>
         </div>
-        <div class="card">
-          <div class="muted" style="margin-bottom:10px;"><strong>Sent Quotes &amp; Invoices</strong></div>
-          <div id="quotesList" class="muted">Loading...</div>
+        <div id="ordersList" class="items-grid muted">Loading...</div>
+      </div>
+
+      <!-- Tab: Quotes & Invoices -->
+      <div id="tab-quotes" class="card hidden">
+        <div class="row between" style="margin-bottom: 12px;">
+          <strong>Sent Quotes &amp; Invoices</strong>
+          <span class="muted">Tracks payment status, Stripe links, and cleanup</span>
         </div>
+        <div id="quotesList" class="items-grid muted">Loading...</div>
       </div>
     </div>
   </div>
@@ -125,11 +352,19 @@
     const loginForm = document.getElementById("loginForm");
     const loginError = document.getElementById("loginError");
     const adminEmailEl = document.getElementById("adminEmail");
+
     const threadsEl = document.getElementById("threads");
-    const threadHeaderEl = document.getElementById("threadHeader");
+    const threadSearch = document.getElementById("threadSearch");
+    const chatEmpty = document.getElementById("chatEmpty");
+    const chatPanel = document.getElementById("chatPanel");
+    const threadHeaderEmail = document.getElementById("threadHeaderEmail");
+    const threadHeaderSession = document.getElementById("threadHeaderSession");
+    const closeChatBtn = document.getElementById("closeChatBtn");
+    const deleteChatBtn = document.getElementById("deleteChatBtn");
     const messagesEl = document.getElementById("messages");
     const replyForm = document.getElementById("replyForm");
     const replyInput = document.getElementById("replyInput");
+
     const quoteForm = document.getElementById("quoteForm");
     const quoteType = document.getElementById("quoteType");
     const quotePages = document.getElementById("quotePages");
@@ -137,13 +372,28 @@
     const quoteTitle = document.getElementById("quoteTitle");
     const quotePostChat = document.getElementById("quotePostChat");
     const quoteStatus = document.getElementById("quoteStatus");
+
     const ordersListEl = document.getElementById("ordersList");
     const quotesListEl = document.getElementById("quotesList");
+    const badgeInbox = document.getElementById("badgeInbox");
+    const badgeOrders = document.getElementById("badgeOrders");
+    const badgeQuotes = document.getElementById("badgeQuotes");
 
     let allMessages = [];
     let allOrders = [];
     let allQuotes = [];
     let activeSessionId = null;
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        ["inbox", "orders", "quotes"].forEach((t) => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
 
     function groupThreads(rows) {
       const map = new Map();
@@ -175,27 +425,40 @@
       return session?.access_token || "";
     }
 
+    function statusPill(status) {
+      const s = String(status || "unknown");
+      return `<span class="pill ${escapeHtml(s)}">${escapeHtml(s.replace(/_/g, " "))}</span>`;
+    }
+
     function renderOrders() {
+      badgeOrders.textContent = String(allOrders.length);
       if (!allOrders.length) {
-        ordersListEl.innerHTML = `<div class="muted">No uploaded documents yet.</div>`;
+        ordersListEl.innerHTML = `<div class="empty-state">No uploaded documents yet.</div>`;
         return;
       }
       ordersListEl.innerHTML = allOrders.map(o => {
         const docLink = o.invoice_url || o.receipt_url
-          ? `<a href="${escapeHtml(o.invoice_url || o.receipt_url)}" target="_blank" rel="noopener">Invoice/Receipt</a>`
-          : "";
+          ? `<a href="${escapeHtml(o.invoice_url || o.receipt_url)}" target="_blank" rel="noopener">Invoice / Receipt</a>`
+          : `<span class="muted">No invoice yet</span>`;
         return `
           <div class="item">
-            <div><strong>${escapeHtml(o.file_name)}</strong> <span class="muted">(${escapeHtml(o.user_email || o.user_id || "client")})</span></div>
-            <div class="muted" style="margin:4px 0;">Status: <strong>${escapeHtml(o.status)}</strong> • Pages: ${o.pages ?? "—"} ${docLink ? "• " + docLink : ""}</div>
-            <div class="row" style="margin-top:6px;">
-              <input type="number" min="1" placeholder="Pages" value="${o.pages ?? ""}" data-order-pages="${o.id}" style="max-width:110px;padding:6px 8px;" />
-              <button type="button" class="secondary" data-approve-order="${o.id}" style="padding:6px 10px;">Set Awaiting Payment</button>
-              <button type="button" class="secondary" data-open-doc="${escapeHtml(o.file_path || "")}" style="padding:6px 10px;">Preview File</button>
+            <div class="row between">
+              <div>
+                <strong>${escapeHtml(o.file_name)}</strong>
+                <span class="muted" style="margin-left:6px;">${escapeHtml(o.user_email || o.user_id || "client")}</span>
+              </div>
+              <div class="row">
+                ${statusPill(o.status)}
+                <button type="button" class="danger" data-delete-order="${o.id}" data-file-path="${escapeHtml(o.file_path || "")}" style="padding:4px 9px;font-size:12px;">Delete</button>
+              </div>
             </div>
-            <div class="row" style="margin-top:6px;">
-              <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" data-done-file="${o.id}" style="max-width:210px;padding:4px 6px;" />
-              <button type="button" data-upload-done="${o.id}" data-file-path="${escapeHtml(o.file_path || "")}" style="padding:6px 10px;">Upload Done File</button>
+            <div class="muted" style="margin:6px 0 10px;">Pages: <strong>${o.pages ?? "—"}</strong> • ${docLink}</div>
+            <div class="row">
+              <input type="number" min="1" placeholder="Pages" value="${o.pages ?? ""}" data-order-pages="${o.id}" style="max-width:100px;padding:7px 10px;" />
+              <button type="button" class="secondary" data-approve-order="${o.id}" style="padding:7px 12px;">Set Awaiting Payment</button>
+              <button type="button" class="secondary" data-open-doc="${escapeHtml(o.file_path || "")}" style="padding:7px 12px;">Preview File</button>
+              <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" data-done-file="${o.id}" style="max-width:220px;padding:5px 8px;" />
+              <button type="button" data-upload-done="${o.id}" data-file-path="${escapeHtml(o.file_path || "")}" style="padding:7px 12px;">Upload Done File</button>
             </div>
           </div>
         `;
@@ -265,11 +528,31 @@
           await loadOverview();
         };
       });
+
+      ordersListEl.querySelectorAll("[data-delete-order]").forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm("Delete this document order and its stored files?")) return;
+          const orderId = btn.getAttribute("data-delete-order");
+          const filePath = btn.getAttribute("data-file-path");
+          btn.disabled = true;
+          const token = await getAccessToken();
+          const res = await fetch("/api/admin/orders", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ orderId, file_path: filePath }),
+          });
+          const data = await res.json().catch(() => ({}));
+          btn.disabled = false;
+          if (!res.ok) return alert(data.details || data.error || "Could not delete order.");
+          await loadOverview();
+        };
+      });
     }
 
     function renderQuotes() {
+      badgeQuotes.textContent = String(allQuotes.length);
       if (!allQuotes.length) {
-        quotesListEl.innerHTML = `<div class="muted">No quotes sent yet.</div>`;
+        quotesListEl.innerHTML = `<div class="empty-state">No quotes sent yet.</div>`;
         return;
       }
       quotesListEl.innerHTML = allQuotes.map(q => {
@@ -280,49 +563,122 @@
           : `<span class="muted">No invoice yet</span>`;
         return `
           <div class="item">
-            <div><strong>${escapeHtml(q.project_title || "Quote")}</strong> — $${total} USD <span class="muted">(Paid: $${paid})</span></div>
-            <div class="muted" style="margin-top:4px;">Status: <strong>${escapeHtml(q.status)}</strong> • ${link}</div>
+            <div class="row between">
+              <div>
+                <strong>${escapeHtml(q.project_title || "Quote")}</strong>
+                <span class="muted" style="margin-left:6px;">${escapeHtml(q.user_email || "client")}</span>
+              </div>
+              <div class="row">
+                ${statusPill(q.status)}
+                <button type="button" class="danger" data-delete-quote="${q.id}" style="padding:4px 9px;font-size:12px;">Delete</button>
+              </div>
+            </div>
+            <div class="muted" style="margin-top:6px;">Total: <strong>$${total} USD</strong> • Paid: $${paid} • ${link}</div>
           </div>
         `;
       }).join("");
+
+      quotesListEl.querySelectorAll("[data-delete-quote]").forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm("Delete this quote?")) return;
+          const quoteId = btn.getAttribute("data-delete-quote");
+          btn.disabled = true;
+          const token = await getAccessToken();
+          const res = await fetch("/api/admin/quotes", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ quoteId }),
+          });
+          const data = await res.json().catch(() => ({}));
+          btn.disabled = false;
+          if (!res.ok) return alert(data.details || data.error || "Could not delete quote.");
+          await loadOverview();
+        };
+      });
     }
 
     function render() {
-      const threads = groupThreads(allMessages);
+      const allThreads = groupThreads(allMessages);
+      badgeInbox.textContent = String(allThreads.length);
+
+      const filter = threadSearch.value.trim().toLowerCase();
+      const threads = filter
+        ? allThreads.filter(t =>
+            t.user_email.toLowerCase().includes(filter) ||
+            String(t.lastMessage || "").toLowerCase().includes(filter)
+          )
+        : allThreads;
+
       threadsEl.innerHTML = "";
-      for (const t of threads) {
-        const div = document.createElement("div");
-        div.className = "thread" + (t.session_id === activeSessionId ? " active" : "");
-        div.innerHTML = `
-          <div><strong>${escapeHtml(t.user_email)}</strong></div>
-          <div class="muted">${escapeHtml(t.lastMessage)}</div>
-        `;
-        div.onclick = () => { activeSessionId = t.session_id; render(); };
-        threadsEl.appendChild(div);
+      if (!threads.length) {
+        threadsEl.innerHTML = `<div class="muted" style="padding:12px;">No matching conversations.</div>`;
+      } else {
+        for (const t of threads) {
+          const isOpen = t.session_id === activeSessionId;
+          const div = document.createElement("div");
+          div.className = "thread" + (isOpen ? " active" : "");
+          div.innerHTML = `
+            <div class="thread-top">
+              <strong>${escapeHtml(t.user_email)}</strong>
+              <span class="toggle-hint">${isOpen ? "Hide" : "Open"}</span>
+            </div>
+            <div class="thread-preview">${escapeHtml(t.lastMessage)}</div>
+            <div class="muted" style="font-size:11px; margin-top:4px;">${t.messages.length} message${t.messages.length === 1 ? "" : "s"} • ${new Date(t.lastAt).toLocaleString()}</div>
+          `;
+          div.onclick = () => {
+            activeSessionId = isOpen ? null : t.session_id;
+            render();
+          };
+          threadsEl.appendChild(div);
+        }
       }
 
-      const active = threads.find(t => t.session_id === activeSessionId) || threads[0] || null;
+      const active = activeSessionId ? allThreads.find(t => t.session_id === activeSessionId) : null;
       if (!active) {
-        threadHeaderEl.textContent = "No messages yet";
-        messagesEl.innerHTML = "";
-        replyForm.classList.add("hidden");
+        chatEmpty.classList.remove("hidden");
+        chatPanel.classList.add("hidden");
         quoteForm.classList.add("hidden");
         return;
       }
-      activeSessionId = active.session_id;
-      replyForm.classList.remove("hidden");
+
+      chatEmpty.classList.add("hidden");
+      chatPanel.classList.remove("hidden");
       quoteForm.classList.remove("hidden");
-      threadHeaderEl.textContent = `${active.user_email} • session ${active.session_id}`;
+      threadHeaderEmail.textContent = active.user_email;
+      threadHeaderSession.textContent = `Session ${active.session_id}`;
 
       const ordered = [...active.messages].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
       messagesEl.innerHTML = ordered.map(m => `
         <div class="msg ${m.sender === "admin" ? "admin" : "client"}">
           <div>${escapeHtml(m.message)}</div>
-          <div class="muted" style="margin-top:4px;">${m.sender} • ${new Date(m.created_at).toLocaleString()}</div>
+          <div class="muted" style="margin-top:4px; font-size:11px;">${m.sender} • ${new Date(m.created_at).toLocaleString()}</div>
         </div>
       `).join("");
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
+
+    threadSearch.addEventListener("input", render);
+    closeChatBtn.addEventListener("click", () => {
+      activeSessionId = null;
+      render();
+    });
+
+    deleteChatBtn.addEventListener("click", async () => {
+      if (!activeSessionId) return;
+      if (!confirm("Delete all messages in this conversation?")) return;
+      deleteChatBtn.disabled = true;
+      const token = await getAccessToken();
+      const res = await fetch("/api/admin/thread", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ session_id: activeSessionId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      deleteChatBtn.disabled = false;
+      if (!res.ok) return alert(data.details || data.error || "Could not delete conversation.");
+      activeSessionId = null;
+      await loadMessages();
+    });
 
     async function loadMessages() {
       const { data, error } = await supabase
@@ -331,7 +687,7 @@
         .order("created_at", { ascending: false })
         .limit(500);
       if (error) {
-        threadHeaderEl.textContent = `Error loading messages: ${error.message}`;
+        threadsEl.innerHTML = `<div class="muted">Error loading messages: ${escapeHtml(error.message)}</div>`;
         return;
       }
       allMessages = data || [];

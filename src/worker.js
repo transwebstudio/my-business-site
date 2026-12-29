@@ -22,8 +22,20 @@ export default {
       return handleAdminCreateQuote(request, env);
     }
 
+    if (url.pathname === "/api/admin/quotes" && request.method === "DELETE") {
+      return handleAdminDeleteQuote(request, env);
+    }
+
     if (url.pathname === "/api/admin/orders" && request.method === "PATCH") {
       return handleAdminUpdateOrder(request, env);
+    }
+
+    if (url.pathname === "/api/admin/orders" && request.method === "DELETE") {
+      return handleAdminDeleteOrder(request, env);
+    }
+
+    if (url.pathname === "/api/admin/thread" && request.method === "DELETE") {
+      return handleAdminDeleteThread(request, env);
     }
 
     if (url.pathname === "/api/admin/doc-url" && request.method === "POST") {
@@ -200,6 +212,40 @@ async function handleAdminCreateQuote(request, env) {
   return Response.json({ quote: created }, { status: 201 });
 }
 
+async function handleAdminDeleteQuote(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body.quoteId) {
+    return Response.json({ error: "Missing quoteId" }, { status: 400 });
+  }
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/project_quotes?id=eq.${encodeURIComponent(body.quoteId)}`,
+    {
+      method: "DELETE",
+      headers: { ...admin.headers, Prefer: "return=minimal" },
+    }
+  );
+
+  if (!res.ok) {
+    const details = await res.text().catch(() => "");
+    return Response.json(
+      { error: "Failed to delete quote", status: res.status, details },
+      { status: 502 }
+    );
+  }
+
+  return Response.json({ ok: true });
+}
+
 async function handleAdminUpdateOrder(request, env) {
   const admin = await requireAdmin(request, env);
   if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
@@ -243,6 +289,89 @@ async function handleAdminUpdateOrder(request, env) {
 
   const rows = await res.json();
   return Response.json({ order: Array.isArray(rows) ? rows[0] : null });
+}
+
+async function handleAdminDeleteOrder(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body.orderId) {
+    return Response.json({ error: "Missing orderId" }, { status: 400 });
+  }
+
+  // Best-effort cleanup of original and done- files in Storage
+  const filePath = String(body.file_path || "").trim();
+  if (filePath && filePath.includes("/")) {
+    const slashIdx = filePath.indexOf("/");
+    const userId = filePath.slice(0, slashIdx);
+    const originalName = filePath.slice(slashIdx + 1);
+    const donePath = `${userId}/done-${originalName}`;
+
+    await fetch(`${env.SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}`, {
+      method: "DELETE",
+      headers: admin.headers,
+      body: JSON.stringify({ prefixes: [filePath, donePath] }),
+    }).catch(() => {});
+  }
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(body.orderId)}`,
+    {
+      method: "DELETE",
+      headers: { ...admin.headers, Prefer: "return=minimal" },
+    }
+  );
+
+  if (!res.ok) {
+    const details = await res.text().catch(() => "");
+    return Response.json(
+      { error: "Failed to delete order", status: res.status, details },
+      { status: 502 }
+    );
+  }
+
+  return Response.json({ ok: true });
+}
+
+async function handleAdminDeleteThread(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body.session_id) {
+    return Response.json({ error: "Missing session_id" }, { status: 400 });
+  }
+
+  const res = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/chat_messages?session_id=eq.${encodeURIComponent(body.session_id)}`,
+    {
+      method: "DELETE",
+      headers: { ...admin.headers, Prefer: "return=minimal" },
+    }
+  );
+
+  if (!res.ok) {
+    const details = await res.text().catch(() => "");
+    return Response.json(
+      { error: "Failed to delete conversation", status: res.status, details },
+      { status: 502 }
+    );
+  }
+
+  return Response.json({ ok: true });
 }
 
 async function handleAdminDocUrl(request, env) {
