@@ -312,11 +312,8 @@
                 <button class="btn btn-primary" type="button" id="portal-tab-upload" aria-selected="true">
                   Upload a New Document
                 </button>
-                <button class="btn btn-secondary" type="button" id="portal-tab-history" aria-selected="false">
-                  Previously Uploaded
-                </button>
-                <button class="btn btn-secondary" type="button" id="portal-tab-status" aria-selected="false">
-                  Status of Document
+                <button class="btn btn-secondary" type="button" id="portal-tab-docs" aria-selected="false">
+                  My Documents
                 </button>
                 <button class="btn btn-secondary" type="button" id="portal-tab-pay" aria-selected="false">
                   Pay &amp; Checkout
@@ -368,21 +365,21 @@
                 </details>
               </div>
 
-              <div id="portal-view-history" hidden>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                  <p class="muted" style="margin: 0;">Files stored in your private bucket folder (90-day retention).</p>
+              <div id="portal-view-docs" hidden>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                  <p class="muted" style="margin: 0;">
+                    Track translation progress, preview files, or replace/remove unpaid uploads (90-day retention).
+                  </p>
                   <button class="btn btn-secondary" type="button" id="refresh-files-btn">Refresh</button>
                 </div>
-                <ul id="uploaded-files-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
-                <p id="history-status" class="muted" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
-              </div>
-
-              <div id="portal-view-status" hidden>
-                <p class="muted" style="margin: 0 0 0.75rem;">
-                  Current translation &amp; review progress for your uploaded documents.
-                </p>
-                <ul id="status-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
-                <p id="status-empty" class="muted" style="margin: 0.5rem 0 0;"></p>
+                <input
+                  id="replace-file-input"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  hidden
+                />
+                <ul id="my-docs-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
+                <p id="docs-status" class="muted status-msg" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
               </div>
 
               <div id="portal-view-pay" hidden>
