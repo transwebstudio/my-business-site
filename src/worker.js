@@ -7,6 +7,11 @@ export default {
       return handleCreateCheckout(request, env);
     }
 
+    // Handle Stripe Webhook events to automatically update Supabase
+    if (url.pathname === "/api/stripe-webhook" && request.method === "POST") {
+      return handleStripeWebhook(request, env);
+    }
+
     // Serve all static website files (index.html, login.html, css, js, etc.)
     return env.ASSETS.fetch(request);
   },
@@ -17,6 +22,7 @@ function buildSupabaseAdminHeaders(serviceKey) {
   const headers = {
     apikey: serviceKey,
     Accept: "application/json",
+    "Content-Type": "application/json",
   };
   if (isJwtKey) {
     headers.Authorization = `Bearer ${serviceKey}`;
@@ -214,6 +220,135 @@ async function handleCreateCheckout(request, env) {
   }
 
   return Response.json({ url: session.url });
+}
+
+// POST /api/stripe-webhook
+async function handleStripeWebhook(request, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return Response.json({ error: "Webhook configuration is incomplete" }, { status: 500 });
+  }
+
+  const sigHeader = request.headers.get("Stripe-Signature") || "";
+  const rawBody = await request.text();
+
+  const validSig = await verifyStripeSignature(rawBody, sigHeader, env.STRIPE_WEBHOOK_SECRET);
+  if (!validSig) {
+    return Response.json({ error: "Invalid Stripe signature" }, { status: 400 });
+  }
+
+  let event;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  if (event.type !== "checkout.session.completed") {
+    return Response.json({ received: true, ignored: event.type });
+  }
+
+  const session = event.data?.object || {};
+  if (session.payment_status && session.payment_status !== "paid") {
+    return Response.json({ received: true, status: session.payment_status });
+  }
+
+  const serviceKey = String(env.SUPABASE_SERVICE_ROLE_KEY).trim();
+  const supabaseHeaders = buildSupabaseAdminHeaders(serviceKey);
+  const meta = session.metadata || {};
+  const checkoutType = meta.type;
+
+  if (checkoutType === "translation" && meta.order_id && meta.user_id) {
+    const patchRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(meta.order_id)}&user_id=eq.${encodeURIComponent(meta.user_id)}`,
+      {
+        method: "PATCH",
+        headers: { ...supabaseHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "paid" }),
+      }
+    );
+
+    if (!patchRes.ok) {
+      const details = await patchRes.text().catch(() => "");
+      return Response.json({ error: "Failed to update document_orders", details }, { status: 502 });
+    }
+  } else if (checkoutType === "custom" && meta.quote_id && meta.user_id) {
+    const quote = await getProjectQuoteById(env, supabaseHeaders, meta.quote_id, meta.user_id);
+    if (!quote) {
+      return Response.json({ error: "Quote not found for webhook" }, { status: 404 });
+    }
+
+    const totalCents = Number(quote.total_amount_cents) || 0;
+    const prevPaidCents = Number(quote.paid_amount_cents) || 0;
+    const paidThisSession =
+      Number(session.amount_subtotal) > 0
+        ? Number(session.amount_subtotal)
+        : Number(meta.charge_cents) || 0;
+
+    const newPaidCents = Math.min(
+      totalCents > 0 ? totalCents : prevPaidCents + paidThisSession,
+      prevPaidCents + paidThisSession
+    );
+    const nextStatus =
+      totalCents > 0 && newPaidCents >= totalCents ? "paid" : "deposit_paid";
+
+    const patchRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/project_quotes?id=eq.${encodeURIComponent(quote.id)}&user_id=eq.${encodeURIComponent(meta.user_id)}`,
+      {
+        method: "PATCH",
+        headers: { ...supabaseHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({
+          paid_amount_cents: newPaidCents,
+          status: nextStatus,
+        }),
+      }
+    );
+
+    if (!patchRes.ok) {
+      const details = await patchRes.text().catch(() => "");
+      return Response.json({ error: "Failed to update project_quotes", details }, { status: 502 });
+    }
+  }
+
+  return Response.json({ received: true });
+}
+
+async function verifyStripeSignature(payload, sigHeader, secret) {
+  const parts = sigHeader.split(",").reduce((acc, part) => {
+    const [k, v] = part.split("=");
+    if (k && v) acc[k.trim()] = v.trim();
+    return acc;
+  }, {});
+
+  const timestamp = parts.t;
+  const signature = parts.v1;
+  if (!timestamp || !signature) return false;
+
+  const ageSeconds = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
+  if (!Number.isFinite(ageSeconds) || ageSeconds > 300) return false;
+
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signed = await crypto.subtle.sign("HMAC", key, encoder.encode(`${timestamp}.${payload}`));
+  const computedHex = Array.from(new Uint8Array(signed))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  return timingSafeEqualHex(computedHex, signature);
+}
+
+function timingSafeEqualHex(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
 }
 
 async function getProjectQuoteById(env, supabaseHeaders, quoteId, userId) {
