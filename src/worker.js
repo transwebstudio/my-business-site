@@ -30,6 +30,10 @@ export default {
       return handleAdminDocUrl(request, env);
     }
 
+    if (url.pathname === "/api/admin/upload-done" && request.method === "POST") {
+      return handleAdminUploadDone(request, env);
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
@@ -280,6 +284,73 @@ async function handleAdminDocUrl(request, env) {
     : `${env.SUPABASE_URL}/storage/v1${signedPath}`;
 
   return Response.json({ url: fullUrl });
+}
+
+async function handleAdminUploadDone(request, env) {
+  const admin = await requireAdmin(request, env);
+  if (admin.error) return Response.json({ error: admin.error }, { status: admin.status });
+
+  let formData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return Response.json({ error: "Invalid multipart form data" }, { status: 400 });
+  }
+
+  const file = formData.get("file");
+  const originalPath = String(formData.get("file_path") || "").trim();
+  const orderId = String(formData.get("order_id") || "").trim();
+
+  if (!file || typeof file === "string" || !originalPath || !originalPath.includes("/")) {
+    return Response.json({ error: "Missing file or valid file_path" }, { status: 400 });
+  }
+
+  const slashIdx = originalPath.indexOf("/");
+  const userId = originalPath.slice(0, slashIdx);
+  const originalName = originalPath.slice(slashIdx + 1);
+  const donePath = `${userId}/done-${originalName}`;
+
+  const uploadHeaders = {
+    apikey: admin.serviceKey,
+    "Content-Type": file.type || "application/octet-stream",
+    "x-upsert": "true",
+  };
+  if (admin.serviceKey.startsWith("eyJ")) {
+    uploadHeaders.Authorization = `Bearer ${admin.serviceKey}`;
+  }
+
+  const uploadRes = await fetch(
+    `${env.SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${donePath
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/")}`,
+    {
+      method: "POST",
+      headers: uploadHeaders,
+      body: file,
+    }
+  );
+
+  if (!uploadRes.ok) {
+    const details = await uploadRes.text().catch(() => "");
+    return Response.json(
+      { error: "Failed to upload translated file", status: uploadRes.status, details },
+      { status: 502 }
+    );
+  }
+
+  if (orderId) {
+    await fetch(
+      `${env.SUPABASE_URL}/rest/v1/document_orders?id=eq.${encodeURIComponent(orderId)}`,
+      {
+        method: "PATCH",
+        headers: { ...admin.headers, Prefer: "return=minimal" },
+        body: JSON.stringify({ status: "completed" }),
+      }
+    ).catch(() => {});
+  }
+
+  return Response.json({ ok: true, donePath });
 }
 
 async function handleCreateCheckout(request, env) {

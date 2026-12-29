@@ -193,6 +193,10 @@
               <button type="button" class="secondary" data-approve-order="${o.id}" style="padding:6px 10px;">Set Awaiting Payment</button>
               <button type="button" class="secondary" data-open-doc="${escapeHtml(o.file_path || "")}" style="padding:6px 10px;">Preview File</button>
             </div>
+            <div class="row" style="margin-top:6px;">
+              <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" data-done-file="${o.id}" style="max-width:210px;padding:4px 6px;" />
+              <button type="button" data-upload-done="${o.id}" data-file-path="${escapeHtml(o.file_path || "")}" style="padding:6px 10px;">Upload Done File</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -230,6 +234,35 @@
           } else {
             alert(data.error || "Could not open file preview.");
           }
+        };
+      });
+
+      ordersListEl.querySelectorAll("[data-upload-done]").forEach(btn => {
+        btn.onclick = async () => {
+          const orderId = btn.getAttribute("data-upload-done");
+          const filePath = btn.getAttribute("data-file-path");
+          const fileInput = ordersListEl.querySelector(`[data-done-file="${orderId}"]`);
+          const file = fileInput?.files?.[0];
+          if (!file) return alert("Choose the translated file first.");
+
+          btn.disabled = true;
+          btn.textContent = "Uploading...";
+          const token = await getAccessToken();
+          const fd = new FormData();
+          fd.append("file", file);
+          fd.append("file_path", filePath);
+          fd.append("order_id", orderId);
+
+          const res = await fetch("/api/admin/upload-done", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+          });
+          const data = await res.json().catch(() => ({}));
+          btn.disabled = false;
+          btn.textContent = "Upload Done File";
+          if (!res.ok) return alert(data.details || data.error || "Upload failed.");
+          await loadOverview();
         };
       });
     }
