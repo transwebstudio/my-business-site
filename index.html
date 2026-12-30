@@ -26,6 +26,11 @@
         object-position: center top;
         z-index: 0;
         pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.65s ease-in-out;
+      }
+      .home-bg-video.is-active {
+        opacity: 1;
       }
       .home-overlay-stage::before {
         content: "";
@@ -104,12 +109,21 @@
     <main class="hero-main">
       <section class="home-overlay-stage">
         <video
-          class="home-bg-video"
+          class="home-bg-video home-bg-video-a is-active"
           autoplay
           muted
-          loop
           playsinline
-          preload="metadata"
+          preload="auto"
+          poster="/images-hero-flags-map.png"
+          aria-hidden="true"
+        >
+          <source src="https://pub-9ca116ecb787421eb301ce51f380caa7.r2.dev/world.mp4" type="video/mp4" />
+        </video>
+        <video
+          class="home-bg-video home-bg-video-b"
+          muted
+          playsinline
+          preload="auto"
           poster="/images-hero-flags-map.png"
           aria-hidden="true"
         >
@@ -230,5 +244,63 @@
         </span>
       </div>
     </footer>
+
+    <script>
+      (() => {
+        const videoA = document.querySelector(".home-bg-video-a");
+        const videoB = document.querySelector(".home-bg-video-b");
+        if (!videoA || !videoB || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const fadeLeadSec = 0.7;
+        const fadeDurationMs = 650;
+        let activeVideo = videoA;
+        let nextVideo = videoB;
+        let switching = false;
+
+        const playSafe = (vid) => {
+          const p = vid.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        };
+
+        const switchVideos = () => {
+          if (switching) return;
+          switching = true;
+
+          const outgoing = activeVideo;
+          const incoming = nextVideo;
+
+          incoming.currentTime = 0;
+          playSafe(incoming);
+
+          incoming.classList.add("is-active");
+          outgoing.classList.remove("is-active");
+
+          window.setTimeout(() => {
+            outgoing.pause();
+            outgoing.currentTime = 0;
+            activeVideo = incoming;
+            nextVideo = outgoing;
+            switching = false;
+          }, fadeDurationMs);
+        };
+
+        const handleTimeUpdate = (vid) => {
+          if (vid !== activeVideo || switching) return;
+          if (!vid.duration || Number.isNaN(vid.duration)) return;
+          if (vid.duration - vid.currentTime <= fadeLeadSec) {
+            switchVideos();
+          }
+        };
+
+        [videoA, videoB].forEach((vid) => {
+          vid.addEventListener("timeupdate", () => handleTimeUpdate(vid));
+          vid.addEventListener("ended", () => {
+            if (vid === activeVideo) switchVideos();
+          });
+        });
+
+        playSafe(videoA);
+      })();
+    </script>
   </body>
 </html>
