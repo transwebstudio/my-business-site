@@ -129,6 +129,21 @@ const I18N = {
     quotes_desc: "Los proyectos personalizados de sitios web y apps se cotizan según el alcance. Una vez aprobada tu cotización, podrás pagarla aquí o escribirnos por el chat del portal.",
     cta_go_upload: "Ir a Subir",
     cta_create_upload: "Crear Cuenta y Subir",
+
+    // translation.html
+    tr_page_title: "Traducción de Documentos Inglés y Español — Translation & Web Studio",
+    tr_page_desc: "Traducción de documentos inglés-español certificada y compatible con USCIS desde $26.99 por página con entrega en 5 a 24 horas.",
+    tr_page_heading: "Traducción de Documentos Inglés y Español",
+    tr_page_sub: "Traducción escrita precisa de documentos; no incluye interpretación de voz ni telefónica.",
+    tr_pricing_html: "<strong>Precio:</strong> Oferta actual $26.99 por página.",
+    tr_turnaround_html: "<strong>Tiempo de entrega:</strong> 5 a 24 horas para solicitudes estándar.",
+    tr_docs_heading: "Documentos que traducimos:",
+    tr_doc_1: "Actas y registros civiles (certificados de nacimiento, matrimonio, divorcio)",
+    tr_doc_2: "Documentos de identidad y viaje",
+    tr_doc_3: "Pruebas de respaldo y documentación legal",
+    tr_doc_4: "Traducciones compatibles con USCIS",
+    tr_have_account: "¿Ya tienes cuenta? Inicia sesión",
+    tr_chat_welcome: "¡Hola! Pregunta por traducción inglés-español ($26.99/página, 5–24 h), sitios web o apps.",
   },
 };
 
