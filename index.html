@@ -16,6 +16,7 @@
         position: relative;
         overflow: hidden;
         padding: 3.5rem 0 4.5rem;
+        background-color: #080d16;
       }
       .home-bg-video {
         position: absolute;
@@ -68,7 +69,27 @@
         border-radius: 18px;
         padding: 2rem;
       }
-      @media (max-width: 767px), (prefers-reduced-motion: reduce) {
+      @media (max-width: 767px) {
+        .home-overlay-stage {
+          padding: 2rem 0 2.75rem;
+        }
+        .home-bg-video {
+          object-position: center center;
+        }
+        .home-overlay-stage .cards-overlap {
+          margin-top: 1.5rem;
+        }
+        .home-overlay-stage .card,
+        .home-overlay-stage .section-center-inner {
+          backdrop-filter: none;
+          background: rgba(11, 16, 26, 0.92);
+        }
+        .home-overlay-stage .section-center-inner {
+          margin-top: 1.5rem;
+          padding: 1.5rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
         .home-bg-video {
           display: none;
         }
@@ -258,6 +279,7 @@
         let switching = false;
 
         const playSafe = (vid) => {
+          vid.muted = true;
           const p = vid.play();
           if (p && typeof p.catch === "function") p.catch(() => {});
         };
@@ -272,16 +294,27 @@
           incoming.currentTime = 0;
           playSafe(incoming);
 
-          incoming.classList.add("is-active");
-          outgoing.classList.remove("is-active");
+          const finishFade = () => {
+            incoming.classList.add("is-active");
+            outgoing.classList.remove("is-active");
 
-          window.setTimeout(() => {
-            outgoing.pause();
-            outgoing.currentTime = 0;
-            activeVideo = incoming;
-            nextVideo = outgoing;
-            switching = false;
-          }, fadeDurationMs);
+            window.setTimeout(() => {
+              outgoing.pause();
+              outgoing.currentTime = 0;
+              activeVideo = incoming;
+              nextVideo = outgoing;
+              switching = false;
+            }, fadeDurationMs);
+          };
+
+          if (incoming.readyState >= 2) {
+            finishFade();
+          } else {
+            incoming.addEventListener("canplay", finishFade, { once: true });
+            window.setTimeout(() => {
+              if (switching && !incoming.classList.contains("is-active")) finishFade();
+            }, 1500);
+          }
         };
 
         const handleTimeUpdate = (vid) => {
@@ -297,6 +330,22 @@
           vid.addEventListener("ended", () => {
             if (vid === activeVideo) switchVideos();
           });
+          vid.addEventListener("canplay", () => {
+            if (vid === activeVideo && vid.paused) playSafe(vid);
+          });
+          vid.addEventListener("loadeddata", () => {
+            if (vid === activeVideo && vid.paused) playSafe(vid);
+          });
+        });
+
+        const unlockPlayback = () => {
+          if (activeVideo && activeVideo.paused) playSafe(activeVideo);
+        };
+
+        document.addEventListener("touchstart", unlockPlayback, { once: true, passive: true });
+        document.addEventListener("scroll", unlockPlayback, { once: true, passive: true });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) unlockPlayback();
         });
 
         playSafe(videoA);
