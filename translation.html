@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>English &amp; Spanish Document Translation — Translation &amp; Web Studio</title>
+    <title data-i18n="tr_page_title">English &amp; Spanish Document Translation — Translation &amp; Web Studio</title>
     <meta
       name="description"
+      data-i18n-content="tr_page_desc"
       content="Certified and USCIS-compliant English-Spanish document translation starting at $26.99 per page with 5 to 24 hour turnaround."
     />
     <link rel="stylesheet" href="/css/css.css" />
@@ -16,14 +17,14 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="/index.html">
-          <span class="brand-title">TRANSLATION &amp; WEB STUDIO</span>
-          <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
+          <span class="brand-title" data-i18n="brand_title">TRANSLATION &amp; WEB STUDIO</span>
+          <span class="brand-sub" data-i18n="brand_sub">Websites &bull; Apps &bull; Global Translation</span>
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="/translation.html" aria-current="page">Translation</a>
-          <a class="nav-link" href="/login.html" id="nav-portal-link">Client Portal</a>
-          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
-          <a class="nav-link" href="/contact.html">Contact</a>
+          <a class="nav-link" href="/translation.html" aria-current="page" data-i18n="nav_translation">Translation</a>
+          <a class="nav-link" href="/login.html" id="nav-portal-link" data-i18n="nav_portal">Client Portal</a>
+          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden data-i18n="nav_logout">Log Out</button>
+          <a class="nav-link" href="/contact.html" data-i18n="nav_contact">Contact</a>
           <a class="lang-pill" href="/translation.html" lang="es" title="Spanish version">ES</a>
           <button
             class="nav-chat-btn"
@@ -31,6 +32,7 @@
             id="open-chat-btn"
             aria-controls="ai-chat-drawer"
             aria-expanded="false"
+            data-i18n="nav_chat"
           >
             Chat
           </button>
@@ -43,22 +45,22 @@
         <div class="container portal-wrap">
           <div class="card">
             <div>
-              <h1>English &amp; Spanish Document Translation</h1>
-              <p class="muted">
+              <h1 data-i18n="tr_page_heading">English &amp; Spanish Document Translation</h1>
+              <p class="muted" data-i18n="tr_page_sub">
                 Accurate written document translation—no live voice or phone interpretation.
               </p>
             </div>
 
             <div class="stack">
-              <p><strong>Pricing:</strong> Current offer $26.99 per page.</p>
-              <p><strong>Turnaround:</strong> 5 to 24 hours for standard requests.</p>
+              <p data-i18n-html="tr_pricing_html"><strong>Pricing:</strong> Current offer $26.99 per page.</p>
+              <p data-i18n-html="tr_turnaround_html"><strong>Turnaround:</strong> 5 to 24 hours for standard requests.</p>
               <div>
-                <strong>Documents we translate:</strong>
+                <strong data-i18n="tr_docs_heading">Documents we translate:</strong>
                 <ul>
-                  <li>Civil &amp; vital records (birth, marriage, divorce certificates)</li>
-                  <li>Identity &amp; travel documents</li>
-                  <li>Supporting evidence &amp; legal paperwork</li>
-                  <li>USCIS-compliant translations</li>
+                  <li data-i18n="tr_doc_1">Civil &amp; vital records (birth, marriage, divorce certificates)</li>
+                  <li data-i18n="tr_doc_2">Identity &amp; travel documents</li>
+                  <li data-i18n="tr_doc_3">Supporting evidence &amp; legal paperwork</li>
+                  <li data-i18n="tr_doc_4">USCIS-compliant translations</li>
                 </ul>
               </div>
             </div>
@@ -68,6 +70,7 @@
                 id="translation-cta-btn"
                 class="btn btn-primary"
                 href="/login.html?mode=signup&amp;next=upload"
+                data-i18n="cta_create_upload"
               >
                 Create Account &amp; Upload
               </a>
@@ -75,6 +78,7 @@
                 id="translation-login-link"
                 class="btn btn-secondary"
                 href="/login.html"
+                data-i18n="tr_have_account"
               >
                 Already have an account? Log In
               </a>
@@ -87,30 +91,30 @@
     <aside id="ai-chat-drawer" class="chat-drawer" aria-hidden="true" aria-label="Studio AI Assistant">
       <div class="chat-drawer-header">
         <div>
-          <strong>Studio AI Assistant</strong>
-          <span id="chat-status" class="chat-status">Online</span>
+          <strong data-i18n="chat_title">Live Studio Support</strong>
+          <span id="chat-status" class="chat-status" data-i18n="chat_status_online">Online</span>
         </div>
         <button type="button" id="close-chat-btn" class="chat-close-btn" aria-label="Close chat">&times;</button>
       </div>
       <div id="chat-messages" class="chat-messages">
-        <div class="chat-msg bot">
+        <div class="chat-msg bot" data-i18n="tr_chat_welcome">
           Hi! Ask about English-Spanish translation ($26.99/page, 5–24h), websites, or apps.
         </div>
       </div>
       <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" required />
-        <button type="submit">Send</button>
+        <input id="chat-input" type="text" placeholder="Type your message..." data-i18n-placeholder="chat_placeholder_home" autocomplete="off" required />
+        <button type="submit" data-i18n="chat_send">Send</button>
       </form>
     </aside>
 
     <footer class="site-footer">
       <div class="container footer-center">
         <span>
-          &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
-          <a href="/index.html">Home</a> &bull;
-          <a href="/translation.html">Translation</a> &bull;
-          <a href="/login.html">Client Portal</a> &bull;
-          <a href="/contact.html">Contact</a> &bull;
+          <span data-i18n="footer_copy">&copy; 2026 Translation &amp; Web Studio. All rights reserved.</span> &bull;
+          <a href="/index.html" data-i18n="nav_home">Home</a> &bull;
+          <a href="/translation.html" data-i18n="nav_translation">Translation</a> &bull;
+          <a href="/login.html" data-i18n="nav_portal">Client Portal</a> &bull;
+          <a href="/contact.html" data-i18n="nav_contact">Contact</a> &bull;
           <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>
         </span>
       </div>

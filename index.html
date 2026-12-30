@@ -3,9 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Translation &amp; Web Studio</title>
+    <title data-i18n="home_title">Translation &amp; Web Studio</title>
     <meta
       name="description"
+      data-i18n-content="home_meta_desc"
       content="Everything in one studio: responsive websites, mobile apps, and English-Spanish document translation."
     />
     <link rel="stylesheet" href="/css/css.css" />
@@ -105,14 +106,14 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="/index.html">
-          <span class="brand-title">TRANSLATION &amp; WEB STUDIO</span>
-          <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
+          <span class="brand-title" data-i18n="brand_title">TRANSLATION &amp; WEB STUDIO</span>
+          <span class="brand-sub" data-i18n="brand_sub">Websites &bull; Apps &bull; Global Translation</span>
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="/translation.html">Translation</a>
-          <a class="nav-link" href="/login.html" id="nav-portal-link">Client Portal</a>
-          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
-          <a class="nav-link" href="/contact.html">Contact</a>
+          <a class="nav-link" href="/translation.html" data-i18n="nav_translation">Translation</a>
+          <a class="nav-link" href="/login.html" id="nav-portal-link" data-i18n="nav_portal">Client Portal</a>
+          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden data-i18n="nav_logout">Log Out</button>
+          <a class="nav-link" href="/contact.html" data-i18n="nav_contact">Contact</a>
           <a class="lang-pill" href="/index.html" lang="es" title="Spanish version">ES</a>
           <button
             class="nav-chat-btn"
@@ -120,6 +121,7 @@
             id="open-chat-btn"
             aria-controls="ai-chat-drawer"
             aria-expanded="false"
+            data-i18n="nav_chat"
           >
             Chat
           </button>
@@ -154,11 +156,11 @@
         <div class="home-overlay-content">
           <div class="container hero-center">
             <div class="hero-center-inner">
-              <h1>Everything in one studio</h1>
-              <p class="muted">
+              <h1 data-i18n="hero_title">Everything in one studio</h1>
+              <p class="muted" data-i18n="hero_sub">
                 Share your goals, page count, or timeline and get a clear scope and quote.
               </p>
-              <a class="btn btn-primary" href="/contact.html?topic=other">Start a Project</a>
+              <a class="btn btn-primary" href="/contact.html?topic=other" data-i18n="hero_cta">Start a Project</a>
             </div>
           </div>
 
@@ -166,65 +168,65 @@
             <div class="container cards-3">
               <article class="card">
                 <div>
-                  <h2>Web Development</h2>
-                  <p class="muted">
+                  <h2 data-i18n="web_title">Web Development</h2>
+                  <p class="muted" data-i18n-html="web_desc_html">
                     <em>Do you need a professional website?</em> Clean, responsive websites for businesses
                     and professionals with English and Spanish multi-language options to attract more
                     customers.
                   </p>
                   <ul>
-                    <li>Lead generation websites</li>
-                    <li>E-commerce websites</li>
-                    <li>Service booking websites</li>
-                    <li>Portfolio websites</li>
+                    <li data-i18n="web_li_1">Lead generation websites</li>
+                    <li data-i18n="web_li_2">E-commerce websites</li>
+                    <li data-i18n="web_li_3">Service booking websites</li>
+                    <li data-i18n="web_li_4">Portfolio websites</li>
                   </ul>
                 </div>
-                <a class="card-link" href="/contact.html?topic=web">Quote for web services &rarr;</a>
+                <a class="card-link" href="/contact.html?topic=web" data-i18n="web_cta">Quote for web services &rarr;</a>
               </article>
 
               <article class="card">
                 <div>
-                  <h2>English &amp; Spanish Document Translation</h2>
-                  <p class="muted">
+                  <h2 data-i18n="tr_title">English &amp; Spanish Document Translation</h2>
+                  <p class="muted" data-i18n-html="tr_meta_html">
                     <em>Best price:</em> Current offer $26.99 per page.<br />
                     <em>Processing time:</em> 5 to 24 hours.
                   </p>
-                  <p class="muted">We translate English and Spanish documents, including:</p>
+                  <p class="muted" data-i18n="tr_desc">We translate English and Spanish documents, including:</p>
                   <ul>
-                    <li>Civil &amp; vital records</li>
-                    <li>Identity &amp; travel documents</li>
-                    <li>Supporting evidence</li>
-                    <li>USCIS-compliant translations</li>
+                    <li data-i18n="tr_li_1">Civil &amp; vital records</li>
+                    <li data-i18n="tr_li_2">Identity &amp; travel documents</li>
+                    <li data-i18n="tr_li_3">Supporting evidence</li>
+                    <li data-i18n="tr_li_4">USCIS-compliant translations</li>
                   </ul>
                 </div>
-                <a class="card-link" href="/translation.html">Translation details &amp; upload &rarr;</a>
+                <a class="card-link" href="/translation.html" data-i18n="tr_cta">Translation details &amp; upload &rarr;</a>
               </article>
 
               <article class="card">
                 <div>
-                  <h2>App Services</h2>
-                  <p class="muted">
+                  <h2 data-i18n="app_title">App Services</h2>
+                  <p class="muted" data-i18n="app_desc">
                     Take your business to the next level. A dedicated mobile app is the best way to do
                     it—making it easy for customers to buy directly from you and build a loyal
                     clientele.
                   </p>
                   <ul>
-                    <li>Service &amp; booking apps</li>
-                    <li>E-commerce &amp; ordering apps</li>
-                    <li>On-demand apps</li>
-                    <li>Health &amp; fitness apps</li>
-                    <li>Utility &amp; AI companion apps</li>
+                    <li data-i18n="app_li_1">Service &amp; booking apps</li>
+                    <li data-i18n="app_li_2">E-commerce &amp; ordering apps</li>
+                    <li data-i18n="app_li_3">On-demand apps</li>
+                    <li data-i18n="app_li_4">Health &amp; fitness apps</li>
+                    <li data-i18n="app_li_5">Utility &amp; AI companion apps</li>
                   </ul>
                 </div>
-                <a class="card-link" href="/contact.html?topic=app">Quote for app services &rarr;</a>
+                <a class="card-link" href="/contact.html?topic=app" data-i18n="app_cta">Quote for app services &rarr;</a>
               </article>
             </div>
           </div>
 
           <div class="container">
             <div class="section-center-inner">
-              <h2>Are you ready to launch your first website or app?</h2>
-              <p class="muted">
+              <h2 data-i18n="bottom_title">Are you ready to launch your first website or app?</h2>
+              <p class="muted" data-i18n="bottom_desc">
                 Share your goals and ideas, and we&apos;ll build a custom site or app designed to bring
                 more customers to your business.
               </p>
@@ -237,30 +239,30 @@
     <aside id="ai-chat-drawer" class="chat-drawer" aria-hidden="true" aria-label="Studio AI Assistant">
       <div class="chat-drawer-header">
         <div>
-          <strong>Live Studio Support</strong>
-          <span id="chat-status" class="chat-status">Online</span>
+          <strong data-i18n="chat_title">Live Studio Support</strong>
+          <span id="chat-status" class="chat-status" data-i18n="chat_status_online">Online</span>
         </div>
         <button type="button" id="close-chat-btn" class="chat-close-btn" aria-label="Close chat">&times;</button>
       </div>
       <div id="chat-messages" class="chat-messages">
-        <div class="chat-msg bot">
+        <div class="chat-msg bot" data-i18n="chat_welcome_home">
           Hi! Send a message here and we&apos;ll reply directly in this chat.
         </div>
       </div>
       <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" required />
-        <button type="submit">Send</button>
+        <input id="chat-input" type="text" placeholder="Type your message..." data-i18n-placeholder="chat_placeholder_home" autocomplete="off" required />
+        <button type="submit" data-i18n="chat_send">Send</button>
       </form>
     </aside>
 
     <footer class="site-footer">
       <div class="container footer-center">
         <span>
-          &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
-          <a href="/index.html">Home</a> &bull;
-          <a href="/translation.html">Translation</a> &bull;
-          <a href="/login.html">Client Portal</a> &bull;
-          <a href="/contact.html">Contact</a> &bull;
+          <span data-i18n="footer_copy">&copy; 2026 Translation &amp; Web Studio. All rights reserved.</span> &bull;
+          <a href="/index.html" data-i18n="nav_home">Home</a> &bull;
+          <a href="/translation.html" data-i18n="nav_translation">Translation</a> &bull;
+          <a href="/login.html" data-i18n="nav_portal">Client Portal</a> &bull;
+          <a href="/contact.html" data-i18n="nav_contact">Contact</a> &bull;
           <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>
         </span>
       </div>

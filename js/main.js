@@ -3,6 +3,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rWGoDLQOk7xjgGnxCm3UlQ_yhe5RpWR
 const STORAGE_BUCKET = "translation-docs";
 const DONE_PREFIX = "done-";
 const CHAT_SESSION_KEY = "tws_chat_session_id";
+const LANG_STORAGE_KEY = "tws_lang";
 const TRANSLATION_PRICE_PER_PAGE = 26.99;
 const MAX_BYTES = 25 * 1024 * 1024;
 const ALLOWED_TYPES = new Set([
@@ -12,6 +13,192 @@ const ALLOWED_TYPES = new Set([
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
+
+const I18N = {
+  es: {
+    brand_title: "TRANSLATION & WEB STUDIO",
+    brand_sub: "Sitios Web • Apps • Traducción Global",
+    nav_home: "Inicio",
+    nav_translation: "Traducción",
+    nav_portal: "Portal de Clientes",
+    nav_portal_signed_in: "Portal de Clientes (Sesión iniciada)",
+    nav_logout: "Cerrar sesión",
+    nav_contact: "Contacto",
+    nav_chat: "Chat",
+    footer_copy: "© 2026 Translation & Web Studio. Todos los derechos reservados.",
+    lang_toggle_to_es: "ES",
+    lang_toggle_to_en: "EN",
+    chat_title: "Soporte en Vivo del Estudio",
+    chat_portal_title: "Asistente IA del Portal",
+    chat_status_online: "En línea",
+    chat_status_live: "Soporte en vivo listo",
+    chat_status_sending: "Enviando...",
+    chat_status_sent: "Mensaje enviado — responderemos pronto",
+    chat_status_offline: "Sin conexión",
+    chat_welcome_home: "¡Hola! Envía un mensaje aquí y te responderemos directamente en este chat.",
+    chat_welcome_portal: "¡Bienvenido! Pregunta por tus documentos subidos, estado de traducción o cotizaciones.",
+    chat_placeholder_home: "Escribe tu mensaje...",
+    chat_placeholder_portal: "Pregunta sobre tus archivos o cotización...",
+    chat_send: "Enviar",
+    chat_send_error: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+
+    // index.html
+    home_title: "Translation & Web Studio",
+    home_meta_desc: "Todo en un solo estudio: sitios web responsivos, aplicaciones móviles y traducción de documentos inglés-español.",
+    hero_title: "Todo en un solo estudio",
+    hero_sub: "Comparte tus metas, cantidad de páginas o plazo y obtén un alcance y cotización claros.",
+    hero_cta: "Iniciar un Proyecto",
+    web_title: "Desarrollo Web",
+    web_desc_html: "<em>¿Necesitas un sitio web profesional?</em> Sitios limpios y responsivos para empresas y profesionales con opciones multiidioma en inglés y español para atraer más clientes.",
+    web_li_1: "Sitios de generación de clientes",
+    web_li_2: "Sitios de comercio electrónico",
+    web_li_3: "Sitios de reservas y citas",
+    web_li_4: "Sitios de portafolio",
+    web_cta: "Cotizar servicios web →",
+    tr_title: "Traducción de Documentos Inglés y Español",
+    tr_meta_html: "<em>Mejor precio:</em> Oferta actual $26.99 por página.<br /><em>Tiempo de entrega:</em> 5 a 24 horas.",
+    tr_desc: "Traducimos documentos en inglés y español, incluyendo:",
+    tr_li_1: "Actas y registros civiles",
+    tr_li_2: "Documentos de identidad y viaje",
+    tr_li_3: "Pruebas de respaldo",
+    tr_li_4: "Traducciones compatibles con USCIS",
+    tr_cta: "Detalles y subida de archivos →",
+    app_title: "Servicios de Apps",
+    app_desc: "Lleva tu negocio al siguiente nivel. Una aplicación móvil dedicada es la mejor forma de lograrlo: facilita que los clientes te compren directamente y fideliza tu clientela.",
+    app_li_1: "Apps de servicios y reservas",
+    app_li_2: "Apps de comercio y pedidos",
+    app_li_3: "Apps bajo demanda",
+    app_li_4: "Apps de salud y bienestar",
+    app_li_5: "Apps utilitarias y de IA",
+    app_cta: "Cotizar servicios de apps →",
+    bottom_title: "¿Listo para lanzar tu primer sitio web o app?",
+    bottom_desc: "Comparte tus metas e ideas, y crearemos un sitio o app a medida para atraer más clientes a tu negocio.",
+
+    // contact.html
+    contact_page_title: "Contacto — Translation & Web Studio",
+    contact_heading: "Contáctanos",
+    contact_intro_html: 'Elige un asunto abajo para enviar un correo a <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>, o abre <strong>Chat</strong> en el encabezado para soporte en vivo.',
+    contact_label_name: "Nombre",
+    contact_label_email: "Correo electrónico",
+    contact_label_topic: "Asunto",
+    contact_topic_web: "Servicios Web",
+    contact_topic_app: "Servicios de Apps",
+    contact_topic_other: "Otras Solicitudes",
+    contact_label_message: "Detalles del proyecto",
+    contact_submit: "Enviar Correo",
+
+    // login.html & translation.html
+    auth_page_title: "Cuenta de Cliente y Subida Segura — Translation & Web Studio",
+    tab_login: "Iniciar Sesión",
+    tab_signup: "Crear Cuenta",
+    login_heading: "Inicio de Sesión de Cliente",
+    login_sub: "Inicia sesión para acceder a tu área segura de subida de documentos.",
+    label_email: "Correo electrónico",
+    label_password: "Contraseña",
+    show_pw: "Mostrar",
+    hide_pw: "Ocultar",
+    forgot_pw: "¿Olvidaste tu contraseña?",
+    login_submit: "Iniciar Sesión",
+    reset_hint: "Ingresa el correo de tu cuenta y te enviaremos un enlace para restablecer la contraseña.",
+    reset_email_label: "Correo de la Cuenta",
+    reset_submit: "Enviar Enlace",
+    reset_cancel: "Cancelar",
+    signup_heading: "Crear Cuenta de Cliente",
+    label_full_name: "Nombre Completo",
+    password_hint: "Usa al menos 8 caracteres.",
+    label_confirm_pw: "Confirmar Contraseña",
+    consent_html: 'Acepto los <a href="#terms" data-open-details="terms-details">Términos de Servicio</a> y la <a href="#privacy" data-open-details="privacy-details">Política de Privacidad</a>, incluyendo la <strong>política de retención de 90 días</strong>, y autorizo el procesamiento de mis archivos para traducción.',
+    signup_submit: "Crear Cuenta",
+    privacy_summary: "Política de Privacidad y Retención de 90 Días",
+    terms_summary: "Términos de Servicio",
+    portal_heading: "Portal de Clientes",
+    portal_tab_upload: "Subir un Nuevo Documento",
+    portal_tab_docs: "Mis Documentos",
+    portal_tab_pay: "Pago y Caja",
+    upload_files_label: "Seleccionar Archivos (PDF, JPG, PNG, DOC, DOCX — máx. 25 MB c/u)",
+    upload_submit: "Subir Documentos",
+    upload_retention_hint: "Los documentos subidos se conservan hasta por 90 días a menos que solicites su eliminación antes.",
+    account_settings_summary: "Configuración de Cuenta (Nombre Visible)",
+    display_name_label: "Nombre Visible",
+    save_name_btn: "Guardar Nombre",
+    docs_intro: "Sigue el progreso de tu traducción, previsualiza archivos o reemplaza/elimina cargas sin pagar (retención de 90 días).",
+    refresh_btn: "Actualizar",
+    orders_heading: "Órdenes de Traducción Listas para Pagar",
+    orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong>. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
+    quotes_heading: "Cotizaciones Personalizadas de Sitios Web y Apps",
+    quotes_desc: "Los proyectos personalizados de sitios web y apps se cotizan según el alcance. Una vez aprobada tu cotización, podrás pagarla aquí o escribirnos por el chat del portal.",
+    cta_go_upload: "Ir a Subir",
+    cta_create_upload: "Crear Cuenta y Subir",
+  },
+};
+
+function getCurrentLang() {
+  const saved = localStorage.getItem(LANG_STORAGE_KEY);
+  return saved === "es" ? "es" : "en";
+}
+
+function t(key, fallback) {
+  if (getCurrentLang() === "es" && Object.prototype.hasOwnProperty.call(I18N.es, key)) {
+    return I18N.es[key];
+  }
+  return fallback;
+}
+
+function cacheI18nOriginals() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    if (el.dataset.enText === undefined) el.dataset.enText = el.textContent;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    if (el.dataset.enHtml === undefined) el.dataset.enHtml = el.innerHTML;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    if (el.dataset.enPlaceholder === undefined) el.dataset.enPlaceholder = el.placeholder;
+  });
+  document.querySelectorAll("[data-i18n-content]").forEach((el) => {
+    if (el.dataset.enContent === undefined) el.dataset.enContent = el.getAttribute("content") || "";
+  });
+}
+
+function applyLanguage(lang) {
+  const normalized = lang === "es" ? "es" : "en";
+  localStorage.setItem(LANG_STORAGE_KEY, normalized);
+  document.documentElement.lang = normalized;
+  cacheI18nOriginals();
+
+  const isEs = normalized === "es";
+  const dict = I18N.es;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    el.textContent = isEs && dict[key] !== undefined ? dict[key] : el.dataset.enText;
+  });
+
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-html");
+    el.innerHTML = isEs && dict[key] !== undefined ? dict[key] : el.dataset.enHtml;
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    el.placeholder = isEs && dict[key] !== undefined ? dict[key] : el.dataset.enPlaceholder;
+  });
+
+  document.querySelectorAll("[data-i18n-content]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-content");
+    const val = isEs && dict[key] !== undefined ? dict[key] : el.dataset.enContent;
+    el.setAttribute("content", val);
+  });
+
+  document.querySelectorAll(".lang-pill").forEach((pill) => {
+    pill.textContent = isEs ? dict.lang_toggle_to_en : dict.lang_toggle_to_es;
+    pill.setAttribute("aria-pressed", String(isEs));
+    pill.setAttribute("lang", isEs ? "en" : "es");
+  });
+
+  if (currentUser !== undefined) {
+    setLoggedInUI(currentUser);
+  }
+}
 
 const sb = window.supabase?.createClient(
   SUPABASE_URL,
@@ -74,13 +261,20 @@ const chatDrawer = document.querySelector("#ai-chat-drawer");
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
 const chatMessages = document.querySelector("#chat-messages");
-const chatStatus = document.querySelector("#chat-status");
+const chatStatusEls = document.querySelectorAll("#chat-status");
 
 let currentUser = null;
 let activePortalTab = null;
 let chatPollTimer = null;
 let pendingReplaceTarget = null;
 const renderedMessageIds = new Set();
+
+function setChatStatusText(key, fallback) {
+  const text = t(key, fallback);
+  chatStatusEls.forEach((el) => {
+    el.textContent = text;
+  });
+}
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -827,12 +1021,14 @@ function setLoggedInUI(user) {
   if (uploadPanel) uploadPanel.hidden = !signedIn;
   if (navLogoutBtn) navLogoutBtn.hidden = !signedIn;
   if (navPortalLink) {
-    navPortalLink.textContent = signedIn ? "Client Portal (Signed In)" : "Client Portal";
+    navPortalLink.textContent = signedIn
+      ? t("nav_portal_signed_in", "Client Portal (Signed In)")
+      : t("nav_portal", "Client Portal");
   }
   if (translationCtaBtn) {
     translationCtaBtn.textContent = signedIn
-      ? "Go to Upload"
-      : "Create Account & Upload";
+      ? t("cta_go_upload", "Go to Upload")
+      : t("cta_create_upload", "Create Account & Upload");
     translationCtaBtn.href = signedIn
       ? "/login.html?next=upload"
       : "/login.html?mode=signup&next=upload";
@@ -850,9 +1046,10 @@ function setLoggedInUI(user) {
       ? `Signed in as ${user.email || "client"}${displayName ? ` (${displayName})` : ""}`
       : "";
   }
-  if (chatStatus) {
-    chatStatus.textContent = signedIn ? "Live support ready" : "Online";
-  }
+  setChatStatusText(
+    signedIn ? "chat_status_live" : "chat_status_online",
+    signedIn ? "Live support ready" : "Online"
+  );
   if (signedIn && activePortalTab === null) {
     togglePortalTab("upload", true);
   }
@@ -899,6 +1096,14 @@ function setChatDrawerOpen(open) {
   }
 }
 
+document.querySelectorAll(".lang-pill").forEach((pill) => {
+  pill.addEventListener("click", (e) => {
+    e.preventDefault();
+    const next = getCurrentLang() === "es" ? "en" : "es";
+    applyLanguage(next);
+  });
+});
+
 document.querySelectorAll(".toggle-pw-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const targetId = btn.getAttribute("data-target");
@@ -906,7 +1111,9 @@ document.querySelectorAll(".toggle-pw-btn").forEach((btn) => {
     if (!input) return;
     const nextVisible = input.type === "password";
     input.type = nextVisible ? "text" : "password";
-    btn.textContent = nextVisible ? "Hide" : "Show";
+    btn.textContent = nextVisible
+      ? t("hide_pw", "Hide")
+      : t("show_pw", "Show");
   });
 });
 
@@ -959,7 +1166,7 @@ chatForm?.addEventListener("submit", async (e) => {
   if (!message || !sb) return;
 
   chatInput.value = "";
-  if (chatStatus) chatStatus.textContent = "Sending...";
+  setChatStatusText("chat_status_sending", "Sending...");
 
   const { data, error } = await sb
     .from("chat_messages")
@@ -974,8 +1181,8 @@ chatForm?.addEventListener("submit", async (e) => {
     .single();
 
   if (error) {
-    appendChatMessage("Could not send message. Please try again.", "bot");
-    if (chatStatus) chatStatus.textContent = "Offline";
+    appendChatMessage(t("chat_send_error", "Could not send message. Please try again."), "bot");
+    setChatStatusText("chat_status_offline", "Offline");
     return;
   }
 
@@ -983,7 +1190,7 @@ chatForm?.addEventListener("submit", async (e) => {
     renderedMessageIds.add(data.id);
     appendChatMessage(data.message, "user");
   }
-  if (chatStatus) chatStatus.textContent = "Message sent — we'll reply shortly";
+  setChatStatusText("chat_status_sent", "Message sent — we'll reply shortly");
 });
 
 tabLogin?.addEventListener("click", () => switchAuthTab("login"));
@@ -1163,6 +1370,8 @@ uploadForm?.addEventListener("submit", async (e) => {
 });
 
 async function initSession() {
+  applyLanguage(getCurrentLang());
+
   const params = new URLSearchParams(window.location.search);
   if (params.get("mode") === "signup") {
     switchAuthTab("signup");

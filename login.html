@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Client Account &amp; Secure Upload — Translation &amp; Web Studio</title>
+    <title data-i18n="auth_page_title">Client Account &amp; Secure Upload — Translation &amp; Web Studio</title>
     <meta
       name="description"
       content="Sign in or create an account to access your secure document upload area."
@@ -16,14 +16,14 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="/index.html">
-          <span class="brand-title">TRANSLATION &amp; WEB STUDIO</span>
-          <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
+          <span class="brand-title" data-i18n="brand_title">TRANSLATION &amp; WEB STUDIO</span>
+          <span class="brand-sub" data-i18n="brand_sub">Websites &bull; Apps &bull; Global Translation</span>
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="/translation.html">Translation</a>
-          <a class="nav-link" href="/login.html" id="nav-portal-link" aria-current="page">Client Portal</a>
-          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
-          <a class="nav-link" href="/contact.html">Contact</a>
+          <a class="nav-link" href="/translation.html" data-i18n="nav_translation">Translation</a>
+          <a class="nav-link" href="/login.html" id="nav-portal-link" aria-current="page" data-i18n="nav_portal">Client Portal</a>
+          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden data-i18n="nav_logout">Log Out</button>
+          <a class="nav-link" href="/contact.html" data-i18n="nav_contact">Contact</a>
           <a class="lang-pill" href="/login.html" lang="es" title="Spanish version">ES</a>
           <button
             class="nav-chat-btn"
@@ -31,6 +31,7 @@
             id="open-chat-btn"
             aria-controls="ai-chat-drawer"
             aria-expanded="false"
+            data-i18n="nav_chat"
           >
             Chat
           </button>
@@ -44,10 +45,10 @@
           <div class="card">
             <div id="auth-section">
               <div class="auth-tabs" role="tablist" aria-label="Account Options">
-                <button class="btn btn-primary" type="button" id="tab-login" aria-selected="true">
+                <button class="btn btn-primary" type="button" id="tab-login" aria-selected="true" data-i18n="tab_login">
                   Log In
                 </button>
-                <button class="btn btn-secondary" type="button" id="tab-signup" aria-selected="false">
+                <button class="btn btn-secondary" type="button" id="tab-signup" aria-selected="false" data-i18n="tab_signup">
                   Create Account
                 </button>
               </div>
@@ -55,12 +56,12 @@
               <p id="auth-status" class="muted status-msg" role="status" aria-live="polite"></p>
 
               <div id="login-panel">
-                <h1>Client Account Login</h1>
-                <p class="muted">Sign in to access your secure document upload area.</p>
+                <h1 data-i18n="login_heading">Client Account Login</h1>
+                <p class="muted" data-i18n="login_sub">Sign in to access your secure document upload area.</p>
 
                 <form class="stack" id="login-form">
                   <label for="login-email">
-                    Email
+                    <span data-i18n="label_email">Email</span>
                     <input
                       id="login-email"
                       name="email"
@@ -72,7 +73,7 @@
                   </label>
 
                   <label for="login-password">
-                    Password
+                    <span data-i18n="label_password">Password</span>
                     <div class="input-wrap">
                       <input
                         id="login-password"
@@ -87,6 +88,7 @@
                         class="toggle-pw-btn"
                         data-target="login-password"
                         aria-label="Show password"
+                        data-i18n="show_pw"
                       >
                         Show
                       </button>
@@ -100,12 +102,13 @@
                       id="forgot-password-btn"
                       aria-controls="reset-password-form"
                       aria-expanded="false"
+                      data-i18n="forgot_pw"
                     >
                       Forgot password?
                     </button>
                   </div>
 
-                  <button class="btn btn-primary" type="submit" id="login-submit-btn">Log In</button>
+                  <button class="btn btn-primary" type="submit" id="login-submit-btn" data-i18n="login_submit">Log In</button>
                 </form>
 
                 <form
@@ -114,11 +117,11 @@
                   aria-hidden="true"
                   hidden
                 >
-                  <p class="form-hint">
+                  <p class="form-hint" data-i18n="reset_hint">
                     Enter your account email and we will send a password reset link.
                   </p>
                   <label for="reset-email">
-                    Account Email
+                    <span data-i18n="reset_email_label">Account Email</span>
                     <input
                       id="reset-email"
                       name="resetEmail"
@@ -129,10 +132,10 @@
                     />
                   </label>
                   <div class="auth-tabs" style="margin-bottom: 0;">
-                    <button class="btn btn-primary" type="submit" id="reset-submit-btn">
+                    <button class="btn btn-primary" type="submit" id="reset-submit-btn" data-i18n="reset_submit">
                       Send Reset Link
                     </button>
-                    <button class="btn btn-secondary" type="button" id="cancel-reset-btn">
+                    <button class="btn btn-secondary" type="button" id="cancel-reset-btn" data-i18n="reset_cancel">
                       Cancel
                     </button>
                   </div>
@@ -140,11 +143,11 @@
               </div>
 
               <div id="signup-panel" hidden>
-                <h1>Create Client Account</h1>
+                <h1 data-i18n="signup_heading">Create Client Account</h1>
 
                 <form class="stack" id="signup-form">
                   <label for="signup-name">
-                    Full Name
+                    <span data-i18n="label_full_name">Full Name</span>
                     <input
                       id="signup-name"
                       name="name"
@@ -156,7 +159,7 @@
                   </label>
 
                   <label for="signup-email">
-                    Email
+                    <span data-i18n="label_email">Email</span>
                     <input
                       id="signup-email"
                       name="email"
@@ -168,7 +171,7 @@
                   </label>
 
                   <label for="signup-password">
-                    Password
+                    <span data-i18n="label_password">Password</span>
                     <div class="input-wrap">
                       <input
                         id="signup-password"
@@ -184,15 +187,16 @@
                         class="toggle-pw-btn"
                         data-target="signup-password"
                         aria-label="Show password"
+                        data-i18n="show_pw"
                       >
                         Show
                       </button>
                     </div>
-                    <span class="form-hint">Use at least 8 characters.</span>
+                    <span class="form-hint" data-i18n="password_hint">Use at least 8 characters.</span>
                   </label>
 
                   <label for="signup-password-confirm">
-                    Confirm Password
+                    <span data-i18n="label_confirm_pw">Confirm Password</span>
                     <div class="input-wrap">
                       <input
                         id="signup-password-confirm"
@@ -208,6 +212,7 @@
                         class="toggle-pw-btn"
                         data-target="signup-password-confirm"
                         aria-label="Show password confirmation"
+                        data-i18n="show_pw"
                       >
                         Show
                       </button>
@@ -216,7 +221,7 @@
 
                   <label class="consent-label" for="signup-consent">
                     <input id="signup-consent" name="consent" type="checkbox" required />
-                    <span>
+                    <span data-i18n-html="consent_html">
                       I agree to the
                       <a href="#terms" data-open-details="terms-details">Terms of Service</a> and
                       <a href="#privacy" data-open-details="privacy-details">Privacy Policy</a>,
@@ -225,14 +230,14 @@
                     </span>
                   </label>
 
-                  <button class="btn btn-primary" type="submit" id="signup-submit-btn">
+                  <button class="btn btn-primary" type="submit" id="signup-submit-btn" data-i18n="signup_submit">
                     Create Account
                   </button>
                 </form>
 
                 <div class="portal-dropdown" style="display: grid; gap: 0.75rem;">
                   <details id="privacy-details">
-                    <summary id="privacy" style="cursor: pointer; font-weight: 700; font-size: 1rem;">
+                    <summary id="privacy" style="cursor: pointer; font-weight: 700; font-size: 1rem;" data-i18n="privacy_summary">
                       Privacy Policy &amp; 90-Day Retention
                     </summary>
                     <p class="muted" style="margin: 0.65rem 0 0;">
@@ -248,7 +253,7 @@
                   </details>
 
                   <details id="terms-details">
-                    <summary id="terms" style="cursor: pointer; font-weight: 700; font-size: 1rem;">
+                    <summary id="terms" style="cursor: pointer; font-weight: 700; font-size: 1rem;" data-i18n="terms_summary">
                       Terms of Service
                     </summary>
                     <div class="muted" style="margin-top: 0.65rem; display: grid; gap: 0.5rem;">
@@ -300,22 +305,22 @@
             <div id="upload-panel" hidden>
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
                 <div>
-                  <h2 style="margin: 0;">Client Portal</h2>
+                  <h2 style="margin: 0;" data-i18n="portal_heading">Client Portal</h2>
                   <p id="logged-in-user" class="muted" style="margin: 0.25rem 0 0;"></p>
                 </div>
-                <button class="btn btn-secondary" type="button" id="logout-btn">Log Out</button>
+                <button class="btn btn-secondary" type="button" id="logout-btn" data-i18n="nav_logout">Log Out</button>
               </div>
 
               <p id="payment-banner" class="muted status-msg" role="status" aria-live="polite" style="margin-top: 0.75rem;"></p>
 
               <div class="auth-tabs" role="tablist" aria-label="Portal Sections" style="margin-top: 1.15rem; flex-wrap: wrap;">
-                <button class="btn btn-primary" type="button" id="portal-tab-upload" aria-selected="true">
+                <button class="btn btn-primary" type="button" id="portal-tab-upload" aria-selected="true" data-i18n="portal_tab_upload">
                   Upload a New Document
                 </button>
-                <button class="btn btn-secondary" type="button" id="portal-tab-docs" aria-selected="false">
+                <button class="btn btn-secondary" type="button" id="portal-tab-docs" aria-selected="false" data-i18n="portal_tab_docs">
                   My Documents
                 </button>
-                <button class="btn btn-secondary" type="button" id="portal-tab-pay" aria-selected="false">
+                <button class="btn btn-secondary" type="button" id="portal-tab-pay" aria-selected="false" data-i18n="portal_tab_pay">
                   Pay &amp; Checkout
                 </button>
               </div>
@@ -323,7 +328,7 @@
               <div id="portal-view-upload">
                 <form id="upload-form" class="stack">
                   <label for="file-input">
-                    Select Files (PDF, JPG, PNG, DOC, DOCX — max 25 MB each)
+                    <span data-i18n="upload_files_label">Select Files (PDF, JPG, PNG, DOC, DOCX — max 25 MB each)</span>
                     <input
                       id="file-input"
                       name="files"
@@ -336,22 +341,22 @@
 
                   <ul id="file-list" class="muted" style="margin: 0; padding-left: 1.25rem;"></ul>
 
-                  <button class="btn btn-primary" type="submit" id="upload-submit-btn">
+                  <button class="btn btn-primary" type="submit" id="upload-submit-btn" data-i18n="upload_submit">
                     Upload Documents
                   </button>
                 </form>
 
-                <p class="form-hint" style="margin-top: 0.65rem;">
+                <p class="form-hint" style="margin-top: 0.65rem;" data-i18n="upload_retention_hint">
                   Uploaded documents are retained for up to 90 days unless you request earlier deletion.
                 </p>
 
                 <p id="upload-status" class="muted status-msg" role="status" aria-live="polite" style="margin-top: 0.5rem;"></p>
 
                 <details style="margin-top: 1rem;">
-                  <summary class="muted" style="cursor: pointer;">Account Settings (Display Name)</summary>
+                  <summary class="muted" style="cursor: pointer;" data-i18n="account_settings_summary">Account Settings (Display Name)</summary>
                   <form id="profile-form" class="stack" style="margin-top: 0.75rem;">
                     <label for="profile-name">
-                      Display Name
+                      <span data-i18n="display_name_label">Display Name</span>
                       <input
                         id="profile-name"
                         name="profileName"
@@ -359,7 +364,7 @@
                         placeholder="Your Name"
                       />
                     </label>
-                    <button class="btn btn-secondary" type="submit">Save Name</button>
+                    <button class="btn btn-secondary" type="submit" data-i18n="save_name_btn">Save Name</button>
                     <p id="profile-status" class="muted status-msg" role="status" aria-live="polite" style="margin: 0;"></p>
                   </form>
                 </details>
@@ -367,10 +372,10 @@
 
               <div id="portal-view-docs" hidden>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
-                  <p class="muted" style="margin: 0;">
+                  <p class="muted" style="margin: 0;" data-i18n="docs_intro">
                     Track translation progress, preview files, or replace/remove unpaid uploads (90-day retention).
                   </p>
-                  <button class="btn btn-secondary" type="button" id="refresh-files-btn">Refresh</button>
+                  <button class="btn btn-secondary" type="button" id="refresh-files-btn" data-i18n="refresh_btn">Refresh</button>
                 </div>
                 <input
                   id="replace-file-input"
@@ -386,10 +391,10 @@
                 <div class="stack" style="gap: 1rem;">
                   <div style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: rgba(14, 22, 36, 0.72);">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-                      <h3 style="margin: 0;">Translation Orders Ready for Checkout</h3>
-                      <button class="btn btn-secondary" type="button" id="refresh-orders-btn">Refresh</button>
+                      <h3 style="margin: 0;" data-i18n="orders_heading">Translation Orders Ready for Checkout</h3>
+                      <button class="btn btn-secondary" type="button" id="refresh-orders-btn" data-i18n="refresh_btn">Refresh</button>
                     </div>
-                    <p class="muted" style="margin: 0 0 0.85rem;">
+                    <p class="muted" style="margin: 0 0 0.85rem;" data-i18n-html="orders_desc_html">
                       Fixed rate of <strong>$26.99 per page</strong> Once we verify your uploaded document's page count, a <strong>Pay with Stripe</strong> button will appear below.
                     </p>
                     <ul id="orders-pay-list" class="stack" style="list-style: none; padding: 0; margin: 0;"></ul>
@@ -397,8 +402,8 @@
                   </div>
 
                   <div style="border: 1px solid var(--border); border-radius: 12px; padding: 1rem; background: rgba(14, 22, 36, 0.72);">
-                    <h3 style="margin: 0 0 0.35rem;">Custom Website &amp; App Quotes</h3>
-                    <p class="muted" style="margin: 0;">
+                    <h3 style="margin: 0 0 0.35rem;" data-i18n="quotes_heading">Custom Website &amp; App Quotes</h3>
+                    <p class="muted" style="margin: 0;" data-i18n="quotes_desc">
                       Custom website and app projects are priced per scope. Once your quote is approved,
                       you can pay it right here or message us in the portal chat to request a quote.
                     </p>
@@ -416,30 +421,30 @@
     <aside id="ai-chat-drawer" class="chat-drawer" aria-hidden="true" aria-label="Portal AI Assistant">
       <div class="chat-drawer-header">
         <div>
-          <strong>Portal AI Assistant</strong>
-          <span id="chat-status" class="chat-status">Online</span>
+          <strong data-i18n="chat_portal_title">Portal AI Assistant</strong>
+          <span id="chat-status" class="chat-status" data-i18n="chat_status_online">Online</span>
         </div>
         <button type="button" id="close-chat-btn" class="chat-close-btn" aria-label="Close chat">&times;</button>
       </div>
       <div id="chat-messages" class="chat-messages">
-        <div class="chat-msg bot">
+        <div class="chat-msg bot" data-i18n="chat_welcome_portal">
           Welcome! Ask about your uploaded documents, translation status, or project quotes.
         </div>
       </div>
       <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" placeholder="Ask about your files or quote..." autocomplete="off" required />
-        <button type="submit">Send</button>
+        <input id="chat-input" type="text" placeholder="Ask about your files or quote..." data-i18n-placeholder="chat_placeholder_portal" autocomplete="off" required />
+        <button type="submit" data-i18n="chat_send">Send</button>
       </form>
     </aside>
 
     <footer class="site-footer">
       <div class="container footer-center">
         <span>
-          &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
-          <a href="/index.html">Home</a> &bull;
-          <a href="/translation.html">Translation</a> &bull;
-          <a href="/login.html">Client Portal</a> &bull;
-          <a href="/contact.html">Contact</a> &bull;
+          <span data-i18n="footer_copy">&copy; 2026 Translation &amp; Web Studio. All rights reserved.</span> &bull;
+          <a href="/index.html" data-i18n="nav_home">Home</a> &bull;
+          <a href="/translation.html" data-i18n="nav_translation">Translation</a> &bull;
+          <a href="/login.html" data-i18n="nav_portal">Client Portal</a> &bull;
+          <a href="/contact.html" data-i18n="nav_contact">Contact</a> &bull;
           <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>
         </span>
       </div>

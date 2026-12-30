@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Contact &mdash; Translation &amp; Web Studio</title>
+    <title data-i18n="contact_page_title">Contact &mdash; Translation &amp; Web Studio</title>
     <meta
       name="description"
       content="Request a quote or contact Translation & Web Studio for Web Services, App Services, or Other Requests."
@@ -62,21 +62,22 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="/index.html">
-          <span class="brand-title">TRANSLATION &amp; WEB STUDIO</span>
-          <span class="brand-sub">Websites &bull; Apps &bull; Global Translation</span>
+          <span class="brand-title" data-i18n="brand_title">TRANSLATION &amp; WEB STUDIO</span>
+          <span class="brand-sub" data-i18n="brand_sub">Websites &bull; Apps &bull; Global Translation</span>
         </a>
         <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="/translation.html">Translation</a>
-          <a class="nav-link" href="/login.html" id="nav-portal-link">Client Portal</a>
-          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden>Log Out</button>
-          <a class="nav-link" href="/contact.html" aria-current="page">Contact</a>
-          <a class="lang-pill" href="/index.html" lang="es" title="Spanish version">ES</a>
+          <a class="nav-link" href="/translation.html" data-i18n="nav_translation">Translation</a>
+          <a class="nav-link" href="/login.html" id="nav-portal-link" data-i18n="nav_portal">Client Portal</a>
+          <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden data-i18n="nav_logout">Log Out</button>
+          <a class="nav-link" href="/contact.html" aria-current="page" data-i18n="nav_contact">Contact</a>
+          <a class="lang-pill" href="/contact.html" lang="es" title="Spanish version">ES</a>
           <button
             class="nav-chat-btn"
             type="button"
             id="open-chat-btn"
             aria-controls="ai-chat-drawer"
             aria-expanded="false"
+            data-i18n="nav_chat"
           >
             Chat
           </button>
@@ -87,8 +88,8 @@
     <main class="hero-main">
       <section class="hero contact-hero">
         <div class="contact-overlay-card">
-          <h1>Contact Us</h1>
-          <p class="muted">
+          <h1 data-i18n="contact_heading">Contact Us</h1>
+          <p class="muted" data-i18n-html="contact_intro_html">
             Choose a subject below to email
             <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>, or open
             <strong>Chat</strong> in the header for live support.
@@ -96,31 +97,31 @@
 
           <form id="contact-form" class="contact-form">
             <div>
-              <label for="contact-name">Name</label>
+              <label for="contact-name" data-i18n="contact_label_name">Name</label>
               <input id="contact-name" name="name" type="text" required />
             </div>
 
             <div>
-              <label for="contact-email">Email</label>
+              <label for="contact-email" data-i18n="contact_label_email">Email</label>
               <input id="contact-email" name="email" type="email" required />
             </div>
 
             <div>
-              <label for="contact-topic">Subject</label>
+              <label for="contact-topic" data-i18n="contact_label_topic">Subject</label>
               <select id="contact-topic" name="topic" required>
-                <option value="Web Services">Web Services</option>
-                <option value="App Services">App Services</option>
-                <option value="Other Requests">Other Requests</option>
+                <option value="Web Services" data-i18n="contact_topic_web">Web Services</option>
+                <option value="App Services" data-i18n="contact_topic_app">App Services</option>
+                <option value="Other Requests" data-i18n="contact_topic_other">Other Requests</option>
               </select>
             </div>
 
             <div>
-              <label for="contact-message">Project details</label>
+              <label for="contact-message" data-i18n="contact_label_message">Project details</label>
               <textarea id="contact-message" name="message" rows="5" required></textarea>
             </div>
 
             <div>
-              <button type="submit" class="btn btn-primary">Send Email</button>
+              <button type="submit" class="btn btn-primary" data-i18n="contact_submit">Send Email</button>
             </div>
           </form>
         </div>
@@ -130,30 +131,30 @@
     <aside id="ai-chat-drawer" class="chat-drawer" aria-hidden="true" aria-label="Studio AI Assistant">
       <div class="chat-drawer-header">
         <div>
-          <strong>Live Studio Support</strong>
-          <span id="chat-status" class="chat-status">Online</span>
+          <strong data-i18n="chat_title">Live Studio Support</strong>
+          <span id="chat-status" class="chat-status" data-i18n="chat_status_online">Online</span>
         </div>
         <button type="button" id="close-chat-btn" class="chat-close-btn" aria-label="Close chat">&times;</button>
       </div>
       <div id="chat-messages" class="chat-messages">
-        <div class="chat-msg bot">
+        <div class="chat-msg bot" data-i18n="chat_welcome_home">
           Hi! Send a message here and we&apos;ll reply directly in this chat.
         </div>
       </div>
       <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" placeholder="Type your message..." autocomplete="off" required />
-        <button type="submit">Send</button>
+        <input id="chat-input" type="text" placeholder="Type your message..." data-i18n-placeholder="chat_placeholder_home" autocomplete="off" required />
+        <button type="submit" data-i18n="chat_send">Send</button>
       </form>
     </aside>
 
     <footer class="site-footer">
       <div class="container footer-center">
         <span>
-          &copy; 2026 Translation &amp; Web Studio. All rights reserved. &bull;
-          <a href="/index.html">Home</a> &bull;
-          <a href="/translation.html">Translation</a> &bull;
-          <a href="/login.html">Client Portal</a> &bull;
-          <a href="/contact.html">Contact</a> &bull;
+          <span data-i18n="footer_copy">&copy; 2026 Translation &amp; Web Studio. All rights reserved.</span> &bull;
+          <a href="/index.html" data-i18n="nav_home">Home</a> &bull;
+          <a href="/translation.html" data-i18n="nav_translation">Translation</a> &bull;
+          <a href="/login.html" data-i18n="nav_portal">Client Portal</a> &bull;
+          <a href="/contact.html" data-i18n="nav_contact">Contact</a> &bull;
           <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>
         </span>
       </div>
