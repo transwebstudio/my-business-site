@@ -123,6 +123,15 @@ const I18N = {
     save_name_btn: "Guardar Nombre",
     docs_intro: "Sigue el progreso de tu traducción certificada, previsualiza archivos o reemplaza/elimina cargas sin pagar (retención de 90 días).",
     refresh_btn: "Actualizar",
+    doc_uploaded_prefix: "Subido",
+    doc_view: "Ver",
+    doc_replace: "Reemplazar",
+    doc_remove: "Eliminar",
+    doc_badge_done: "Listo — Descargar ahora",
+    doc_badge_paid: "Pagado — En proceso",
+    doc_badge_awaiting_payment: "Pendiente de pago",
+    doc_badge_queue: "Recibido — En cola",
+    doc_download: "Descargar",
     orders_heading: "Órdenes de Traducción Certificada Listas para Pagar",
     orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong> para traducción certificada. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
     quotes_heading: "Cotizaciones Personalizadas de Sitios Web y Apps",
@@ -212,6 +221,13 @@ function applyLanguage(lang) {
 
   if (currentUser !== undefined) {
     setLoggedInUI(currentUser);
+  }
+  if (currentUser && activePortalTab === "docs") {
+    loadUserDocuments(currentUser.id);
+  }
+  if (currentUser && activePortalTab === "pay") {
+    loadDocumentOrders(currentUser.id);
+    loadProjectQuotes(currentUser.id);
   }
 }
 
@@ -888,14 +904,14 @@ async function loadUserDocuments(userId) {
 
       const dateSpan = document.createElement("span");
       dateSpan.className = "muted";
-      dateSpan.textContent = `Uploaded ${dateStr}`;
+      dateSpan.textContent = `${t("doc_uploaded_prefix", "Uploaded")} ${dateStr}`;
       metaRow.appendChild(dateSpan);
 
       const viewBtn = document.createElement("button");
       viewBtn.type = "button";
       viewBtn.className = "link-btn";
       viewBtn.style.fontSize = "0.85rem";
-      viewBtn.textContent = "View";
+      viewBtn.textContent = t("doc_view", "View");
       viewBtn.addEventListener("click", async () => {
         const url = await getSignedUrl(objectPath, false);
         if (url) {
@@ -911,7 +927,7 @@ async function loadUserDocuments(userId) {
         replaceBtn.type = "button";
         replaceBtn.className = "link-btn";
         replaceBtn.style.fontSize = "0.85rem";
-        replaceBtn.textContent = "Replace";
+        replaceBtn.textContent = t("doc_replace", "Replace");
         replaceBtn.addEventListener("click", () => {
           pendingReplaceTarget = { item, order, oldPath: objectPath, displayName };
           if (replaceFileInput) {
@@ -925,7 +941,7 @@ async function loadUserDocuments(userId) {
         removeBtn.type = "button";
         removeBtn.className = "link-btn";
         removeBtn.style.cssText = "font-size: 0.85rem; color: #f87171;";
-        removeBtn.textContent = "Remove";
+        removeBtn.textContent = t("doc_remove", "Remove");
         removeBtn.addEventListener("click", () => handleRemoveDocument(item, order, removeBtn));
         metaRow.appendChild(removeBtn);
       }
@@ -939,16 +955,16 @@ async function loadUserDocuments(userId) {
       const badge = document.createElement("span");
       if (isDone) {
         badge.className = "status-badge status-done";
-        badge.textContent = "Done — Ready to Download";
+        badge.textContent = t("doc_badge_done", "Done — Ready to Download");
       } else if (orderStatus === "paid") {
         badge.className = "status-badge status-done";
-        badge.textContent = "Paid — In Progress";
+        badge.textContent = t("doc_badge_paid", "Paid — In Progress");
       } else if (orderStatus === "awaiting_payment") {
         badge.className = "status-badge status-queue";
-        badge.textContent = "Awaiting Payment";
+        badge.textContent = t("doc_badge_awaiting_payment", "Awaiting Payment");
       } else {
         badge.className = "status-badge status-queue";
-        badge.textContent = "Received — In Queue";
+        badge.textContent = t("doc_badge_queue", "Received — In Queue");
       }
       right.appendChild(badge);
 
@@ -960,7 +976,7 @@ async function loadUserDocuments(userId) {
           link.href = url;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = "Download";
+          link.textContent = t("doc_download", "Download");
           right.appendChild(link);
         }
       }
