@@ -44,7 +44,7 @@ const I18N = {
 
     // index.html
     home_title: "Translation & Web Studio",
-    home_meta_desc: "Todo en un solo estudio: sitios web responsivos, aplicaciones móviles y traducción de documentos inglés-español.",
+    home_meta_desc: "Todo en un solo estudio: sitios web responsivos, aplicaciones móviles y traducción certificada de documentos inglés-español.",
     hero_title: "Todo en un solo estudio",
     hero_sub: "Comparte tus metas, cantidad de páginas o plazo y obtén un alcance y cotización claros.",
     hero_cta: "Iniciar un Proyecto",
@@ -55,13 +55,13 @@ const I18N = {
     web_li_3: "Sitios de reservas y citas",
     web_li_4: "Sitios de portafolio",
     web_cta: "Cotizar servicios web →",
-    tr_title: "Traducción de Documentos Inglés y Español",
-    tr_meta_html: "<em>Mejor precio:</em> Oferta actual $26.99 por página.<br /><em>Tiempo de entrega:</em> 5 a 24 horas.",
-    tr_desc: "Traducimos documentos en inglés y español, incluyendo:",
+    tr_title: "Traducción Certificada de Documentos Inglés y Español",
+    tr_meta_html: "<em>Mejor precio:</em> Traducción certificada por $26.99 por página.<br /><em>Tiempo de entrega:</em> 5 a 24 horas.",
+    tr_desc: "Traducimos y certificamos documentos en inglés y español, incluyendo:",
     tr_li_1: "Actas y registros civiles",
     tr_li_2: "Documentos de identidad y viaje",
     tr_li_3: "Pruebas de respaldo",
-    tr_li_4: "Traducciones compatibles con USCIS",
+    tr_li_4: "Traducciones certificadas compatibles con USCIS",
     tr_cta: "Detalles y subida de archivos →",
     app_title: "Servicios de Apps",
     app_desc: "Lleva tu negocio al siguiente nivel. Una aplicación móvil dedicada es la mejor forma de lograrlo: facilita que los clientes te compren directamente y fideliza tu clientela.",
@@ -107,7 +107,7 @@ const I18N = {
     label_full_name: "Nombre Completo",
     password_hint: "Usa al menos 8 caracteres.",
     label_confirm_pw: "Confirmar Contraseña",
-    consent_html: 'Acepto los <a href="#terms" data-open-details="terms-details">Términos de Servicio</a> y la <a href="#privacy" data-open-details="privacy-details">Política de Privacidad</a>, incluyendo la <strong>política de retención de 90 días</strong>, y autorizo el procesamiento de mis archivos para traducción.',
+    consent_html: 'Acepto los <a href="#terms" data-open-details="terms-details">Términos de Servicio</a> y la <a href="#privacy" data-open-details="privacy-details">Política de Privacidad</a>, incluyendo la <strong>política de retención de 90 días</strong>, y autorizo el procesamiento de mis archivos para traducción certificada.',
     signup_submit: "Crear Cuenta",
     privacy_summary: "Política de Privacidad y Retención de 90 Días",
     terms_summary: "Términos de Servicio",
@@ -121,29 +121,29 @@ const I18N = {
     account_settings_summary: "Configuración de Cuenta (Nombre Visible)",
     display_name_label: "Nombre Visible",
     save_name_btn: "Guardar Nombre",
-    docs_intro: "Sigue el progreso de tu traducción, previsualiza archivos o reemplaza/elimina cargas sin pagar (retención de 90 días).",
+    docs_intro: "Sigue el progreso de tu traducción certificada, previsualiza archivos o reemplaza/elimina cargas sin pagar (retención de 90 días).",
     refresh_btn: "Actualizar",
-    orders_heading: "Órdenes de Traducción Listas para Pagar",
-    orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong>. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
+    orders_heading: "Órdenes de Traducción Certificada Listas para Pagar",
+    orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong> para traducción certificada. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
     quotes_heading: "Cotizaciones Personalizadas de Sitios Web y Apps",
     quotes_desc: "Los proyectos personalizados de sitios web y apps se cotizan según el alcance. Una vez aprobada tu cotización, podrás pagarla aquí o escribirnos por el chat del portal.",
     cta_go_upload: "Ir a Subir",
     cta_create_upload: "Crear Cuenta y Subir",
 
     // translation.html
-    tr_page_title: "Traducción de Documentos Inglés y Español — Translation & Web Studio",
-    tr_page_desc: "Traducción de documentos inglés-español certificada y compatible con USCIS desde $26.99 por página con entrega en 5 a 24 horas.",
-    tr_page_heading: "Traducción de Documentos Inglés y Español",
-    tr_page_sub: "Traducción escrita precisa de documentos; no incluye interpretación de voz ni telefónica.",
-    tr_pricing_html: "<strong>Precio:</strong> Oferta actual $26.99 por página.",
+    tr_page_title: "Traducción Certificada de Documentos Inglés y Español — Translation & Web Studio",
+    tr_page_desc: "Traducción certificada de documentos inglés-español compatible con USCIS desde $26.99 por página con entrega en 5 a 24 horas.",
+    tr_page_heading: "Traducción Certificada de Documentos Inglés y Español",
+    tr_page_sub: "Traducción escrita certificada de documentos con certificado de exactitud; no incluye interpretación de voz ni telefónica.",
+    tr_pricing_html: "<strong>Precio:</strong> Traducción certificada por $26.99 por página.",
     tr_turnaround_html: "<strong>Tiempo de entrega:</strong> 5 a 24 horas para solicitudes estándar.",
-    tr_docs_heading: "Documentos que traducimos:",
+    tr_docs_heading: "Documentos que traducimos y certificamos:",
     tr_doc_1: "Actas y registros civiles (certificados de nacimiento, matrimonio, divorcio)",
     tr_doc_2: "Documentos de identidad y viaje",
     tr_doc_3: "Pruebas de respaldo y documentación legal",
-    tr_doc_4: "Traducciones compatibles con USCIS",
+    tr_doc_4: "Traducciones certificadas compatibles con USCIS",
     tr_have_account: "¿Ya tienes cuenta? Inicia sesión",
-    tr_chat_welcome: "¡Hola! Pregunta por traducción inglés-español ($26.99/página, 5–24 h), sitios web o apps.",
+    tr_chat_welcome: "¡Hola! Pregunta por traducción certificada inglés-español ($26.99/página, 5–24 h), sitios web o apps.",
   },
 };
 
@@ -1063,7 +1063,7 @@ function setLoggedInUI(user) {
   }
   setChatStatusText(
     signedIn ? "chat_status_live" : "chat_status_online",
-    signedIn ? "Live support ready" : "Online"
+    signedIn ? "Live Studio Support ready" : "Online"
   );
   if (signedIn && activePortalTab === null) {
     togglePortalTab("upload", true);
