@@ -39,6 +39,10 @@ const I18N = {
     chat_welcome_portal: "¡Bienvenido! Pregunta por tus documentos subidos, estado de traducción o cotizaciones.",
     chat_placeholder_home: "Escribe tu mensaje...",
     chat_placeholder_portal: "Pregunta sobre tus archivos o cotización...",
+    chat_placeholder_guest: "Inicia sesión para enviar mensajes...",
+    chat_guest_notice_html:
+      'Necesitas una cuenta de cliente para enviar mensajes en este chat. <a href="/login.html">Inicia sesión o crea una cuenta</a> para continuar.',
+    chat_auth_required_error: "Inicia sesión o crea una cuenta para enviar mensajes en este chat.",
     chat_send: "Enviar",
     chat_send_error: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
 
@@ -308,6 +312,7 @@ function applyLanguage(lang) {
   if (currentUser !== undefined) {
     setLoggedInUI(currentUser);
   }
+  syncChatAuthGate(Boolean(currentUser));
   if (currentUser && activePortalTab === "docs") {
     loadUserDocuments(currentUser.id);
   }
@@ -377,6 +382,7 @@ const closeChatBtn = document.querySelector("#close-chat-btn");
 const chatDrawer = document.querySelector("#ai-chat-drawer");
 const chatForm = document.querySelector("#chat-form");
 const chatInput = document.querySelector("#chat-input");
+const chatSubmitBtn = chatForm?.querySelector('button[type="submit"]');
 const chatMessages = document.querySelector("#chat-messages");
 const chatStatusEls = document.querySelectorAll("#chat-status");
 
@@ -391,6 +397,50 @@ function setChatStatusText(key, fallback) {
   chatStatusEls.forEach((el) => {
     el.textContent = text;
   });
+}
+
+function getGuestNoticeHtml() {
+  return t(
+    "chat_guest_notice_html",
+    'You need a client account to message in this chat. <a href="/login.html">Sign in or create an account</a> to get started.'
+  );
+}
+
+function syncChatAuthGate(signedIn) {
+  if (!chatMessages) return;
+
+  if (chatInput) {
+    chatInput.disabled = !signedIn;
+    if (!signedIn) {
+      chatInput.placeholder = t(
+        "chat_placeholder_guest",
+        "Sign in to send messages..."
+      );
+    } else {
+      const key = chatInput.dataset.enPlaceholder
+        ? chatInput.getAttribute("data-i18n-placeholder")
+        : "chat_placeholder_home";
+      chatInput.placeholder = t(
+        key || "chat_placeholder_home",
+        chatInput.dataset.enPlaceholder || "Type your message..."
+      );
+    }
+  }
+  if (chatSubmitBtn) chatSubmitBtn.disabled = !signedIn;
+
+  let notice = chatMessages.querySelector("#chat-account-notice");
+  if (!signedIn) {
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "chat-account-notice";
+      notice.className = "chat-msg bot";
+      chatMessages.appendChild(notice);
+    }
+    notice.innerHTML = getGuestNoticeHtml();
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  } else if (notice) {
+    notice.remove();
+  }
 }
 
 function escapeHtml(str) {
@@ -432,13 +482,18 @@ function appendChatMessage(text, role) {
   const el = document.createElement("div");
   el.className = `chat-msg ${role}`;
   el.textContent = text;
-  chatMessages.appendChild(el);
+  const notice = chatMessages.querySelector("#chat-account-notice");
+  if (notice) {
+    chatMessages.insertBefore(el, notice);
+  } else {
+    chatMessages.appendChild(el);
+  }
   chatMessages.scrollTop = chatMessages.scrollHeight;
   return el;
 }
 
 async function fetchChatMessages() {
-  if (!sb || !chatMessages) return;
+  if (!sb || !chatMessages || !currentUser) return;
   const { data, error } = await sb
     .from("chat_messages")
     .select("id, sender, message, created_at")
@@ -455,7 +510,7 @@ async function fetchChatMessages() {
 }
 
 function startChatPolling() {
-  if (chatPollTimer) return;
+  if (!currentUser || chatPollTimer) return;
   fetchChatMessages();
   chatPollTimer = setInterval(fetchChatMessages, 5000);
 }
@@ -1236,6 +1291,10 @@ function setLoggedInUI(user) {
     signedIn ? "chat_status_live" : "chat_status_online",
     signedIn ? "Live Studio Support ready" : "Online"
   );
+  syncChatAuthGate(signedIn);
+  if (!signedIn) {
+    stopChatPolling();
+  }
   if (signedIn && activePortalTab === null) {
     togglePortalTab("upload", true);
   }
@@ -1274,9 +1333,14 @@ function setChatDrawerOpen(open) {
   chatDrawer.classList.toggle("open", open);
   chatDrawer.setAttribute("aria-hidden", String(!open));
   openChatBtn.setAttribute("aria-expanded", String(open));
+  syncChatAuthGate(Boolean(currentUser));
   if (open) {
-    chatInput?.focus();
-    startChatPolling();
+    if (currentUser) {
+      chatInput?.focus();
+      startChatPolling();
+    } else {
+      stopChatPolling();
+    }
   } else {
     stopChatPolling();
   }
@@ -1348,6 +1412,18 @@ document.addEventListener("keydown", (e) => {
 
 chatForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!currentUser) {
+    syncChatAuthGate(false);
+    appendChatMessage(
+      t(
+        "chat_auth_required_error",
+        "Please sign in or create an account to send messages in this chat."
+      ),
+      "bot"
+    );
+    return;
+  }
+
   const message = chatInput?.value.trim();
   if (!message || !sb) return;
 
@@ -1358,8 +1434,8 @@ chatForm?.addEventListener("submit", async (e) => {
     .from("chat_messages")
     .insert({
       session_id: chatSessionId,
-      user_id: currentUser?.id || null,
-      user_email: currentUser?.email || null,
+      user_id: currentUser.id,
+      user_email: currentUser.email || null,
       sender: "client",
       message,
     })
