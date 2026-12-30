@@ -791,11 +791,10 @@ select option {
     gap: 0.5rem 0.75rem;
   }
 }.hero-title-world {
-  font-size: clamp(1.85rem, 3.8vw, 2.85rem);
-  background: linear-gradient(120deg, #cbd5e1 0%, #7dd3fc 48%, #2dd4bf 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 10px 24px rgba(2, 6, 23, 0.88));
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #ffffff;
+  filter: drop-shadow(0 8px 20px rgba(2, 6, 23, 0.85));
 }
