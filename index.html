@@ -9,6 +9,12 @@
       data-i18n-content="home_meta_desc"
       content="Everything in one studio: responsive websites, mobile apps, and certified English-Spanish document translation."
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/css/css.css" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="/js/main.js"></script>
@@ -155,8 +161,10 @@
 
         <div class="home-overlay-content">
           <div class="container hero-center">
-            <div class="hero-center-inner">
-              <h1 data-i18n="hero_title">Everything in one studio</h1>
+            <div class="hero-center-inner hero-world-stage" id="hero-world-stage">
+              <div class="world-orbit-ring" aria-hidden="true"></div>
+              <div class="world-grid-drift" aria-hidden="true"></div>
+              <h1 class="hero-title-world" data-i18n="hero_title">Everything in one studio</h1>
               <p class="muted" data-i18n="hero_sub">
                 Share your goals, page count, or timeline and get a clear scope and quote.
               </p>
@@ -351,6 +359,59 @@
         });
 
         playSafe(videoA);
+      })();
+
+      (() => {
+        const stage = document.getElementById("hero-world-stage");
+        if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+        let rafId = null;
+
+        const update = () => {
+          const scrollOffset = Math.min(window.scrollY * 0.08, 28);
+          currentX += (targetX - currentX) * 0.08;
+          currentY += (targetY - currentY) * 0.08;
+
+          stage.style.setProperty("--mx", `${currentX.toFixed(2)}px`);
+          stage.style.setProperty("--my", `${(currentY - scrollOffset).toFixed(2)}px`);
+          stage.style.setProperty("--tilt-x", `${(-currentY * 0.35).toFixed(2)}deg`);
+          stage.style.setProperty("--tilt-y", `${(currentX * 0.45).toFixed(2)}deg`);
+
+          if (
+            Math.abs(targetX - currentX) > 0.05 ||
+            Math.abs(targetY - currentY) > 0.05 ||
+            window.scrollY > 0
+          ) {
+            rafId = requestAnimationFrame(update);
+          } else {
+            rafId = null;
+          }
+        };
+
+        const schedule = () => {
+          if (!rafId) rafId = requestAnimationFrame(update);
+        };
+
+        stage.addEventListener("pointermove", (e) => {
+          const rect = stage.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          targetX = nx * 24;
+          targetY = ny * 16;
+          schedule();
+        });
+
+        stage.addEventListener("pointerleave", () => {
+          targetX = 0;
+          targetY = 0;
+          schedule();
+        });
+
+        window.addEventListener("scroll", schedule, { passive: true });
       })();
     </script>
   </body>
