@@ -132,6 +132,7 @@ const I18N = {
     doc_badge_awaiting_payment: "Pendiente de pago",
     doc_badge_queue: "Recibido — En cola",
     doc_download: "Descargar",
+    pay_with_stripe: "Paga aqui",
     orders_heading: "Órdenes de Traducción Certificada Listas para Pagar",
     orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong> para traducción certificada. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
     quotes_heading: "Cotizaciones Personalizadas de Sitios Web y Apps",
@@ -556,7 +557,7 @@ async function loadDocumentOrders(userId) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-primary";
-      btn.textContent = "Pay with Stripe";
+      btn.textContent = t("pay_with_stripe", "Pay with Stripe");
       btn.addEventListener("click", () => startStripeCheckout(order.id, btn));
       actions.appendChild(btn);
     } else {
