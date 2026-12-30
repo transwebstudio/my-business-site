@@ -86,6 +86,10 @@ const I18N = {
     contact_topic_other: "Otras Solicitudes",
     contact_label_message: "Detalles del proyecto",
     contact_submit: "Enviar Correo",
+    contact_mail_name: "Nombre",
+    contact_mail_email: "Correo electrónico",
+    contact_mail_subject: "Asunto",
+    contact_mail_inquiry: "Consulta",
 
     // login.html & translation.html
     auth_page_title: "Cuenta de Cliente y Subida Segura — Translation & Web Studio",
@@ -134,10 +138,83 @@ const I18N = {
     doc_download: "Descargar",
     pay_with_stripe: "Paga aqui",
     order_completed: "Completado",
+    order_loading: "Cargando órdenes...",
+    order_load_error: "No se pudieron cargar las órdenes",
+    order_empty: "Aún no hay órdenes de documentos. Sube un documento primero para revisión.",
+    order_pending_review: "Revisión de páginas pendiente",
+    order_awaiting_detail: "{pages} página(s) — ${total} USD (antes de impuestos)",
+    order_paid_pages: "Pagado ({pages} página(s))",
+    order_paid: "Pagado",
+    order_badge_pending_review: "Revisión pendiente",
+    invoice_receipt: "Factura / Recibo",
     orders_heading: "Órdenes de Traducción Certificada Listas para Pagar",
     orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong> para traducción certificada. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
     quotes_heading: "Cotizaciones Personalizadas de Sitios Web y Apps",
     quotes_desc: "Los proyectos personalizados de sitios web y apps se cotizan según el alcance. Una vez aprobada tu cotización, podrás pagarla aquí o escribirnos por el chat del portal.",
+    quote_loading: "Cargando cotizaciones personalizadas...",
+    quote_load_error: "No se pudieron cargar las cotizaciones",
+    quote_empty: "Aún no hay cotizaciones personalizadas de sitios web o apps.",
+    quote_default_title: "Proyecto Personalizado",
+    quote_total: "Total: {total}",
+    quote_deposit_paid_detail: "Total: {total} • Pagado: {paid} • Saldo restante: {remaining}",
+    quote_awaiting_detail: "Total: {total} • Depósito 50%: {deposit}",
+    quote_paid_full_detail: "Total: {total} • Pagado en su totalidad",
+    quote_pay_deposit: "Pagar Depósito 50% ({amount})",
+    quote_pay_full: "Pagar en su Totalidad ({amount})",
+    quote_pay_remaining: "Pagar Restante ({amount})",
+    quote_status_pending_approval: "Pendiente de aprobación",
+    quote_status_deposit_paid: "Depósito pagado",
+    quote_status_paid: "Pagado en su totalidad",
+    quote_status_in_progress: "En progreso",
+    quote_status_completed: "Completado",
+    quote_status_pending: "Pendiente",
+    checkout_sdk_error: "El SDK de Supabase no se pudo cargar.",
+    checkout_reauth: "Inicia sesión de nuevo antes de pagar.",
+    checkout_redirecting: "Redirigiendo al pago seguro de Stripe...",
+    checkout_error: "No se pudo iniciar el pago. Inténtalo de nuevo.",
+    checkout_network_error: "Error de red al iniciar el pago. Inténtalo de nuevo.",
+    payment_success: "¡Pago recibido! Gracias — tu orden ya está confirmada.",
+    payment_cancelled: "El pago fue cancelado. Puedes completarlo cuando quieras en Pago y Caja.",
+    docs_loading: "Cargando documentos...",
+    docs_load_error: "No se pudieron cargar los archivos",
+    docs_empty: "Aún no hay documentos subidos. Usa Subir un Nuevo Documento para comenzar.",
+    docs_recent: "Reciente",
+    docs_preview_error: "No se pudo abrir la vista previa.",
+    docs_confirm_remove: '¿Eliminar "{name}"? Esto borrará el archivo subido para que puedas enviar el correcto.',
+    docs_removing: "Eliminando {name}...",
+    docs_remove_error: "No se pudo eliminar el archivo",
+    docs_delete_order_error: "Archivo eliminado, pero no se pudo borrar la orden",
+    docs_removed: 'Se eliminó "{name}".',
+    docs_size_error: "{name} supera el límite de 25 MB.",
+    docs_type_error: "{name} tiene un tipo de archivo no compatible.",
+    docs_replacing: 'Reemplazando "{oldName}" con "{newName}"...',
+    docs_replace_error: "Falló la subida del reemplazo",
+    docs_update_order_error: "No se pudo actualizar la orden",
+    docs_replaced: 'Reemplazado con "{name}". Volvió a la cola para revisión de páginas.',
+    session_signed_in_as: "Sesión iniciada como {email}{displayName}",
+    session_client_fallback: "cliente",
+    session_signed_out: "Sesión cerrada.",
+    auth_signing_in: "Iniciando sesión...",
+    auth_pw_length: "La contraseña debe tener al menos 8 caracteres.",
+    auth_pw_mismatch: "Las contraseñas no coinciden.",
+    auth_consent_required: "Acepta los Términos de Servicio y la Política de Privacidad.",
+    auth_creating_account: "Creando cuenta...",
+    auth_account_created: "Cuenta creada para {email}.",
+    auth_confirm_email: "Revisa tu correo para confirmar tu cuenta antes de iniciar sesión.",
+    auth_enter_reset_email: "Ingresa primero el correo de tu cuenta.",
+    auth_sending_reset: "Enviando enlace de restablecimiento...",
+    auth_reset_sent: "Enlace de restablecimiento enviado. Revisa tu bandeja de entrada.",
+    profile_saving: "Guardando nombre...",
+    profile_save_error: "No se pudo actualizar el nombre",
+    profile_saved: "Nombre visible actualizado.",
+    upload_login_required: "Inicia sesión antes de subir archivos.",
+    upload_select_file: "Selecciona al menos un archivo.",
+    upload_uploading: "Subiendo archivos...",
+    upload_failed: "Falló la subida",
+    upload_order_error: "El archivo se subió, pero no se pudo crear el registro de la orden",
+    upload_success: "Se subieron {count} archivo(s) de forma segura. Revisa el progreso en Mis Documentos o completa el pago en Pago y Caja.",
+    file_too_large: " — demasiado grande",
+    file_unsupported: " — tipo no compatible",
     cta_go_upload: "Ir a Subir",
     cta_create_upload: "Crear Cuenta y Subir",
 
@@ -163,11 +240,18 @@ function getCurrentLang() {
   return saved === "es" ? "es" : "en";
 }
 
-function t(key, fallback) {
-  if (getCurrentLang() === "es" && Object.prototype.hasOwnProperty.call(I18N.es, key)) {
-    return I18N.es[key];
+function t(key, fallback, vars = null) {
+  let template =
+    getCurrentLang() === "es" && Object.prototype.hasOwnProperty.call(I18N.es, key)
+      ? I18N.es[key]
+      : fallback;
+
+  if (vars && typeof template === "string") {
+    for (const [k, v] of Object.entries(vars)) {
+      template = template.replaceAll(`{${k}}`, String(v));
+    }
   }
-  return fallback;
+  return template;
 }
 
 function cacheI18nOriginals() {
@@ -426,17 +510,17 @@ function setQuotesMessage(msg, tone = "neutral") {
 }
 
 async function startStripeCheckout(orderId, triggerBtn = null) {
-  if (!sb) return setCheckoutMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setCheckoutMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const {
     data: { session },
   } = await sb.auth.getSession();
   const accessToken = session?.access_token;
   if (!accessToken) {
-    return setCheckoutMessage("Please sign in again before checking out.", "error");
+    return setCheckoutMessage(t("checkout_reauth", "Please sign in again before checking out."), "error");
   }
 
-  setCheckoutMessage("Redirecting to secure Stripe checkout...");
+  setCheckoutMessage(t("checkout_redirecting", "Redirecting to secure Stripe checkout..."));
   if (triggerBtn) triggerBtn.disabled = true;
 
   try {
@@ -451,30 +535,36 @@ async function startStripeCheckout(orderId, triggerBtn = null) {
 
     const data = await res.json();
     if (!res.ok || !data.url) {
-      setCheckoutMessage(data.error || "Could not start checkout. Please try again.", "error");
+      setCheckoutMessage(
+        data.error || t("checkout_error", "Could not start checkout. Please try again."),
+        "error"
+      );
       if (triggerBtn) triggerBtn.disabled = false;
       return;
     }
 
     window.location.href = data.url;
   } catch {
-    setCheckoutMessage("Network error starting checkout. Please try again.", "error");
+    setCheckoutMessage(
+      t("checkout_network_error", "Network error starting checkout. Please try again."),
+      "error"
+    );
     if (triggerBtn) triggerBtn.disabled = false;
   }
 }
 
 async function startCustomQuoteCheckout(quoteId, paymentOption, triggerBtn = null) {
-  if (!sb) return setQuotesMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setQuotesMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const {
     data: { session },
   } = await sb.auth.getSession();
   const accessToken = session?.access_token;
   if (!accessToken) {
-    return setQuotesMessage("Please sign in again before checking out.", "error");
+    return setQuotesMessage(t("checkout_reauth", "Please sign in again before checking out."), "error");
   }
 
-  setQuotesMessage("Redirecting to secure Stripe checkout...");
+  setQuotesMessage(t("checkout_redirecting", "Redirecting to secure Stripe checkout..."));
   if (triggerBtn) triggerBtn.disabled = true;
 
   try {
@@ -493,21 +583,27 @@ async function startCustomQuoteCheckout(quoteId, paymentOption, triggerBtn = nul
 
     const data = await res.json();
     if (!res.ok || !data.url) {
-      setQuotesMessage(data.error || "Could not start checkout. Please try again.", "error");
+      setQuotesMessage(
+        data.error || t("checkout_error", "Could not start checkout. Please try again."),
+        "error"
+      );
       if (triggerBtn) triggerBtn.disabled = false;
       return;
     }
 
     window.location.href = data.url;
   } catch {
-    setQuotesMessage("Network error starting checkout. Please try again.", "error");
+    setQuotesMessage(
+      t("checkout_network_error", "Network error starting checkout. Please try again."),
+      "error"
+    );
     if (triggerBtn) triggerBtn.disabled = false;
   }
 }
 
 async function loadDocumentOrders(userId) {
   if (!sb || !userId || !ordersPayList) return;
-  setCheckoutMessage("Loading orders...");
+  setCheckoutMessage(t("order_loading", "Loading orders..."));
   ordersPayList.innerHTML = "";
 
   const { data, error } = await sb
@@ -517,13 +613,15 @@ async function loadDocumentOrders(userId) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    setCheckoutMessage(`Could not load orders: ${error.message}`, "error");
+    setCheckoutMessage(`${t("order_load_error", "Could not load orders")}: ${error.message}`, "error");
     return;
   }
 
   const orders = Array.isArray(data) ? data : [];
   if (!orders.length) {
-    setCheckoutMessage("No document orders yet. Upload a document first for review.");
+    setCheckoutMessage(
+      t("order_empty", "No document orders yet. Upload a document first for review.")
+    );
     return;
   }
 
@@ -539,11 +637,17 @@ async function loadDocumentOrders(userId) {
     const status = String(order.status || "pending_review");
 
     const info = document.createElement("div");
-    let detailText = "Pending page-count review";
+    let detailText = t("order_pending_review", "Pending page-count review");
     if (status === "awaiting_payment" && total) {
-      detailText = `${pages} page(s) — $${total} USD (before tax)`;
+      detailText = t("order_awaiting_detail", `${pages} page(s) — $${total} USD (before tax)`, {
+        pages,
+        total,
+      });
     } else if (status === "paid") {
-      detailText = pages > 0 ? `Paid (${pages} page(s))` : "Paid";
+      detailText =
+        pages > 0
+          ? t("order_paid_pages", `Paid (${pages} page(s))`, { pages })
+          : t("order_paid", "Paid");
     } else if (status === "completed") {
       detailText = t("order_completed", "Completed");
     }
@@ -566,10 +670,10 @@ async function loadDocumentOrders(userId) {
       badge.className = `status-badge ${status === "paid" || status === "completed" ? "status-done" : "status-queue"}`;
       badge.textContent =
         status === "paid"
-          ? "Paid"
+          ? t("order_paid", "Paid")
           : status === "completed"
           ? t("order_completed", "Completed")
-          : "Pending Review";
+          : t("order_badge_pending_review", "Pending Review");
       actions.appendChild(badge);
     }
 
@@ -580,7 +684,7 @@ async function loadDocumentOrders(userId) {
       invLink.href = docUrl;
       invLink.target = "_blank";
       invLink.rel = "noopener noreferrer";
-      invLink.textContent = "Invoice / Receipt";
+      invLink.textContent = t("invoice_receipt", "Invoice / Receipt");
       actions.appendChild(invLink);
     }
 
@@ -591,7 +695,7 @@ async function loadDocumentOrders(userId) {
 
 async function loadProjectQuotes(userId) {
   if (!sb || !userId || !quotesPayList) return;
-  setQuotesMessage("Loading custom quotes...");
+  setQuotesMessage(t("quote_loading", "Loading custom quotes..."));
   quotesPayList.innerHTML = "";
 
   const { data, error } = await sb
@@ -603,13 +707,13 @@ async function loadProjectQuotes(userId) {
     .order("created_at", { ascending: false });
 
   if (error) {
-    setQuotesMessage(`Could not load quotes: ${error.message}`, "error");
+    setQuotesMessage(`${t("quote_load_error", "Could not load quotes")}: ${error.message}`, "error");
     return;
   }
 
   const quotes = Array.isArray(data) ? data : [];
   if (!quotes.length) {
-    setQuotesMessage("No custom website or app quotes yet.");
+    setQuotesMessage(t("quote_empty", "No custom website or app quotes yet."));
     return;
   }
 
@@ -625,21 +729,37 @@ async function loadProjectQuotes(userId) {
     const remainingCents = Math.max(0, totalCents - paidCents);
     const status = String(quote.status || "pending_approval");
 
+    const totalFormatted = formatCents(totalCents);
+    const paidFormatted = formatCents(paidCents);
+    const depositFormatted = formatCents(depositCents);
+    const remainingFormatted = formatCents(remainingCents);
+
     const li = document.createElement("li");
     li.style.cssText =
       "display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; background: rgba(9, 13, 22, 0.72);";
 
     const info = document.createElement("div");
-    let breakdown = `Total: ${formatCents(totalCents)}`;
+    let breakdown = t("quote_total", `Total: ${totalFormatted}`, { total: totalFormatted });
     if (status === "deposit_paid") {
-      breakdown = `Total: ${formatCents(totalCents)} • Paid: ${formatCents(paidCents)} • Remaining Balance: ${formatCents(remainingCents)}`;
+      breakdown = t(
+        "quote_deposit_paid_detail",
+        `Total: ${totalFormatted} • Paid: ${paidFormatted} • Remaining Balance: ${remainingFormatted}`,
+        { total: totalFormatted, paid: paidFormatted, remaining: remainingFormatted }
+      );
     } else if (status === "awaiting_payment") {
-      breakdown = `Total: ${formatCents(totalCents)} • 50% Deposit: ${formatCents(depositCents)}`;
+      breakdown = t(
+        "quote_awaiting_detail",
+        `Total: ${totalFormatted} • 50% Deposit: ${depositFormatted}`,
+        { total: totalFormatted, deposit: depositFormatted }
+      );
     } else if (status === "paid" || status === "completed") {
-      breakdown = `Total: ${formatCents(totalCents)} • Paid in Full`;
+      breakdown = t("quote_paid_full_detail", `Total: ${totalFormatted} • Paid in Full`, {
+        total: totalFormatted,
+      });
     }
 
-    info.innerHTML = `<strong>${escapeHtml(quote.project_title || "Custom Project")}</strong><div class="muted" style="font-size: 0.85rem;">${escapeHtml(breakdown)}</div>`;
+    const titleText = quote.project_title || t("quote_default_title", "Custom Project");
+    info.innerHTML = `<strong>${escapeHtml(titleText)}</strong><div class="muted" style="font-size: 0.85rem;">${escapeHtml(breakdown)}</div>`;
     li.appendChild(info);
 
     const actions = document.createElement("div");
@@ -649,7 +769,9 @@ async function loadProjectQuotes(userId) {
       const depositBtn = document.createElement("button");
       depositBtn.type = "button";
       depositBtn.className = "btn btn-primary";
-      depositBtn.textContent = `Pay 50% Deposit (${formatCents(depositCents)})`;
+      depositBtn.textContent = t("quote_pay_deposit", `Pay 50% Deposit (${depositFormatted})`, {
+        amount: depositFormatted,
+      });
       depositBtn.addEventListener("click", () =>
         startCustomQuoteCheckout(quote.id, "deposit_50", depositBtn)
       );
@@ -657,7 +779,9 @@ async function loadProjectQuotes(userId) {
       const fullBtn = document.createElement("button");
       fullBtn.type = "button";
       fullBtn.className = "btn btn-secondary";
-      fullBtn.textContent = `Pay in Full (${formatCents(totalCents)})`;
+      fullBtn.textContent = t("quote_pay_full", `Pay in Full (${totalFormatted})`, {
+        amount: totalFormatted,
+      });
       fullBtn.addEventListener("click", () =>
         startCustomQuoteCheckout(quote.id, "full_100", fullBtn)
       );
@@ -668,7 +792,9 @@ async function loadProjectQuotes(userId) {
       const balanceBtn = document.createElement("button");
       balanceBtn.type = "button";
       balanceBtn.className = "btn btn-primary";
-      balanceBtn.textContent = `Pay Remaining (${formatCents(remainingCents)})`;
+      balanceBtn.textContent = t("quote_pay_remaining", `Pay Remaining (${remainingFormatted})`, {
+        amount: remainingFormatted,
+      });
       balanceBtn.addEventListener("click", () =>
         startCustomQuoteCheckout(quote.id, "remaining_balance", balanceBtn)
       );
@@ -678,13 +804,13 @@ async function loadProjectQuotes(userId) {
       const doneLike = status === "paid" || status === "completed";
       badge.className = `status-badge ${doneLike ? "status-done" : "status-queue"}`;
       const labels = {
-        pending_approval: "Pending Approval",
-        deposit_paid: "Deposit Paid",
-        paid: "Paid in Full",
-        in_progress: "In Progress",
-        completed: "Completed",
+        pending_approval: t("quote_status_pending_approval", "Pending Approval"),
+        deposit_paid: t("quote_status_deposit_paid", "Deposit Paid"),
+        paid: t("quote_status_paid", "Paid in Full"),
+        in_progress: t("quote_status_in_progress", "In Progress"),
+        completed: t("quote_status_completed", "Completed"),
       };
-      badge.textContent = labels[status] || "Pending";
+      badge.textContent = labels[status] || t("quote_status_pending", "Pending");
       actions.appendChild(badge);
     }
 
@@ -695,7 +821,7 @@ async function loadProjectQuotes(userId) {
       invLink.href = quoteDocUrl;
       invLink.target = "_blank";
       invLink.rel = "noopener noreferrer";
-      invLink.textContent = "Invoice / Receipt";
+      invLink.textContent = t("invoice_receipt", "Invoice / Receipt");
       actions.appendChild(invLink);
     }
 
@@ -791,12 +917,16 @@ async function handleRemoveDocument(item, order, triggerBtn) {
   if (!sb || !currentUser) return;
   const displayName = order?.file_name || getCleanDisplayName(item.name);
   const confirmed = window.confirm(
-    `Remove "${displayName}"? This will delete the uploaded file so you can submit the correct one.`
+    t(
+      "docs_confirm_remove",
+      `Remove "${displayName}"? This will delete the uploaded file so you can submit the correct one.`,
+      { name: displayName }
+    )
   );
   if (!confirmed) return;
 
   if (triggerBtn) triggerBtn.disabled = true;
-  setDocsMessage(`Removing ${displayName}...`);
+  setDocsMessage(t("docs_removing", `Removing ${displayName}...`, { name: displayName }));
 
   const filePath = order?.file_path || `${currentUser.id}/${item.name}`;
   const { error: storageErr } = await sb.storage
@@ -805,7 +935,10 @@ async function handleRemoveDocument(item, order, triggerBtn) {
 
   if (storageErr) {
     if (triggerBtn) triggerBtn.disabled = false;
-    return setDocsMessage(`Could not remove file: ${storageErr.message}`, "error");
+    return setDocsMessage(
+      `${t("docs_remove_error", "Could not remove file")}: ${storageErr.message}`,
+      "error"
+    );
   }
 
   if (order?.id) {
@@ -817,11 +950,14 @@ async function handleRemoveDocument(item, order, triggerBtn) {
 
     if (dbErr) {
       if (triggerBtn) triggerBtn.disabled = false;
-      return setDocsMessage(`File removed, but could not delete order: ${dbErr.message}`, "error");
+      return setDocsMessage(
+        `${t("docs_delete_order_error", "File removed, but could not delete order")}: ${dbErr.message}`,
+        "error"
+      );
     }
   }
 
-  setDocsMessage(`Removed "${displayName}".`, "ok");
+  setDocsMessage(t("docs_removed", `Removed "${displayName}".`, { name: displayName }), "ok");
   await loadUserDocuments(currentUser.id);
   await loadDocumentOrders(currentUser.id);
 }
@@ -829,7 +965,7 @@ async function handleRemoveDocument(item, order, triggerBtn) {
 async function loadUserDocuments(userId) {
   if (!sb || !userId) return;
   if (myDocsList) myDocsList.innerHTML = "";
-  setDocsMessage("Loading documents...");
+  setDocsMessage(t("docs_loading", "Loading documents..."));
 
   const [storageRes, ordersRes] = await Promise.all([
     sb.storage
@@ -842,7 +978,7 @@ async function loadUserDocuments(userId) {
   ]);
 
   if (storageRes.error) {
-    setDocsMessage(`Could not load files: ${storageRes.error.message}`, "error");
+    setDocsMessage(`${t("docs_load_error", "Could not load files")}: ${storageRes.error.message}`, "error");
     return;
   }
 
@@ -868,7 +1004,9 @@ async function loadUserDocuments(userId) {
   }
 
   if (!clientFiles.length) {
-    setDocsMessage("No uploaded documents yet. Use Upload a New Document to get started.");
+    setDocsMessage(
+      t("docs_empty", "No uploaded documents yet. Use Upload a New Document to get started.")
+    );
     return;
   }
 
@@ -885,9 +1023,10 @@ async function loadUserDocuments(userId) {
         !isDone && (orderStatus === "pending_review" || orderStatus === "awaiting_payment");
 
       const displayName = order?.file_name || getCleanDisplayName(item.name);
+      const locale = getCurrentLang() === "es" ? "es-US" : "en-US";
       const dateStr = item.created_at
-        ? new Date(item.created_at).toLocaleDateString()
-        : "Recent";
+        ? new Date(item.created_at).toLocaleDateString(locale)
+        : t("docs_recent", "Recent");
 
       const li = document.createElement("li");
       li.style.cssText =
@@ -919,7 +1058,7 @@ async function loadUserDocuments(userId) {
         if (url) {
           window.open(url, "_blank", "noopener,noreferrer");
         } else {
-          setDocsMessage("Could not open preview link.", "error");
+          setDocsMessage(t("docs_preview_error", "Could not open preview link."), "error");
         }
       });
       metaRow.appendChild(viewBtn);
@@ -997,13 +1136,18 @@ replaceFileInput?.addEventListener("change", async () => {
   if (!file || !target || !sb || !currentUser) return;
 
   if (file.size > MAX_BYTES) {
-    return setDocsMessage(`${file.name} exceeds the 25 MB limit.`, "error");
+    return setDocsMessage(t("docs_size_error", `${file.name} exceeds the 25 MB limit.`, { name: file.name }), "error");
   }
   if (!isAllowedFile(file)) {
-    return setDocsMessage(`${file.name} is an unsupported file type.`, "error");
+    return setDocsMessage(t("docs_type_error", `${file.name} is an unsupported file type.`, { name: file.name }), "error");
   }
 
-  setDocsMessage(`Replacing "${target.displayName}" with "${file.name}"...`);
+  setDocsMessage(
+    t("docs_replacing", `Replacing "${target.displayName}" with "${file.name}"...`, {
+      oldName: target.displayName,
+      newName: file.name,
+    })
+  );
 
   const newPath = `${currentUser.id}/${Date.now()}-${sanitizeFileName(file.name)}`;
   const { error: uploadErr } = await sb.storage
@@ -1011,7 +1155,7 @@ replaceFileInput?.addEventListener("change", async () => {
     .upload(newPath, file, { upsert: false });
 
   if (uploadErr) {
-    return setDocsMessage(`Replacement upload failed: ${uploadErr.message}`, "error");
+    return setDocsMessage(`${t("docs_replace_error", "Replacement upload failed")}: ${uploadErr.message}`, "error");
   }
 
   if (target.order?.id) {
@@ -1028,7 +1172,7 @@ replaceFileInput?.addEventListener("change", async () => {
 
     if (updateErr) {
       await sb.storage.from(STORAGE_BUCKET).remove([newPath]).catch(() => {});
-      return setDocsMessage(`Could not update order: ${updateErr.message}`, "error");
+      return setDocsMessage(`${t("docs_update_order_error", "Could not update order")}: ${updateErr.message}`, "error");
     }
   } else {
     await sb.from("document_orders").insert({
@@ -1042,7 +1186,12 @@ replaceFileInput?.addEventListener("change", async () => {
 
   await sb.storage.from(STORAGE_BUCKET).remove([target.oldPath]).catch(() => {});
 
-  setDocsMessage(`Replaced with "${file.name}". It is back in queue for page-count review.`, "ok");
+  setDocsMessage(
+    t("docs_replaced", `Replaced with "${file.name}". It is back in queue for page-count review.`, {
+      name: file.name,
+    }),
+    "ok"
+  );
   await loadUserDocuments(currentUser.id);
   await loadDocumentOrders(currentUser.id);
 });
@@ -1075,8 +1224,12 @@ function setLoggedInUI(user) {
   }
   if (loggedInUserEl) {
     const displayName = user?.user_metadata?.full_name;
+    const email = user?.email || t("session_client_fallback", "client");
     loggedInUserEl.textContent = signedIn
-      ? `Signed in as ${user.email || "client"}${displayName ? ` (${displayName})` : ""}`
+      ? t("session_signed_in_as", `Signed in as ${email}${displayName ? ` (${displayName})` : ""}`, {
+          email,
+          displayName: displayName ? ` (${displayName})` : "",
+        })
       : "";
   }
   setChatStatusText(
@@ -1102,7 +1255,7 @@ async function handleLogout() {
   setQuotesMessage("");
   setLoggedInUI(null);
   switchAuthTab("login");
-  setAuthMessage("Signed out.", "ok");
+  setAuthMessage(t("session_signed_out", "Signed out."), "ok");
 }
 
 function isAllowedFile(file) {
@@ -1161,13 +1314,13 @@ cancelResetBtn?.addEventListener("click", () => {
 
 resetPasswordForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setAuthMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const email = document.querySelector("#reset-email")?.value?.trim() || "";
-  if (!email) return setAuthMessage("Enter your account email first.", "error");
+  if (!email) return setAuthMessage(t("auth_enter_reset_email", "Enter your account email first."), "error");
 
   if (resetSubmitBtn) resetSubmitBtn.disabled = true;
-  setAuthMessage("Sending reset link...");
+  setAuthMessage(t("auth_sending_reset", "Sending reset link..."));
 
   const { error } = await sb.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}/login.html`,
@@ -1176,7 +1329,7 @@ resetPasswordForm?.addEventListener("submit", async (e) => {
   if (resetSubmitBtn) resetSubmitBtn.disabled = false;
   if (error) return setAuthMessage(error.message, "error");
 
-  setAuthMessage("Password reset link sent. Check your inbox.", "ok");
+  setAuthMessage(t("auth_reset_sent", "Password reset link sent. Check your inbox."), "ok");
   setResetFormOpen(false);
 });
 
@@ -1244,25 +1397,26 @@ refreshOrdersBtn?.addEventListener("click", () => {
 
 loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setAuthMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const email = document.querySelector("#login-email")?.value?.trim() || "";
   const password = document.querySelector("#login-password")?.value || "";
 
   if (loginSubmitBtn) loginSubmitBtn.disabled = true;
-  setAuthMessage("Signing in...");
+  setAuthMessage(t("auth_signing_in", "Signing in..."));
 
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (loginSubmitBtn) loginSubmitBtn.disabled = false;
   if (error) return setAuthMessage(error.message, "error");
 
   setLoggedInUI(data.user);
-  setAuthMessage(`Signed in as ${data.user?.email || email}.`, "ok");
+  const signedEmail = data.user?.email || email;
+  setAuthMessage(t("session_signed_in_as", `Signed in as ${signedEmail}`, { email: signedEmail, displayName: "" }), "ok");
 });
 
 signupForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setAuthMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setAuthMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const name = document.querySelector("#signup-name")?.value?.trim() || "";
   const email = document.querySelector("#signup-email")?.value?.trim() || "";
@@ -1271,17 +1425,17 @@ signupForm?.addEventListener("submit", async (e) => {
   const consent = Boolean(document.querySelector("#signup-consent")?.checked);
 
   if (password.length < 8) {
-    return setAuthMessage("Password must be at least 8 characters.", "error");
+    return setAuthMessage(t("auth_pw_length", "Password must be at least 8 characters."), "error");
   }
   if (password !== confirm) {
-    return setAuthMessage("Passwords do not match.", "error");
+    return setAuthMessage(t("auth_pw_mismatch", "Passwords do not match."), "error");
   }
   if (!consent) {
-    return setAuthMessage("Please accept the Terms of Service and Privacy Policy.", "error");
+    return setAuthMessage(t("auth_consent_required", "Please accept the Terms of Service and Privacy Policy."), "error");
   }
 
   if (signupSubmitBtn) signupSubmitBtn.disabled = true;
-  setAuthMessage("Creating account...");
+  setAuthMessage(t("auth_creating_account", "Creating account..."));
 
   const { data, error } = await sb.auth.signUp({
     email,
@@ -1295,28 +1449,29 @@ signupForm?.addEventListener("submit", async (e) => {
   if (signupSubmitBtn) signupSubmitBtn.disabled = false;
   if (error) return setAuthMessage(error.message, "error");
 
+  const createdEmail = data.user?.email || email;
   if (data.session) {
     setLoggedInUI(data.user);
-    setAuthMessage(`Account created for ${data.user?.email || email}.`, "ok");
+    setAuthMessage(t("auth_account_created", `Account created for ${createdEmail}.`, { email: createdEmail }), "ok");
   } else {
-    setAuthMessage("Check your email to confirm your account before logging in.", "ok");
+    setAuthMessage(t("auth_confirm_email", "Check your email to confirm your account before logging in."), "ok");
   }
 });
 
 profileForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setProfileMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setProfileMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const fullName = profileNameInput?.value?.trim() || "";
-  setProfileMessage("Saving name...");
+  setProfileMessage(t("profile_saving", "Saving name..."));
 
   const { data, error } = await sb.auth.updateUser({
     data: { full_name: fullName },
   });
-  if (error) return setProfileMessage(`Could not update name: ${error.message}`, "error");
+  if (error) return setProfileMessage(`${t("profile_save_error", "Could not update name")}: ${error.message}`, "error");
 
   setLoggedInUI(data.user);
-  setProfileMessage("Display name updated.", "ok");
+  setProfileMessage(t("profile_saved", "Display name updated."), "ok");
 });
 
 logoutBtn?.addEventListener("click", handleLogout);
@@ -1332,9 +1487,9 @@ fileInput?.addEventListener("change", () => {
     const typeOk = isAllowedFile(file);
     const kb = Math.max(1, Math.round(file.size / 1024));
     const flag = !sizeOk
-      ? " — too large"
+      ? t("file_too_large", " — too large")
       : !typeOk
-      ? " — unsupported type"
+      ? t("file_unsupported", " — unsupported type")
       : "";
     li.textContent = `${file.name} (${kb} KB)${flag}`;
     fileList.appendChild(li);
@@ -1343,27 +1498,27 @@ fileInput?.addEventListener("change", () => {
 
 uploadForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!sb) return setUploadMessage("Supabase SDK failed to load.", "error");
+  if (!sb) return setUploadMessage(t("checkout_sdk_error", "Supabase SDK failed to load."), "error");
 
   const {
     data: { user },
   } = await sb.auth.getUser();
-  if (!user) return setUploadMessage("Please log in before uploading.", "error");
+  if (!user) return setUploadMessage(t("upload_login_required", "Please log in before uploading."), "error");
 
   const files = Array.from(fileInput?.files || []);
-  if (!files.length) return setUploadMessage("Select at least one file.", "error");
+  if (!files.length) return setUploadMessage(t("upload_select_file", "Select at least one file."), "error");
 
   for (const file of files) {
     if (file.size > MAX_BYTES) {
-      return setUploadMessage(`${file.name} exceeds the 25 MB limit.`, "error");
+      return setUploadMessage(t("docs_size_error", `${file.name} exceeds the 25 MB limit.`, { name: file.name }), "error");
     }
     if (!isAllowedFile(file)) {
-      return setUploadMessage(`${file.name} is an unsupported file type.`, "error");
+      return setUploadMessage(t("docs_type_error", `${file.name} is an unsupported file type.`, { name: file.name }), "error");
     }
   }
 
   if (uploadSubmitBtn) uploadSubmitBtn.disabled = true;
-  setUploadMessage("Uploading files...");
+  setUploadMessage(t("upload_uploading", "Uploading files..."));
 
   for (const file of files) {
     const objectPath = `${user.id}/${Date.now()}-${sanitizeFileName(file.name)}`;
@@ -1373,7 +1528,7 @@ uploadForm?.addEventListener("submit", async (e) => {
 
     if (error) {
       if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
-      return setUploadMessage(`Upload failed: ${error.message}`, "error");
+      return setUploadMessage(`${t("upload_failed", "Upload failed")}: ${error.message}`, "error");
     }
 
     const { error: orderErr } = await sb.from("document_orders").insert({
@@ -1387,7 +1542,7 @@ uploadForm?.addEventListener("submit", async (e) => {
     if (orderErr) {
       if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
       return setUploadMessage(
-        `File uploaded, but could not create order record: ${orderErr.message}`,
+        `${t("upload_order_error", "File uploaded, but could not create order record")}: ${orderErr.message}`,
         "error"
       );
     }
@@ -1395,7 +1550,11 @@ uploadForm?.addEventListener("submit", async (e) => {
 
   if (uploadSubmitBtn) uploadSubmitBtn.disabled = false;
   setUploadMessage(
-    `Uploaded ${files.length} file(s) securely. Track progress in My Documents or complete checkout under Pay & Checkout.`,
+    t(
+      "upload_success",
+      `Uploaded ${files.length} file(s) securely. Track progress in My Documents or complete checkout under Pay & Checkout.`,
+      { count: files.length }
+    ),
     "ok"
   );
   await loadUserDocuments(user.id);
@@ -1415,10 +1574,16 @@ async function initSession() {
   if (paymentBanner) {
     const paymentState = params.get("payment");
     if (paymentState === "success") {
-      paymentBanner.textContent = "Payment received! Thank you — your order is now confirmed.";
+      paymentBanner.textContent = t(
+        "payment_success",
+        "Payment received! Thank you — your order is now confirmed."
+      );
       setStatusStyle(paymentBanner, "ok");
     } else if (paymentState === "cancelled") {
-      paymentBanner.textContent = "Checkout was cancelled. You can complete payment anytime under Pay & Checkout.";
+      paymentBanner.textContent = t(
+        "payment_cancelled",
+        "Checkout was cancelled. You can complete payment anytime under Pay & Checkout."
+      );
       setStatusStyle(paymentBanner, "error");
     }
   }
@@ -1458,15 +1623,17 @@ async function initSession() {
     const details = document.querySelector("#contact-message")?.value?.trim() || "";
 
     const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Subject: ${subject}`,
+      `${t("contact_mail_name", "Name")}: ${name}`,
+      `${t("contact_mail_email", "Email")}: ${email}`,
+      `${t("contact_mail_subject", "Subject")}: ${subject}`,
       "",
       details,
     ].join("\n");
 
+    const clientFallback = t("session_client_fallback", "Client");
+    const inquiryLabel = t("contact_mail_inquiry", "Inquiry");
     window.location.href = `mailto:contact@transwebstudio.com?subject=${encodeURIComponent(
-      `${subject} Inquiry —${name || "Client"}`
+      `${subject} ${inquiryLabel} — ${name || clientFallback}`
     )}&body=${encodeURIComponent(body)}`;
   });
 })();
