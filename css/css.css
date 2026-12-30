@@ -769,6 +769,38 @@ select option {
   text-underline-offset: 3px;
 }
 
+/* Contact Phone Callout */
+.contact-phone-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: rgba(23, 37, 62, 0.88);
+  border: 1px solid rgba(148, 176, 214, 0.24);
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.contact-phone-banner a {
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-phone-banner a:hover {
+  color: var(--accent-2);
+}
+
+.contact-phone-icon {
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
 @media (max-width: 900px) {
   .cards-3 {
     grid-template-columns: 1fr;
@@ -790,7 +822,9 @@ select option {
     flex-wrap: wrap;
     gap: 0.5rem 0.75rem;
   }
-}.hero-title-world {
+}
+
+.hero-title-world {
   font-size: clamp(1.65rem, 3.2vw, 2.35rem);
   background: none;
   -webkit-background-clip: border-box;

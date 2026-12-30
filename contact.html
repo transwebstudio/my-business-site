@@ -70,7 +70,7 @@
           <a class="nav-link" href="/login.html" id="nav-portal-link" data-i18n="nav_portal">Client Portal</a>
           <button class="nav-link nav-logout" type="button" id="nav-logout-btn" hidden data-i18n="nav_logout">Log Out</button>
           <a class="nav-link" href="/contact.html" aria-current="page" data-i18n="nav_contact">Contact</a>
-          <a class="lang-pill" href="/contact.html" lang="es" title="Spanish version">ES</a>
+          <a class="lang-pill" href="/contact.html" id="lang-toggle-es" lang="es" title="Spanish version">ES</a>
           <button
             class="nav-chat-btn"
             type="button"
@@ -94,6 +94,14 @@
             <a href="mailto:contact@transwebstudio.com">contact@transwebstudio.com</a>, or open
             <strong>Chat</strong> in the header for live support.
           </p>
+
+          <div class="contact-phone-banner" id="contact-phone-banner" data-i18n-html="contact_phone_html">
+            <span class="contact-phone-icon" aria-hidden="true">&#9742;</span>
+            <span>
+              You can contact us via phone number -
+              <a href="tel:+12246157448">+1 224-615-7448</a>
+            </span>
+          </div>
 
           <form id="contact-form" class="contact-form">
             <div>
@@ -165,5 +173,38 @@
         </div>
       </div>
     </footer>
+
+    <script>
+      (function () {
+        const banner = document.getElementById("contact-phone-banner");
+        const esLink = document.getElementById("lang-toggle-es");
+        if (!banner) return;
+
+        const EN_HTML =
+          '<span class="contact-phone-icon" aria-hidden="true">&#9742;</span><span>You can contact us via phone number - <a href="tel:+12246157448">+1 224-615-7448</a></span>';
+        const ES_HTML =
+          '<span class="contact-phone-icon" aria-hidden="true">&#9742;</span><span>Puedes comunicarte con nosotros por teléfono al - <a href="tel:+12246157448">+1 224-615-7448</a></span>';
+
+        function syncPhoneLang() {
+          const params = new URLSearchParams(window.location.search);
+          const isEs =
+            document.documentElement.lang.toLowerCase().startsWith("es") ||
+            params.get("lang") === "es" ||
+            localStorage.getItem("lang") === "es";
+          banner.innerHTML = isEs ? ES_HTML : EN_HTML;
+        }
+
+        if (esLink) {
+          esLink.addEventListener("click", function () {
+            localStorage.setItem("lang", "es");
+            setTimeout(syncPhoneLang, 0);
+          });
+        }
+
+        document.addEventListener("DOMContentLoaded", syncPhoneLang);
+        window.addEventListener("load", syncPhoneLang);
+        setTimeout(syncPhoneLang, 150);
+      })();
+    </script>
   </body>
 </html>
