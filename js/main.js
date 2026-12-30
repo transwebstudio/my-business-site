@@ -133,6 +133,7 @@ const I18N = {
     doc_badge_queue: "Recibido — En cola",
     doc_download: "Descargar",
     pay_with_stripe: "Paga aqui",
+    order_completed: "Completado",
     orders_heading: "Órdenes de Traducción Certificada Listas para Pagar",
     orders_desc_html: "Tarifa fija de <strong>$26.99 por página</strong> para traducción certificada. Una vez que verifiquemos el número de páginas de tu documento, aparecerá un botón de <strong>Pagar con Stripe</strong> abajo.",
     quotes_heading: "Cotizaciones Personalizadas de Sitios Web y Apps",
@@ -544,7 +545,7 @@ async function loadDocumentOrders(userId) {
     } else if (status === "paid") {
       detailText = pages > 0 ? `Paid (${pages} page(s))` : "Paid";
     } else if (status === "completed") {
-      detailText = "Completed";
+      detailText = t("order_completed", "Completed");
     }
 
     info.innerHTML = `<strong>${escapeHtml(order.file_name)}</strong><div class="muted" style="font-size: 0.85rem;">${escapeHtml(detailText)}</div>`;
@@ -567,7 +568,7 @@ async function loadDocumentOrders(userId) {
         status === "paid"
           ? "Paid"
           : status === "completed"
-          ? "Completed"
+          ? t("order_completed", "Completed")
           : "Pending Review";
       actions.appendChild(badge);
     }
